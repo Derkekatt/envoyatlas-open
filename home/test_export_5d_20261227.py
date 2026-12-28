@@ -4,7 +4,9 @@
 the download themselves. ``moves`` compares where armies and fleets can go with
 the map here, so a map is never changed in silence.
 """
+from functools import partial, reduce
 from io import BytesIO
+from itertools import combinations
 from unittest.mock import patch
 from xml.etree import ElementTree
 from zipfile import ZipFile
@@ -20,12 +22,13 @@ from shapely import union_all
 from shapely.geometry import Point
 
 from .coast_names import snapshot_coast_metadata
-from .export_5d import (GAME_UNIT, GAME_URL, RESERVED_CODES, SIDE, game_board, game_files, game_pictures, game_zip,
+from .export_5d import (GAME_PICTURES, GAME_UNIT, GAME_URL, RESERVED_CODES, SIDE, game_board, game_files, game_pictures, game_zip,
                         nation_codes, region_codes, steps, zip_name)
 from .godip_export import export_map
 from .models import StartSetup
 from .stored_layout import LayoutPending, compute_layout
 from .test_connections import define_port, split_port
+from .test_export_diplomacygm_20261228 import SPECIAL, scattered
 from .test_parties import fixture_setup
 from .test_practice import EUROPE
 from .test_round_20261115 import plain_board
@@ -35,6 +38,7 @@ from .testing_helpers import NorwegianTestCase as TestCase, VerifiedAdminClient
 
 DATA = ("regions", "connections", "centres", "units")
 SVG = "{http://www.w3.org/2000/svg}"
+OLD_NAMES = {name.casefold(): name for name in GAME_PICTURES}
 
 
 def table(files, name):
@@ -66,6 +70,8 @@ def load_problems(files):
             found.append(f"parent of {code}")
         if len(code) > 5:
             found.append(f"{code} is too long for the database")
+        if code.casefold() in OLD_NAMES and code not in GAME_PICTURES:
+            found.append(f"the picture of {code} ends up in {OLD_NAMES[code.casefold()]}.svg")
     places = {row["location"]["regionId"] for row in centres}
     if not places <= set(regions):
         found.append("centre in an unknown region")
@@ -86,6 +92,29 @@ def moves(board):
 def original(rules):
     return {(mode, frozenset((link["from"].split("/")[0], link["to"].split("/")[0])))
             for link in rules["connections"] for mode in link["modes"]}
+
+
+def coloured(picture):
+    """``(area, slit)``: what gets the colour of the owner, and how much longer its line is than the outline of that area."""
+    rings = path_polygons(re.search(r'fill="currentColor"[^>]* d="([^"]+)"', picture["svg"]).group(1))
+    # A ring inside another one is a hole.
+    area = reduce(lambda area, ring: area.symmetric_difference(ring), [ring.buffer(0) for ring in rings])
+    return area, sum(ring.length for ring in rings) - area.length
+
+
+def share_problems(board, pictures):
+    """Where the parts of a province do not share it between them, one part for each coast."""
+    found = []
+    for province in sorted({row["parent"] for row in board.regions if row["parent"]}):
+        whole, _ = coloured(pictures[province])
+        parts, slits = zip(*(coloured(pictures[row["code"]]) for row in board.regions if row["parent"] == province))
+        if whole.symmetric_difference(union_all(parts)).area > whole.area * .02:
+            found.append(f"{province}: the parts are not the whole province")
+        if sum(first.intersection(second).area for first, second in combinations(parts, 2)) > whole.area * .02:
+            found.append(f"{province}: two parts lie over each other")
+        if max(slits) > 1:
+            found.append(f"{province}: a line of {max(slits) / 2:.0f} pixels goes into a part")
+    return found
 
 
 def stub(board):
@@ -130,6 +159,13 @@ class CodeTests(SimpleTestCase):
                                        ("4", "North Germany", False), ("5", "Ionian Sea 2", True), ("6", "Île de France", False)]),
                          {"1": "NAO", "2": "Par", "3": "BLA", "4": "NGe", "5": "IO2", "6": "IFr"})
 
+    def test_the_classic_board_keeps_the_codes_players_know(self):
+        regions = [(region["id"], region["name"], region["terrain"] == "sea") for region in EUROPE["map_snapshot"]["regions"] if region["terrain"] != "blocked"]
+        codes = region_codes(regions)
+        self.assertEqual([codes[region_id] for region_id, name, _ in regions if name in ("Norway", "North Sea", "Norwegian Sea")], ["NWG", "Nwy", "NTH"])
+        # All the others too, except the four that the game draws in a special way.
+        self.assertEqual(sorted(set(codes.values()) - set(GAME_PICTURES)), ["Bug", "Cos", "SPe", "Spn"])
+
     def test_every_code_is_different_whatever_the_names_are(self):
         names = ["Region"] * 60 + ["", "東京", "}\n{", "Aux", "Spain", "Con", "Nul", "St. Petersburg", "ß", "42", "1", "A", "a b"] * 6
         regions = [(str(index), name, index % 3 == 0) for index, name in enumerate(names)]
@@ -140,11 +176,20 @@ class CodeTests(SimpleTestCase):
             self.assertNotIn(code.casefold(), RESERVED_CODES)
         self.assertEqual(region_codes(regions), codes)
 
+    def test_a_picture_never_ends_up_in_an_old_file_with_other_capitals(self):
+        # On Windows «Wes.svg» would be written into the game's own «WES.svg», and the page would look for «Wes».
+        self.assertEqual(region_codes([("1", "North Africa", False), ("2", "Wessex", False), ("3", "Western Sea", True), ("4", "Denmark Strait", True),
+                                       ("5", "Denmark", False)]), {"1": "Naf", "2": "Wex", "3": "WES", "4": "DEM", "5": "Den"})
+        names = [f"{name} {kind}".strip() for name in GAME_PICTURES for kind in ("", "Sea", "Land")]
+        codes = region_codes([(str(index), name, index % 2 == 0) for index, name in enumerate(names)]).values()
+        self.assertEqual([code for code in codes if code.casefold() in OLD_NAMES and code not in GAME_PICTURES], [])
+
     def test_countries_become_names_the_code_accepts(self):
-        names = ["Österreich", "The Ottoman Empire", "Rød", "Rod", "日本", "1st Legion", "Nation", "!?", "England", "england"]
+        names = ["Österreich", "The Ottoman Empire", "Rød", "Rod", "日本", "1st Legion", "Nation", "!?", "England", "england", "Polish People's Army",
+                 "Côte d’Ivoire"]
         codes = nation_codes([{"id": str(index), "name": name} for index, name in enumerate(names)])
         self.assertEqual(list(codes.values()), ["Osterreich", "TheOttomanEmpire", "Rod", "Rod2", "日本", "N1stLegion", "Nation2",
-                                                "Country", "England", "England2"])
+                                                "Country", "England", "England2", "PolishPeoplesArmy", "CoteDIvoire"])
 
     def test_the_file_name(self):
         self.assertEqual(zip_name("Traditional Europe"), "traditional-europe-5d-diplomacy.zip")
@@ -155,12 +200,14 @@ class RuleTests(SimpleTestCase):
     """What the other game does not accept is changed without changing the moves, or it is told."""
 
     def test_a_fleet_connection_between_two_coasts_gives_one_a_separate_coast(self):
-        rules, board = made_up({"a": "coast*", "b": "coast", "c": "land", "s": "sea"}, ["a~b", "a~s", "b~s", "a-c", "b-c"])
-        self.assertEqual(load_problems(stub(board)), [])
-        self.assertEqual(moves(board), original(rules))
-        parts = [row for row in board.regions if row["parent"]]
-        self.assertEqual([(row["type"], row["name"]) for row in parts], [("Coast", "A (kyst)")])
-        self.assertEqual(next(row["type"] for row in board.regions if row["code"] == parts[0]["parent"]), "Land")
+        # An old map can call the other end inland, although fleets go there.
+        for terrain in ("coast", "land"):
+            rules, board = made_up({"a": "coast*", "b": terrain, "c": "land", "s": "sea"}, ["a~b", "a~s", "b~s", "a-c", "b-c"])
+            self.assertEqual(load_problems(stub(board)), [])
+            self.assertEqual(moves(board), original(rules))
+            parts = [row for row in board.regions if row["parent"]]
+            self.assertEqual([(row["type"], row["name"]) for row in parts], [("Coast", "A (kyst)")])
+            self.assertEqual(next(row["type"] for row in board.regions if row["code"] == parts[0]["parent"]), "Land")
 
     def test_coasts_without_a_sea_get_separate_coasts(self):
         rules, board = made_up({"a": "coast*", "b": "coast", "c": "coast"}, ["a=b", "b=c"])
@@ -224,7 +271,7 @@ class RuleTests(SimpleTestCase):
         self.assertIn("Derfor får hvert land en hær i hvert hjemmesenter det eier.", board.notes[0])
 
     def test_the_names_people_choose_cannot_break_the_files(self):
-        names = {"a": "Paris", "b": "Paris", "c": "", "d": "東京", "e": "Evil */ }\r\n{ `x` 'y' \"z\" ${1}", "f": "Aux"}
+        names = {"a": "Paris", "b": "Paris", "c": "", "d": "東\x02京", "e": "Evil */ }\r\n{ `x` 'y' \"z\" ${1}", "f": "Aux"}
         _, board = made_up({**dict.fromkeys(names, "land"), "a": "land*"}, ["a-b", "b-c", "c-d", "d-e", "e-f"], names=names,
                            supply_centers={"a": "red"}, homes={"a": "red"}, units=[{"region": "a", "nation": "red", "type": "Army"}],
                            nations=[{"id": "red", "name": "Evil */ }\n{ 'x'", "color": "#000000"}])
@@ -232,6 +279,7 @@ class RuleTests(SimpleTestCase):
         files = stub(board)
         self.assertEqual(load_problems(files), [])
         self.assertEqual([row["name"] for row in table(files, "regions")][:2], ["Paris", "Paris (2)"])
+        self.assertIn("東京", [row["name"] for row in table(files, "regions")])
         self.assertIn("enum Nation {\n  EvilX = 'EvilX',\n}", files["client/src/types/enums/nation.ts"])
         self.assertIn("[Nation.EvilX]: ['#000000', '#4c4c4c'],", files["client/src/types/enums/nation.ts"])
         self.assertNotIn("Evil */", files["client/src/data/regions.ts"] + files["client/src/types/enums/nation.ts"] + files["server/Enums/Nation.cs"])
@@ -307,9 +355,7 @@ class EuropeTests(SimpleTestCase):
             if row["parent"] is None:
                 # A unit stands inside its own region; the game counts y from the bottom.
                 self.assertLess(shapes[row["code"]].distance(Point(place["x"], SIDE - place["y"])), 2, row["name"])
-        for parent in {row["parent"] for row in self.board.regions if row["parent"]}:
-            parts = [shapes[row["code"]] for row in self.board.regions if row["parent"] == parent]
-            self.assertAlmostEqual(sum(part.area for part in parts), shapes[parent].area, delta=shapes[parent].area * .02)
+        self.assertEqual(share_problems(self.board, self.pictures), [])
 
     def test_the_typescript_names_the_same_regions_and_countries(self):
         text = self.files["client/src/data/regions.ts"]
@@ -324,7 +370,7 @@ class EuropeTests(SimpleTestCase):
 
     def test_the_read_me_and_the_overview(self):
         text = self.files["LES MEG.txt"]
-        for part in ("Traditional Europe\n==================\n", "SLIK GJØR DU", "1. Hent spillet", GAME_URL, "SPe   St. Petersburg", "Hasbro"):
+        for part in ("Traditional Europe\n==================\n", "SLIK GJØR DU", "1. Hent spillet", GAME_URL, "SPe   St. Petersburg", "5dDiplomacy.db", "AGPL", "Hasbro"):
             self.assertIn(part, text)
         ElementTree.fromstring(self.overview)
         self.assertIn(">SPe</text>", self.overview)
@@ -367,16 +413,42 @@ class DrawnMapTests(SimpleTestCase):
             port = next(row["code"] for row in board.regions if row["id"] == "port")
             self.assertEqual([row["code"] for row in board.regions if row["parent"]], [f"{port}_N", f"{port}_S"])
             shapes = {code: union_all(path_polygons(re.search(r' d="([^"]+)"', pictures[code]["svg"]).group(1)))
-                      for code in (port, f"{port}_N", f"{port}_S", "NOR", "SOU")}
+                      for code in (port, f"{port}_N", f"{port}_S", "NTH", "SOU")}
             north, south = shapes[f"{port}_N"], shapes[f"{port}_S"]
             self.assertAlmostEqual(north.area, south.area, delta=north.area * .05)
             self.assertLess(north.intersection(south).area, 1)
             # Each coast lies at its own sea.
-            self.assertLess(north.distance(shapes["NOR"]), 1)
+            self.assertLess(north.distance(shapes["NTH"]), 1)
             self.assertGreater(north.distance(shapes["SOU"]), 20)
             # The supply centre is drawn on the province and on the coast it stands on.
             self.assertIn("supply-center-dot", pictures[port]["svg"])
             self.assertEqual(sum("supply-center-dot" in pictures[f"{port}_{side}"]["svg"] for side in "NS"), 1)
+
+
+class UnusualMapTests(SimpleTestCase):
+    """The maps made for the export to DiplomacyGM, where nearly everything is unusual, and more random ones."""
+
+    # With coasts on straight lines. The parts of such provinces used to be wrong, or to stop the page and the download.
+    MAPS = {**SPECIAL, **{f"straight {seed}": partial(scattered, seed, count) for seed, count in ((211, 39), (222, 22), (244, 35), (357, 27))}}
+
+    def test_the_game_would_start_with_them(self):
+        for name, make in self.MAPS.items():
+            with self.subTest(name):
+                rules, setup, layout, geometry = make()
+                board = game_board(name, rules, setup, layout)
+                pictures, overview = game_pictures(board, layout, geometry)
+                self.assertEqual(load_problems(game_files(board, pictures, overview)), [])
+                self.assertEqual(moves(board), original(rules))
+                self.assertEqual(share_problems(board, pictures), [])
+
+    def test_lost_connections_are_the_ones_the_author_is_told_about(self):
+        rules, setup, layout, _ = scattered(172, 48)
+        board = game_board("Islands", rules, setup, layout)
+        self.assertEqual(load_problems(stub(board)), [])
+        names = {region["id"]: region["name"] for region in rules["regions"]}
+        lost = sorted(" – ".join(sorted(names[end] for end in ends)) for _, ends in original(rules) - moves(board))
+        self.assertTrue(lost)
+        self.assertEqual([note.split(": ")[1] for note in board.notes if "mellom to øyer" in note], [f"{', '.join(lost)}."])
 
 
 class PageTests(TestCase):

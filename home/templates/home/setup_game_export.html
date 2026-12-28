@@ -1,0 +1,27 @@
+{% extends 'home/setup_base.html' %}
+{% load i18n %}
+{% block title %}{{ title }} · {{ setup.name }}{% endblock %}
+{% block content %}
+<section class="page-intro"><div><p class="eyebrow">{% blocktranslate with version=setup.map_rules.version %}2 · STARTOPPSETT · KARTVERSJON {{ version }}{% endblocktranslate %}</p><h1>{{ title }}</h1><p>{{ intro }}</p></div><a class="button button-secondary" href="{% url 'setup_editor' setup.id %}">{% translate "← Tilbake til oppsettet" %}</a></section>
+{% if issues %}
+<section class="setup-panel game-export-missing"><h2>{% translate "Gjør startoppsettet ferdig først" %}</h2><p>{% translate "Dette mangler:" %}</p><ul class="game-export-list">{% for issue in issues %}<li>{{ issue }}</li>{% endfor %}</ul></section>
+{% elif map_pending %}
+{% include 'home/map_layout_pending_box.html' with pending=map_pending %}
+{% else %}
+<div class="game-export">
+    <section class="setup-panel game-export-map"><h2>{{ setup.name }}</h2>
+        <img src="{{ picture }}" alt="{{ picture_text }}">
+        <p class="field-note">{{ caption }}</p>
+    </section>
+    <div>
+        <section class="setup-panel"><h2>{% translate "Last ned" %}</h2>
+            <p>{% blocktranslate with countries=nation_count regions=region_count centres=centre_count units=unit_count %}Spillbare land: {{ countries }} · Områder: {{ regions }} · Forsyningssentre: {{ centres }} · For å vinne: {{ victory }} · Startenheter: {{ units }}{% endblocktranslate %}</p>
+            <p class="party-actions"><a class="button button-primary" href="{{ download_url }}">{% translate "Last ned kartet (ZIP)" %}</a><a class="button button-secondary" href="{{ project_url }}" target="_blank" rel="noopener noreferrer">{{ project_text }}</a></p>
+        </section>
+        <section class="setup-panel"><h2>{% translate "Slik gjør du" %}</h2><ol class="game-export-list">{% for step in steps %}<li>{{ step }}</li>{% endfor %}</ol></section>
+        <section class="setup-panel"><h2>{% translate "Forskjeller fra EnvoyAtlas" %}</h2><ul class="game-export-list">{% for note in notes %}<li>{{ note }}</li>{% endfor %}</ul></section>
+    </div>
+</div>
+{% endif %}
+<p class="field-note">{{ made_by }}</p>
+{% endblock %}

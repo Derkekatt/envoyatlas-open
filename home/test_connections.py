@@ -52,6 +52,16 @@ class DirectConnectionTests(SimpleTestCase):
         self.assertEqual(edges(result, "army"), {frozenset({"a", "b"})})
         self.assertFalse(edges(result, "fleet"))
 
+    def test_regions_with_a_border_that_also_touch_at_a_corner(self):
+        # «a» and «b» share a line and, on the other side of «c», one point. Their shores never meet.
+        shapes = {"west": box(0, 0, 10, 40), "a": Polygon([(10, 0), (20, 0), (20, 30), (30, 30), (30, 40), (10, 40)]),
+                  "b": Polygon([(20, 0), (40, 0), (40, 30), (30, 30), (30, 20), (20, 20)]), "c": box(20, 20, 30, 30),
+                  "d": box(30, 30, 40, 40), "east": box(40, 0, 50, 40)}
+        self.assertEqual(shapes["a"].boundary.intersection(shapes["b"].boundary).geom_type, "GeometryCollection")
+        result = recompute_connections(board(shapes, {"west", "east"}, {"c"}), topology_from_shapes(shapes))
+        self.assertIn(frozenset({"a", "b"}), edges(result, "army"))
+        self.assertNotIn(frozenset({"a", "b"}), edges(result, "fleet"))
+
     def test_adjacent_seas_connect_but_land_sea_never_gets_army(self):
         shapes = {"a": box(0, 0, 10, 10), "b": box(10, 0, 20, 10), "land": box(0, -10, 10, 0)}
         result = recompute_connections(board(shapes, {"a", "b"}), topology_from_shapes(shapes))

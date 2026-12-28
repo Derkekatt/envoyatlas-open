@@ -434,17 +434,24 @@ func buildGraph(data bundle) (*graph.Graph, error) {
 			boardGraph.Prov(godip.Province(region.ID + "/" + coast)).Flag(godip.Sea)
 		}
 	}
+	// A map can have the way for armies and the way for fleets between the same
+	// two places on a line each: a connection that the map maker adds by hand
+	// becomes a line of its own. GoDip only remembers the last line it is given.
+	type way struct{ from, to string }
+	flags := make(map[way][]godip.Flag)
 	for _, connection := range data.board.Connections {
-		var flags []godip.Flag
 		for _, mode := range connection.Modes {
+			flag := godip.Sea
 			if mode == "army" {
-				flags = append(flags, godip.Land)
-			} else {
-				flags = append(flags, godip.Sea)
+				flag = godip.Land
+			}
+			for _, one := range []way{{connection.From, connection.To}, {connection.To, connection.From}} {
+				flags[one] = append(flags[one], flag)
 			}
 		}
-		boardGraph.Prov(godip.Province(connection.From)).Conn(godip.Province(connection.To), flags...)
-		boardGraph.Prov(godip.Province(connection.To)).Conn(godip.Province(connection.From), flags...)
+	}
+	for one, both := range flags {
+		boardGraph.Prov(godip.Province(one.from)).Conn(godip.Province(one.to), both...)
 	}
 	return boardGraph, nil
 }
@@ -522,6 +529,64 @@ func (order supportMove) Validate(v godip.Validator) (godip.Nation, error) {
 		}
 	}
 	return "", godip.ErrIllegalSupportMove
+}
+
+// Adjudicate also lets an army break the support when it comes by sea to a
+// province it could have walked to. GoDip v0.6.5 looks for the way across, but
+// stops at the short way over land, and then thinks that there is no convoy.
+func (order supportMove) Adjudicate(r godip.Resolver) error {
+	if err := order.Adjudicator.Adjudicate(r); err != nil {
+		return err
+	}
+	targets := order.Targets()
+	supporter, _, _ := r.Unit(targets[0])
+	breakers, _, _ := r.Find(func(from godip.Province, attack godip.Order, unit *godip.Unit) bool {
+		if attack == nil || unit == nil || unit.Nation == supporter.Nation || attack.Type() != godip.Move ||
+			attack.Targets()[1].Super() != targets[0].Super() || from.Super() == targets[2].Super() || !orders.MustConvoy(r, from) {
+			return false
+		}
+		// Not by the fleets that this support helps to attack, and all the fleets must get it across.
+		filter := orders.ConvoyPathFilter{Validator: r, Source: from, Destination: attack.Targets()[1],
+			VerifyConvoyOrders: true, MinLengthAtDestination: 1, AvoidProvince: &targets[2]}
+		if len(orders.ConvoyPathFinder{ConvoyPathFilter: filter}.Any()) < 2 {
+			return false
+		}
+		filter.ResolveConvoys, filter.AvoidProvince = true, nil
+		return len(orders.ConvoyPathFinder{ConvoyPathFilter: filter}.Any()) > 1
+	})
+	if len(breakers) > 0 {
+		return godip.ErrSupportBroken{Province: breakers[0]}
+	}
+	return nil
+}
+
+// faceToFace is a move that may meet a unit coming the other way. Every support
+// for that unit counts in its defence, also from the country that moves here:
+// such help cannot drive the mover away, but it can stop it (DATC 3.0, chapter
+// 5, «defend strength»). GoDip v0.6.5 leaves it out and lets the move succeed.
+type faceToFace struct {
+	godip.Adjudicator
+}
+
+func (order faceToFace) Adjudicate(r godip.Resolver) error {
+	if err := order.Adjudicator.Adjudicate(r); err != nil || r.Phase().Type() != godip.Movement {
+		return err
+	}
+	from, to := order.Targets()[0], order.Targets()[1]
+	other, _, found := r.Unit(to)
+	if !found {
+		return nil
+	}
+	theirs, _, found := r.Order(to)
+	if !found || theirs.Type() != godip.Move || theirs.Targets()[1].Super() != from.Super() ||
+		orders.MustConvoy(r, from) || orders.MustConvoy(r, theirs.Targets()[0]) {
+		return nil
+	}
+	attack := orders.MoveSupport(r, from, to, []godip.Nation{other.Nation})
+	if orders.MoveSupport(r, theirs.Targets()[0], theirs.Targets()[1], nil) >= attack {
+		return godip.ErrBounce{Province: to}
+	}
+	return nil
 }
 
 // accessibleOrder prevents all order roles (including support and convoy
@@ -624,9 +689,9 @@ func makeOrder(input Order) (godip.Adjudicator, error) {
 	from := godip.Province(input.From)
 	switch input.Kind {
 	case "move", "retreat":
-		return orders.Move(from, godip.Province(input.To)), nil
+		return faceToFace{orders.Move(from, godip.Province(input.To))}, nil
 	case "move_via_convoy":
-		return orders.Move(from, godip.Province(input.To)).ViaConvoy(), nil
+		return faceToFace{orders.Move(from, godip.Province(input.To)).ViaConvoy()}, nil
 	case "convoy":
 		return orders.Convoy(from, godip.Province(input.SupportedFrom), godip.Province(input.To)), nil
 	case "support_move":

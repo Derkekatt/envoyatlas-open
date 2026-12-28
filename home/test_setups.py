@@ -182,7 +182,7 @@ class SetupWorkflowTests(TestCase):
         self.client.force_login(self.other)
         for name, method in (("setup_editor", "get"), ("setup_save", "post"),
                              ("setup_copy", "post"), ("setup_export", "get"),
-                             ("setup_5d", "get"), ("setup_5d_download", "get")):
+                             ("setup_5d", "get"), ("setup_5d_download", "get"), ("setup_diplomacygm", "get"), ("setup_diplomacygm_download", "get")):
             response = getattr(self.client, method)(reverse(name, kwargs={"setup_id": self.setup.id}),
                                                     data=json.dumps({}) if method == "post" else None,
                                                     content_type="application/json")

@@ -3,7 +3,8 @@
 The map is our own, drawn from Natural Earth, so it is also in the open copy of
 the project. There these tests stand in for the ones on the two classic boards
 (testing_helpers.classic_board): the same map is imported, played by the
-computer, exported to 5D Diplomacy and sent on as a map package.
+computer, exported to 5D Diplomacy and to the bot DiplomacyGM, and sent on as a
+map package.
 """
 from io import StringIO
 from unittest.mock import patch
@@ -28,6 +29,7 @@ from .models import MapTemplate, StartSetup
 from .setup_service import publication_issues
 from .stored_layout import compute_layout
 from .test_export_5d_20261227 import load_problems, table
+from .test_export_diplomacygm_20261228 import exported, original
 from .testing_helpers import NorwegianClient, NorwegianTestCase as TestCase, _BoardLeftOut, classic_board
 
 PASSWORD = "a-long-local-password!385"
@@ -133,6 +135,15 @@ class ExampleMapTests(TestCase):
         self.assertEqual([len(table(files, name)) for name in ("centres", "units")], [25, 15])
         # Nobody can enter Francia, so the game does not get it.
         self.assertEqual((len(board.provinces()), len(board.nations)), (51, 5))
+
+
+    def test_the_bot_diplomacygm_would_have_the_same_moves(self):
+        setup = self.setups[0]
+        board, _, reading = exported(setup.map_rules, setup.setup_data, compute_layout(setup.map_rules, setup.map_geometry), setup.map_geometry, "Viking Age")
+        for guess in (True, False):
+            self.assertEqual(reading.moves(guess), original(setup.map_rules, board))
+        self.assertEqual((board.folder, len(board.regions), len(board.nations), board.victory), ("viking_age", 51, 5, 13))
+        self.assertEqual((len(board.units), board.commands), (15, []))
 
 
 class TracedBoardTests(TestCase):

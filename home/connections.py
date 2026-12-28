@@ -121,7 +121,11 @@ def _physical_graph(shape_items, terrain_items):
                 continue
             for first in components.get(region_id, ()):
                 for second in components.get(other_id, ()):
-                    junctions = first["line"].intersection(second["line"]).intersection(shared_border)
+                    junctions = first["line"].intersection(second["line"])
+                    if junctions.is_empty:
+                        # Also a border with a line and a separate point cannot be compared with nothing (GEOS stops there).
+                        continue
+                    junctions = junctions.intersection(shared_border)
                     for point in _points(junctions):
                         # Union joins seas with a shared line but keeps two
                         # corner-touching basins separate, even under one ID.

@@ -389,7 +389,7 @@ def setup_export(request, setup_id):
     return response
 
 
-def _setup_for_5d(request, setup_id):
+def _setup_for_export(request, setup_id):
     """An own setup, what it still lacks, its layout, and the drawing a huge map waits for."""
     from .stored_layout import LayoutPending, static_layout
     setup = get_object_or_404(StartSetup, id=setup_id, owner=request.user, is_builtin=False, archived_at__isnull=True)
@@ -402,40 +402,94 @@ def _setup_for_5d(request, setup_id):
     return setup, issues, layout, pending
 
 
+def _export_page(request, setup_id, make, **texts):
+    """The map as it looks in another program, the download and what to do with it.
+
+    ``make(setup, layout)`` returns the picture (SVG) and the facts about the map there.
+    """
+    from .stored_layout_queue import pending_info
+    setup, issues, layout, pending = _setup_for_export(request, setup_id)
+    context = {"setup": setup, "issues": issues, "map_pending": pending_info(request, pending) if pending else None, **texts}
+    if layout is not None:
+        picture, facts = make(setup, layout)
+        context.update(facts, picture="data:image/svg+xml;base64," + b64encode(picture.encode()).decode())
+    return render(request, "home/setup_game_export.html", context)
+
+
+def _export_download(request, setup_id, page, make_zip, zip_name):
+    """The ZIP. When it cannot be made yet, the page says why."""
+    setup, _, layout, _ = _setup_for_export(request, setup_id)
+    if layout is None:
+        return redirect(page, setup_id=setup.id)
+    data = make_zip(setup.name, setup.map_rules, setup.setup_data, layout, setup.map_geometry,
+                    creator=(setup.attribution or {}).get("creator", ""))
+    response = HttpResponse(data, content_type="application/zip")
+    response["Content-Disposition"] = f'attachment; filename="{zip_name(setup.name)}"'
+    return response
+
+
 @never_cache
 @login_required
 @gzip_page
 @require_GET
 def setup_5d(request, setup_id):
-    """«Bruk i 5D Diplomacy»: the map as it looks there, the download and what to do with it."""
+    """«Bruk i 5D Diplomacy»."""
     from . import export_5d
-    from .stored_layout_queue import pending_info
-    setup, issues, layout, pending = _setup_for_5d(request, setup_id)
-    context = {"setup": setup, "issues": issues, "game_url": export_5d.GAME_URL,
-               "map_pending": pending_info(request, pending) if pending else None}
-    if layout is not None:
+
+    def make(setup, layout):
         board = export_5d.game_board(setup.name, setup.map_rules, setup.setup_data, layout)
         _, overview = export_5d.game_pictures(board, layout, setup.map_geometry)
-        context.update(board=board, steps=export_5d.steps(board), notes=[*board.notes, *export_5d.general_notes()],
-                       centre_count=sum(row["centre"] for row in board.regions),
-                       overview="data:image/svg+xml;base64," + b64encode(overview.encode()).decode())
-    return render(request, "home/setup_5d.html", context)
+        return overview, {"steps": export_5d.steps(board), "notes": [*board.notes, *export_5d.general_notes()], "victory": board.victory,
+                          "nation_count": len(board.nations), "region_count": len(board.provinces()), "unit_count": len(board.units),
+                          "centre_count": sum(row["centre"] for row in board.regions)}
+
+    return _export_page(
+        request, setup_id, make, download_url=reverse("setup_5d_download", args=[setup_id]), project_url=export_5d.GAME_URL,
+        title=gettext("Bruk kartet i 5D Diplomacy"),
+        intro=gettext("5D Diplomacy With Multiverse Time Travel er et eget, gratis spill der enhetene også kan flytte til andre år og andre tidslinjer. Her laster du ned kartet ditt i formatet det spillet bruker. Spillet kjører på din egen maskin, ikke på EnvoyAtlas."),
+        picture_text=gettext("Kartet med kodene områdene får i 5D Diplomacy"),
+        caption=gettext("Slik blir kartet. Kodene er navnene på områdene i 5D Diplomacy, og bildet følger med i nedlastingen."),
+        project_text=gettext("Åpne spillets side på GitHub"), made_by=gettext("5D Diplomacy er laget av andre enn EnvoyAtlas."))
 
 
 @never_cache
 @login_required
 @require_GET
 def setup_5d_download(request, setup_id):
-    """The ZIP. When it cannot be made yet, the page says why."""
-    from . import export_5d
-    setup, _, layout, _ = _setup_for_5d(request, setup_id)
-    if layout is None:
-        return redirect("setup_5d", setup_id=setup.id)
-    data = export_5d.game_zip(setup.name, setup.map_rules, setup.setup_data, layout, setup.map_geometry,
-                              creator=(setup.attribution or {}).get("creator", ""))
-    response = HttpResponse(data, content_type="application/zip")
-    response["Content-Disposition"] = f'attachment; filename="{export_5d.zip_name(setup.name)}"'
-    return response
+    from .export_5d import game_zip, zip_name
+    return _export_download(request, setup_id, "setup_5d", game_zip, zip_name)
+
+
+@never_cache
+@login_required
+@gzip_page
+@require_GET
+def setup_diplomacygm(request, setup_id):
+    """«Bruk i DiplomacyGM»."""
+    from . import export_diplomacygm
+
+    def make(setup, layout):
+        board = export_diplomacygm.bot_map(setup.name, setup.map_rules, setup.setup_data, layout)
+        return export_diplomacygm.preview(board, layout, setup.map_geometry), {
+            "steps": export_diplomacygm.steps(board), "notes": [*board.notes, *export_diplomacygm.general_notes()], "victory": board.victory,
+            "nation_count": len(board.nations), "region_count": len(board.regions), "unit_count": len(board.units) + len(board.commands),
+            "centre_count": sum(row["centre"] for row in board.regions)}
+
+    return _export_page(
+        request, setup_id, make, download_url=reverse("setup_diplomacygm_download", args=[setup_id]), project_url=export_diplomacygm.BOT_URL,
+        title=gettext("Bruk kartet i DiplomacyGM"),
+        intro=gettext("DiplomacyGM er en gratis bot som styrer hele partier på en Discord-server. Her laster du ned kartet ditt i formatet boten bruker, det samme som i Imperial Diplomacy. Boten kjører hos den som driver den, ikke på EnvoyAtlas."),
+        picture_text=gettext("Kartet slik det blir i DiplomacyGM"),
+        caption=gettext("Slik tegner boten kartet. Der navnet ikke får plass, står koden på tre tegn. Spillerne kan alltid skrive koden i stedet for navnet."),
+        project_text=gettext("Åpne botens side på GitHub"), made_by=gettext("DiplomacyGM er laget av andre enn EnvoyAtlas."))
+
+
+@never_cache
+@login_required
+@require_GET
+def setup_diplomacygm_download(request, setup_id):
+    from .export_diplomacygm import bot_zip, zip_name
+    return _export_download(request, setup_id, "setup_diplomacygm", bot_zip, zip_name)
 
 
 @login_required

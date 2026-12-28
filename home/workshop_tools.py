@@ -428,6 +428,7 @@ TOOLS = [
             _('Hvert spillbart land trenger minst ett hjemmesenter og ett startsenter, og minst én startenhet hvis oppsettet bruker ferdige enheter.'),
             _('Oppsettet kan få et eget navn øverst på siden.'),
             _('Med «Bruk i 5D Diplomacy» laster du ned kartet til et annet gratis spill, der enhetene også kan flytte i tid. Vil du bruke et offisielt kart der, trykker du «Kopier og tilpass» på startoppsettet først.'),
+            _('Med «Bruk i DiplomacyGM» laster du ned kartet til en gratis bot som styrer hele partier på en Discord-server.'),
         ],
         'related': ['balanse', 'versjoner', 'forsyningssentre'],
     },

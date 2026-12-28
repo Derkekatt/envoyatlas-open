@@ -584,11 +584,11 @@ func (field *battlefield) usualWinner(attackers []*fighter, defender *fighter) *
 			if other == attacker {
 				continue
 			}
-			mine, theirs := field.strength(attacker, attacker.to, ""), field.strength(other, other.to, "")
+			without := godip.Nation("")
 			if border {
-				mine, theirs = field.strength(attacker, attacker.to, other.unit.Nation), field.strength(other, other.to, attacker.unit.Nation)
+				without = other.unit.Nation
 			}
-			strongest = strongest && mine > theirs
+			strongest = strongest && field.strength(attacker, attacker.to, without) > field.strength(other, other.to, "")
 		}
 		if defender != nil {
 			strongest = strongest && field.strength(attacker, attacker.to, defender.unit.Nation) > field.strength(defender, "", "")

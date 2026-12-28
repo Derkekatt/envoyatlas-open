@@ -25,13 +25,11 @@ How our maps are made to fit what the game checks when it starts:
 """
 from collections import Counter
 from dataclasses import dataclass, field
-from io import BytesIO
 import json
 import math
 import re
 import unicodedata
 from xml.sax.saxutils import escape
-from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 import numpy
 import shapely
@@ -39,7 +37,11 @@ from django.utils import timezone
 from django.utils.formats import date_format
 from django.utils.text import slugify
 from django.utils.translation import gettext
-from shapely.geometry import MultiPoint, Point, box
+from shapely.geometry import Point
+
+from . import export_shared
+from .export_shared import (centre_point, coast_letters, inner_water, map_links, one_line, only_area, plain_letters, polygons, region_shapes,
+                            short_number, shown_names, start_units, zip_bytes)
 
 GAME_URL = "https://github.com/Oliveriver/5d-diplomacy-with-multiverse-time-travel"
 SIDE = 936          # the inside of a board, in the pixels of the game
@@ -51,16 +53,12 @@ WHOLE_COAST = "*"   # the only coast of a region that needs it as a separate par
 # The game draws four provinces of its own map in a special way, and Windows
 # does not allow the other names for files.
 RESERVED_CODES = {"bul", "con", "spa", "stp", "aux", "nul", "prn"}
-SMALL_WORDS = {"of", "the", "and", "de", "du", "la", "le", "av", "og", "i"}
-WATER_WORDS = {"sea", "ocean", "gulf", "bay", "channel", "strait", "straits", "sound", "mare", "oceanus",
-               "hav", "havet", "sjo", "sjoen", "bukt", "bukta", "kanal", "kanalen", "sund", "sundet", "stredet"}
-COMPASS = {"N": r"\bn\b|\bnc\b|nor[dt]", "S": r"\bs\b|\bsc\b|sou?th|\bsud|\bsor|\bsyd",
-           "E": r"\be\b|\bec\b|\beast|\bost", "W": r"\bw\b|\bwc\b|west|\bvest"}
-DIRECTIONS = {"N": (0, -1), "S": (0, 1), "E": (1, 0), "W": (-1, 0)}
-_LETTERS = str.maketrans({"ø": "o", "Ø": "O", "æ": "ae", "Æ": "Ae", "œ": "oe", "Œ": "Oe", "ß": "ss", "ł": "l", "Ł": "L",
-                          "đ": "d", "Đ": "D", "ð": "d", "Ð": "D", "þ": "th", "Þ": "Th", "ı": "i"})
-_DIGITS = "0123456789abcdefghijklmnopqrstuvwxyz"
-SHOWN_NAMES = 12
+# The pictures of its own map. On Windows and Mac a file that is replaced keeps its
+# old name, also when only the capitals differ, and then the game does not find
+# the new picture and shows nothing at all. No code differs from these in that way.
+GAME_PICTURES = ("ADR AEG Alb Ank Apu Arm BAL BAR Bel Ber BLA Boh BOT Bre Bud Bur Cly Den EAS Edi ENG Fin Gal Gas Gre HEL Hol ION IRI Kie Lon "
+                 "Lvn Lvp LYO MAO Mar Mos Mun Naf NAO Nap NTH NWG Nwy Par Pic Pie Por Pru Rom Ruh Rum Ser Sev Sil SKA Smy Swe Syr Tri Tun "
+                 "Tus Tyr TYS Ukr Ven Vie Wal War WES Yor").split()
 
 
 @dataclass
@@ -81,61 +79,14 @@ class GameBoard:
 
 # Codes and names -----------------------------------------------------------
 
-def _ascii(text):
-    text = unicodedata.normalize("NFKD", str(text or "").translate(_LETTERS))
-    return text.encode("ascii", "ignore").decode()
-
-
-def _one_line(text, limit=100):
-    """User text for a comment or a title: never a line break, never a brace."""
-    return re.sub(r"[{}]", "", " ".join(str(text or "").split()))[:limit].strip()
-
-
-def _code_options(name, sea):
-    """Codes for one name, the most natural first: «NAO», «NGr», «Par», «IO2»."""
-    every = re.findall(r"[A-Za-z0-9]+", re.sub(r"['’`]", "", _ascii(name)))
-    words = [word for word in every if word[0].isalpha()]
-    strong = [word for word in words if word.lower() not in SMALL_WORDS] or words
-    named = [word for word in strong if not sea or word.lower() not in WATER_WORDS] or strong
-
-    def shaped(code):
-        return code.upper() if sea else code[0].upper() + code[1:]
-
-    if named:
-        number = every[-1] if every[-1].isdigit() else ""
-        if len(number) in (1, 2) and len(named[0]) >= 3 - len(number):
-            yield shaped(named[0][:3 - len(number)].lower() + number)
-        if sea and len(strong) > 2:
-            yield shaped(strong[0][0] + strong[1][0] + strong[2][0])
-        if len(named) > 1 and len(named[1]) > 1:
-            yield shaped(named[0][0] + named[1][0].upper() + named[1][1].lower())
-        if len(named[0]) > 2:
-            yield shaped(named[0][:3].lower())
-        letters = "".join(named).lower()
-        for second in range(1, len(letters)):
-            for third in range(second + 1, len(letters)):
-                yield shaped(letters[0] + letters[second] + letters[third])
-    first = named[0][0] if named else "R"
-    for number in range(1, len(_DIGITS) ** 2):
-        yield shaped(first + _DIGITS[number // len(_DIGITS)] + _DIGITS[number % len(_DIGITS)])
-
-
 def region_codes(regions):
-    """{region id: code} for ``(id, name, is sea)``, in the same way every time."""
-    first = {region_id: next(_code_options(name, sea)).casefold() for region_id, name, sea in regions}
-    wanted = Counter(first.values())
-    taken, codes = set(RESERVED_CODES), {}
-    # A region that nobody competes with keeps its natural code.
-    for region_id, name, sea in sorted(regions, key=lambda region: wanted[first[region[0]]] > 1):
-        code = next(option for option in _code_options(name, sea) if option.casefold() not in taken)
-        taken.add(code.casefold())
-        codes[region_id] = code
-    return codes
+    """{region id: code}, without the codes the game or Windows uses for something else."""
+    return export_shared.region_codes(regions, RESERVED_CODES, GAME_PICTURES)
 
 
 def _identifier(text):
     """A name both C# and TypeScript accept: letters and digits, first a letter."""
-    text = unicodedata.normalize("NFC", text)
+    text = re.sub(r"['’`´]", "", unicodedata.normalize("NFC", text))
     words = "".join(letter if ord(letter) < 0x10000 and unicodedata.category(letter) in
                     {"Lu", "Ll", "Lt", "Lm", "Lo", "Nl", "Mn", "Mc", "Nd"} else " " for letter in text).split()
     joined = "".join(word[0].upper() + word[1:] for word in words)
@@ -146,7 +97,7 @@ def nation_codes(nations):
     """{nation id: name} as one word; accents only stay in names that need them."""
     taken, codes = {"nation"}, {}
     for nation in nations:
-        plain, own = _identifier(_ascii(nation["name"])), _identifier(nation["name"])
+        plain, own = _identifier(plain_letters(nation["name"])), _identifier(nation["name"])
         text = (plain if len(plain) * 2 > len(own) else own) or "Country"
         code, number = text, 2
         while code.casefold() in taken:
@@ -164,43 +115,7 @@ def _unique_name(name, taken):
     return candidate
 
 
-def _coast_letters(coasts, names, points, centre):
-    """One letter for each coast: from its name, else from where it lies."""
-    letters, free = {}, list("NSEWCABDFGHIJKLMOPQRTUVXYZ")
-    for coast in coasts:
-        name = _ascii(names.get(coast)).lower()
-        found = [letter for letter, pattern in COMPASS.items() if re.search(pattern, name)]
-        if len(found) == 1 and found[0] in free:
-            letters[coast] = found[0]
-            free.remove(found[0])
-    for coast in coasts:
-        if coast not in letters:
-            x, y = points[coast][0] - centre[0], points[coast][1] - centre[1]
-            near = sorted((letter for letter in DIRECTIONS if letter in free),
-                          key=lambda letter: -(x * DIRECTIONS[letter][0] + y * DIRECTIONS[letter][1]))
-            letters[coast] = near[0] if near else free[0]
-            free.remove(letters[coast])
-    return letters
-
-
-def _shown(names):
-    """A list for a sentence, cut when a map has very many."""
-    names = [name for name in names if name]
-    shown = ", ".join(names[:SHOWN_NAMES])
-    if len(names) > SHOWN_NAMES:
-        shown = gettext("%(names)s og %(count)s til") % {"names": shown, "count": len(names) - SHOWN_NAMES}
-    return shown
-
-
 # Rules ---------------------------------------------------------------------
-
-def _links(rules):
-    found = {"army": set(), "fleet": set()}
-    for link in rules["connections"]:
-        for mode in link["modes"]:
-            found[mode].add(frozenset((link["from"], link["to"])))
-    return found["army"], found["fleet"]
-
 
 def _fit_coasts(regions, army, fleet):
     """Which regions need their coasts as separate parts in the other game.
@@ -223,7 +138,7 @@ def _fit_coasts(regions, army, fleet):
     fleet = {ends for ends in fleet if len(ends) == 2}
 
     def ordinary(end):
-        return "/" not in end and end not in parts and regions[end]["terrain"] == "coast"
+        return "/" not in end and end not in parts and regions[end]["terrain"] != "sea"
 
     waiting = [ends for ends in fleet - army if all(map(ordinary, ends))]
     dropped = [ends for ends in waiting if not ends & on_land]
@@ -242,25 +157,16 @@ def _fit_coasts(regions, army, fleet):
     return parts, fleet, joined, dropped
 
 
-def _start_units(rules, setup):
-    """The setup's units, or the site's own default when the players choose them."""
-    if setup.get("units"):
-        return setup["units"]
-    from .party_rules import inherited_start_configuration
-    return [{"region": region_id, "nation": nation, "type": "Army"}
-            for nation, item in inherited_start_configuration(rules, setup).items() for region_id in item["allowed"]]
-
-
 def game_board(name, rules, setup, layout):
     """Everything about the map except the pictures, and what had to change."""
     from .coast_names import shown_coast_name
     from .open_sea import parents
-    army, fleet = _links(rules)
+    army, fleet = map_links(rules)
     regions = {region["id"]: region for region in rules["regions"] if region["terrain"] != "blocked"}
     parts, fleet, joined, dropped = _fit_coasts(regions, army, fleet)
     sailing = {end for ends in fleet for end in ends}
     connected = {end.split("/")[0] for ends in army | fleet for end in ends}
-    labels = {region_id: _one_line(region.get("name")) for region_id, region in regions.items()}
+    labels = {region_id: one_line(region.get("name")) for region_id, region in regions.items()}
     # The area of an open sea is only scenery; its circles are the regions.
     areas = parents(rules)
     left_out = [region_id for region_id in regions if region_id not in connected and region_id not in areas]
@@ -277,13 +183,13 @@ def game_board(name, rules, setup, layout):
                "centre": bool(region.get("supply_center")), "owner": owners.get(region_id) if region.get("supply_center") else None}
         rows.append(row)
         drawn, anchor = layout["coasts"].get(region_id, {}), layout["anchors"].get(region_id, {})
-        letters = {WHOLE_COAST: "C"} if coasts == [WHOLE_COAST] else _coast_letters(
+        letters = {WHOLE_COAST: "C"} if coasts == [WHOLE_COAST] else coast_letters(
             coasts, {coast: item["name"] for coast, item in drawn.items()},
             {coast: _anchor(layout, f"{region_id}/{coast}") for coast in coasts}, (anchor.get("x", 0), anchor.get("y", 0)))
         for coast in coasts:
             place = f"{region_id}/{coast}"
             places[place] = f"{codes[region_id]}_{letters[coast]}"
-            shown = gettext("kyst") if coast == WHOLE_COAST else _one_line(shown_coast_name(drawn.get(coast, {}).get("name") or coast))
+            shown = gettext("kyst") if coast == WHOLE_COAST else one_line(shown_coast_name(drawn.get(coast, {}).get("name") or coast))
             rows.append({**row, "coast": coast, "code": places[place], "name": _unique_name(f"{title} ({shown})", taken),
                          "type": "Coast", "parent": codes[region_id], "centre": False})
 
@@ -295,7 +201,7 @@ def game_board(name, rules, setup, layout):
 
     kinds = {row["code"]: row["type"] for row in rows}
     units, unplaced = [], []
-    for unit in _start_units(rules, setup):
+    for unit in start_units(rules, setup):
         region_id, _, coast = unit["region"].partition("/")
         fleet_part = coast if coast in parts.get(region_id, []) else WHOLE_COAST
         code = places.get(f"{region_id}/{fleet_part}" if unit["type"] == "Fleet" and region_id in parts else region_id)
@@ -308,8 +214,8 @@ def game_board(name, rules, setup, layout):
     homes = setup.get("homes", {})
     centres = sum(row["centre"] for row in rows)
     board = GameBoard(
-        name=_one_line(name), regions=rows, units=units, victory=centres // 2 + 1, unit_width=unit_width(layout),
-        nations=[{"id": nation["id"], "name": _one_line(nation["name"]), "code": nation_names[nation["id"]],
+        name=one_line(name), regions=rows, units=units, victory=centres // 2 + 1, unit_width=unit_width(layout),
+        nations=[{"id": nation["id"], "name": one_line(nation["name"]), "code": nation_names[nation["id"]],
                   "color": nation["color"]} for nation in setup["nations"]],
         connections=sorted(((*pair, kind) for pair, kind in links.items()), key=lambda link: (link[0].casefold(), link[1].casefold())))
     if not setup.get("units"):
@@ -327,7 +233,7 @@ def game_board(name, rules, setup, layout):
             (gettext("Disse direkte flåteforbindelsene er ikke med, fordi 5D Diplomacy ikke godtar dem mellom to øyer: %(names)s."),
              sorted(" – ".join(sorted(labels[end] for end in ends)) for ends in dropped))):
         if any(names):
-            board.notes.append(text % {"names": _shown(names)})
+            board.notes.append(text % {"names": shown_names(names)})
     return board
 
 
@@ -357,20 +263,32 @@ def _anchor(layout, location):
     return anchor.get("x", layout["width"] / 2), anchor.get("y", layout["height"] / 2)
 
 
-def _polygons(shape):
-    return [part for part in shapely.get_parts(shape, return_index=False).tolist()
-            if part.geom_type == "Polygon" and not part.is_empty] if shape is not None else []
-
-
-def _number(value):
-    text = f"{value:.1f}"
-    return text[:-2] if text.endswith(".0") else text
-
-
 def _path(shape):
-    rings = [ring for polygon in _polygons(shape) for ring in (polygon.exterior, *polygon.interiors)]
-    return "".join("M" + " ".join(f"{_number(x)} {_number(y)}" for x, y in shapely.get_coordinates(ring)[:-1].tolist()) + "Z"
+    rings = [ring for polygon in polygons(shape) for ring in (polygon.exterior, *polygon.interiors)]
+    return "".join("M" + " ".join(f"{short_number(x)} {short_number(y)}" for x, y in shapely.get_coordinates(ring)[:-1].tolist()) + "Z"
                    for ring in rings)
+
+
+def _nearest_areas(points):
+    """For each point, the part of a large square that is nearer to it than to the other points.
+
+    Such an area is where many half planes overlap, and all of them hold the
+    point. Turned inside out around the point, the half planes are points
+    themselves: the sides of their convex hull are the corners of the area.
+    The ready-made voronoi_polygons gives wrong areas for points on straight
+    lines, and many coasts are straight.
+    """
+    away = points[None] - points[:, None]
+    far = (away ** 2).sum(axis=-1)
+    numpy.fill_diagonal(far, numpy.inf)
+    sides = numpy.array([[1, 0], [0, 1], [-1, 0], [0, -1]]) / numpy.concatenate([2 * SIDE - points, SIDE + points], axis=1)[..., None]
+    hulls = shapely.convex_hull(shapely.multipoints(numpy.concatenate([2 * away / far[..., None], sides], axis=1)))
+    ends, owner = shapely.get_coordinates(hulls, return_index=True)
+    same = owner[:-1] == owner[1:]
+    first, second, owner = ends[:-1][same], ends[1:][same], owner[:-1][same]
+    turn = first[:, 0] * second[:, 1] - first[:, 1] * second[:, 0]
+    corners = points[owner] + numpy.stack([second[:, 1] - first[:, 1], first[:, 0] - second[:, 0]], axis=1) / turn[:, None]
+    return shapely.convex_hull(shapely.multipoints(corners, indices=owner))
 
 
 def _coast_shapes(shape, shores):
@@ -384,26 +302,17 @@ def _coast_shapes(shape, shores):
     points, coasts = numpy.concatenate(points), numpy.concatenate(coasts)
     _, first = numpy.unique(points, axis=0, return_index=True)
     points, coasts = points[numpy.sort(first)], coasts[numpy.sort(first)]
-    cells = shapely.get_parts(shapely.voronoi_polygons(MultiPoint(points), extend_to=box(0, 0, SIDE, SIDE), ordered=True))
-    if len(cells) != len(points):
-        # Only one known spot in all: every coast shows the whole province.
-        return [shape] * len(shores)
-    return [shapely.union_all(cells[coasts == index]).intersection(shape) for index in range(len(shores))]
-
-
-def _centre_point(shape, wanted, units, radius, unit):
-    """The place of a supply centre, beside the units rather than under them."""
-    from .map_display_layout import supply_centre_point
-    circles = tuple((x, y, unit / 2 + 1) for x, y in units)
-    if shape.is_empty or all(math.hypot(wanted[0] - x, wanted[1] - y) >= room + radius for x, y, room in circles):
-        return wanted
-    # Not the cached function: these shapes are only needed once.
-    return supply_centre_point.__wrapped__(shape, wanted, circles, radius)
+    areas, shares = _nearest_areas(points), []
+    for index in range(len(shores)):
+        # Out and in again by a hair closes the slit there can be where two areas of the same coast meet.
+        own = shapely.union_all(areas[coasts == index], grid_size=.001).buffer(.01, join_style="mitre").buffer(-.01, join_style="mitre")
+        shares.append(only_area(own.intersection(shape, grid_size=.001)))
+    return shares
 
 
 def _dot(point, radius):
-    x, y, r = _number(point[0] - radius), _number(point[1]), _number(radius)
-    across = _number(radius * 2)
+    x, y, r = short_number(point[0] - radius), short_number(point[1]), short_number(radius)
+    across = short_number(radius * 2)
     return (f'<g class="supply-center-dot" stroke="none" fill="#ffffff"><path d="M{x} {y}a{r} {r} 0 1 0 {across} 0'
             f'a{r} {r} 0 1 0 -{across} 0Z"/></g>\n')
 
@@ -416,7 +325,7 @@ def _picture(row, shape, *, line, water=None, dot="", scenery=""):
     the full name when the pointer rests on the region.
     """
     title = escape(row["name"] if row["name"] == row["code"] else f'{row["name"]} ({row["code"]})')
-    inside = f'<path class="sea-region" fill="#bae6fd" fill-rule="evenodd" d="{_path(water)}"/>\n' if _polygons(water) else ""
+    inside = f'<path class="sea-region" fill="#bae6fd" fill-rule="evenodd" d="{_path(water)}"/>\n' if polygons(water) else ""
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{SIDE}" height="{SIDE}" viewBox="0 0 {SIDE} {SIDE}" pointer-events="none">\n'
             f'{scenery}<g pointer-events="auto" stroke="#ffffff" stroke-width="{line}" stroke-linejoin="round">\n<title>{title}</title>\n'
             f'<path fill="currentColor" fill-rule="evenodd" d="{_path(shape)}"/>\n{inside}{dot}</g>\n</svg>\n')
@@ -428,10 +337,7 @@ def game_pictures(board, layout, geometry):
     Returns ``({code: {"x", "y", "svg"}}, overview)``. The overview is the whole
     map with the codes, for people who edit the files or look up a region.
     """
-    from .heavy_maps import heavy_map
     from .map_layout import shore_lines
-    from .map_symbols import geometry_analysis
-    from .water_areas import parse_water_path
     scale, margin = _frame(layout)
 
     def moved(points):
@@ -442,13 +348,7 @@ def game_pictures(board, layout, geometry):
     circles = {row["id"]: drawn[row["id"]] for row in provinces if drawn[row["id"]].get("open_sea_slot")}
     areas = {circle["open_sea_parent_id"] for circle in circles.values()}
     wanted = [row["id"] for row in provinces if row["id"] not in circles] + sorted(areas)
-    with heavy_map(geometry):
-        outlines = geometry_analysis(geometry).shapes
-        found = [region_id for region_id in wanted if region_id in outlines]
-        # Neighbours share their borders, so they are simplified together.
-        simple = shapely.coverage_simplify(shapely.transform(
-            numpy.array([outlines[region_id] for region_id in found], dtype=object), moved), DETAIL)
-    shapes = dict(zip(found, simple))
+    shapes = region_shapes(geometry, wanted, moved, DETAIL)
     for region_id, circle in circles.items():
         shapes[region_id] = Point(moved((circle["slot_x"], circle["slot_y"]))).buffer(circle["slot_r"] * scale)
 
@@ -476,13 +376,10 @@ def game_pictures(board, layout, geometry):
             return Point(points[code]).buffer(unit / 2) if shape is None or shape.is_empty else shape
 
         shape = visible(shapes.get(region_id), row["code"])
-        water = shapely.union_all(
-            [shapely.transform(parse_water_path(path), moved) for path in region.get("water", [])] +
-            [shapely.transform(shore_lines(path), moved).buffer(1.75) for path in region.get("canals", [])]).intersection(shape)
-        water = water.simplify(DETAIL / 2)
+        water = inner_water(region, shape, moved, 3.5).simplify(DETAIL / 2)
         dot, centre = "", None
         if row["centre"] and "sc_x" in region:
-            centre = _centre_point(shape, tuple(moved((region["sc_x"], region["sc_y"])).tolist()), list(points.values()), radius, unit)
+            centre = centre_point(shape, tuple(moved((region["sc_x"], region["sc_y"])).tolist()), list(points.values()), radius, unit)
             dot = _dot(centre, radius)
         scenery = ""
         if region_id in circles and circles[region_id]["open_sea_parent_id"] in areas:
@@ -505,7 +402,8 @@ def game_pictures(board, layout, geometry):
                     # Not stored with the map: where the province meets the regions this coast leads to.
                     seas = [shapes[other] for other in reach[place["code"]] if shapes.get(other) is not None]
                     shore = shape.boundary.intersection(shapely.union_all(seas).buffer(1))
-                spots = shapely.get_coordinates(shore)
+                # A long straight coast has few points of its own.
+                spots = shapely.get_coordinates(shapely.segmentize(shore, unit))
                 shores.append(spots if len(spots) else numpy.array([points[place["code"]]]))
             shares = [visible(share, place["code"]) for share, place in zip(_coast_shapes(shape, shores), coasts)]
         for place, share in zip(coasts, shares):
@@ -515,15 +413,15 @@ def game_pictures(board, layout, geometry):
             result[code].update(x=min(SIDE, max(0, round(x))), y=min(SIDE, max(0, round(SIDE - y))))
         colour = "#bae6fd" if row["type"] == "Sea" else colours.get(row["owner"], "#fed7aa")
         below.append(scenery + f'<path fill="{colour}" fill-rule="evenodd" d="{_path(shape)}"/>\n'
-                     + (f'<path fill="#bae6fd" fill-rule="evenodd" d="{_path(water)}"/>\n' if _polygons(water) else ""))
+                     + (f'<path fill="#bae6fd" fill-rule="evenodd" d="{_path(water)}"/>\n' if polygons(water) else ""))
         above.append(dot)
         for code, (x, y) in points.items():
             size = unit * (.62 if code == row["code"] else .45)
-            above.append(f'<text x="{_number(x)}" y="{_number(y)}" font-size="{_number(size)}">{code if code == row["code"] else code[-2:]}</text>\n')
+            above.append(f'<text x="{short_number(x)}" y="{short_number(y)}" font-size="{short_number(size)}">{code if code == row["code"] else code[-2:]}</text>\n')
     # Only the map itself, without the empty strips that make the board square.
-    left, top, width, high = _number(margin[0]), _number(margin[1]), SIDE - 2 * margin[0], SIDE - 2 * margin[1]
+    left, top, width, high = short_number(margin[0]), short_number(margin[1]), SIDE - 2 * margin[0], SIDE - 2 * margin[1]
     overview = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{round(width * 2)}" height="{round(high * 2)}" '
-                f'viewBox="{left} {top} {_number(width)} {_number(high)}">\n'
+                f'viewBox="{left} {top} {short_number(width)} {short_number(high)}">\n'
                 f'<title>{escape(board.name)}</title>\n<rect width="{SIDE}" height="{SIDE}" fill="#ffffff"/>\n'
                 f'<g stroke="#ffffff" stroke-width="{line}" stroke-linejoin="round">\n{"".join(below)}</g>\n'
                 f'<g font-family="sans-serif" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#111827" '
@@ -604,6 +502,7 @@ def steps(board):
     """What to do with the download, one sentence or two for each step."""
     result = [
         gettext("Hent spillet fra siden på GitHub, og få det til å virke med sitt eget kart først. Veiledningen står på samme side."),
+        gettext("Slett bildene i mappen client/src/assets/map i spillet. De hører til kartet som ligger der nå."),
         gettext("Pakk ut ZIP-filen. Kopier det som ligger i mappene «server» og «client», inn i mappene med samme navn i spillet, og erstatt filene som finnes fra før. De andre filene i spillet skal bli liggende."),
     ]
     if board.victory != GAME_VICTORY:
@@ -627,13 +526,15 @@ def _read_me(board, creator):
              gettext("Kartet er laget på EnvoyAtlas (https://envoyatlas.site) og lastet ned %(date)s for 5D Diplomacy With Multiverse Time Travel.") % {
                  "date": date_format(timezone.localtime(), "DATE_FORMAT")}]
     if creator:
-        lines.append(gettext("Kartet er opprinnelig laget av %(creator)s.") % {"creator": _one_line(creator)})
+        lines.append(gettext("Kartet er opprinnelig laget av %(creator)s.") % {"creator": one_line(creator)})
     lines += ["", gettext("SLIK GJØR DU"), ""]
     lines += [f"{number}. {step}" for number, step in enumerate(steps(board), 1)]
     lines += ["", GAME_URL, "", gettext("GODT Å VITE"), ""]
     lines += [f"- {note}" for note in board.notes + general_notes()]
     lines += ["- " + gettext("Spillets egne tester passer bare til standardkartet. Filen server/Directory.Build.targets slår dem av."),
-              "- " + gettext("Vil du endre en farge, gjør du det i client/src/types/enums/nation.ts.")]
+              "- " + gettext("Vil du endre en farge, gjør du det i client/src/types/enums/nation.ts."),
+              "- " + gettext("Stopp serveren og ta en kopi av filen 5dDiplomacy.db mellom rundene. I utgaven fra desember 2025 kan et parti bli umulig å åpne når en hær går i land med støtte mens noen angriper flåten dens."),
+              "- " + gettext("Lar du andre spille på din utgave, må de kunne få koden til den, også med endringene dine. Det krever lisensen til spillet (AGPL), og veiledningen sier hvordan.")]
     lines += ["", gettext("OMRÅDER"), ""] + [f'{row["code"]:<6}{row["name"]}' for row in board.regions]
     lines += ["", gettext("SPILLBARE LAND"), ""] + [nation["code"] if nation["code"] == nation["name"] else f'{nation["code"]} = {nation["name"]}'
                                           for nation in board.nations]
@@ -674,13 +575,7 @@ def game_zip(name, rules, setup, layout, geometry, *, creator=""):
     """The finished download as bytes."""
     board = game_board(name, rules, setup, layout)
     pictures, overview = game_pictures(board, layout, geometry)
-    data, now = BytesIO(), timezone.localtime().timetuple()[:6]
-    with ZipFile(data, "w") as archive:
-        for path, text in game_files(board, pictures, overview, creator=creator).items():
-            member = ZipInfo(path, now)
-            member.external_attr = 0o644 << 16  # readable for every user on Linux
-            archive.writestr(member, text, ZIP_DEFLATED)
-    return data.getvalue()
+    return zip_bytes(game_files(board, pictures, overview, creator=creator))
 
 
 def zip_name(name):

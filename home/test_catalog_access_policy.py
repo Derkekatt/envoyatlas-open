@@ -99,7 +99,8 @@ class CatalogAccessPolicyTests(TestCase):
         routes += [reverse(name, kwargs={"map_id": map_id, "draft_id": draft_id}) for name in
             ("geometry_review", "geometry_update", "geometry_accept", "geometry_cancel",
              "image_import_review", "image_import_reanalyze", "accept_image_import", "cancel_image_import")]
-        routes += [reverse(name, args=[self.setup.pk]) for name in ("setup_editor", "setup_export", "setup_save", "setup_5d", "setup_5d_download")]
+        routes += [reverse(name, args=[self.setup.pk]) for name in ("setup_editor", "setup_export", "setup_save", "setup_5d", "setup_5d_download",
+                                                                 "setup_diplomacygm", "setup_diplomacygm_download")]
         for url in routes:
             for method in ("get", "post"):
                 with self.subTest(url=url, method=method):

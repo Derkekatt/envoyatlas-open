@@ -141,13 +141,13 @@
 .setup-connection-counts { font-weight: 650; }
 .setup-create-actions { margin-top: 1rem; }
 .setup-create-actions button:disabled { opacity: .6; cursor: not-allowed; }
-/* «Bruk kartet i 5D Diplomacy» (27 December 2026): the map as that game shows it, beside the download and the steps. */
-.setup-5d { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
-.setup-5d, .setup-5d-missing { margin-top: 1.2rem; }
-.setup-5d h2 { margin: 0 0 .6rem; overflow-wrap: anywhere; }
-.setup-5d-map img { display: block; width: 100%; height: auto; border-radius: 8px; }
-.setup-5d-list { margin: 0; padding-left: 1.3rem; overflow-wrap: anywhere; }
-.setup-5d-list li { margin: .5rem 0; }
+/* «Bruk i 5D Diplomacy» and «Bruk i DiplomacyGM» (December 2026): the map as it looks there, beside the download and the steps. */
+.game-export { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+.game-export, .game-export-missing { margin-top: 1.2rem; }
+.game-export h2 { margin: 0 0 .6rem; overflow-wrap: anywhere; }
+.game-export-map img { display: block; width: 100%; height: auto; border-radius: 8px; }
+.game-export-list { margin: 0; padding-left: 1.3rem; overflow-wrap: anywhere; }
+.game-export-list li { margin: .5rem 0; }
 /* The middle panel of the setup editor gets the same inner space as the side panels, and its two
    choices sit side by side as label-over-field pairs (14 December 2026). */
 .setup-map { min-width: 0; padding: 1rem; }
@@ -163,7 +163,7 @@
 @media (max-width: 1100px) {
     .setup-layout { grid-template-columns: minmax(220px, 1fr) minmax(320px, 2fr); }
     .setup-region-panel { grid-column: 1 / -1; }
-    .setup-5d { grid-template-columns: minmax(0, 1fr); }
+    .game-export { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 760px) {
     .party-wizard-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }

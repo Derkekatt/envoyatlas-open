@@ -9,7 +9,7 @@ Play Diplomacy online, on maps you make yourself. This is the code behind **[env
 - **Play** with friends or strangers: secret orders, deadlines, chat, spectators, and options such as fog of war.
 - **Practise alone** against the computer, or give the orders for every country yourself.
 - **Play on Discord** with a bot that takes orders, draws the map and reminds people.
-- **Take the map with you** as a map package, or in the format of [5D Diplomacy With Multiverse Time Travel](https://github.com/Oliveriver/5d-diplomacy-with-multiverse-time-travel).
+- **Take the map with you** as a map package, or in the format of [5D Diplomacy With Multiverse Time Travel](https://github.com/Oliveriver/5d-diplomacy-with-multiverse-time-travel) or the Discord bot [DiplomacyGM](https://github.com/Imperial-Diplomacy/DiplomacyGM), which is also the format of Imperial Diplomacy.
 
 The site is in British English and Norwegian.
 
@@ -69,7 +69,8 @@ Good places to start reading:
 | how a picture becomes regions | `home/image_import.py`, `home/geometry_repair.py` |
 | how the site finds out who can move where | `home/connections.py`, `home/godip_export.py` |
 | a map package | `home/map_package.py` |
-| the files for 5D Diplomacy, and what that game demands of a map | `home/export_5d.py` |
+| the files for 5D Diplomacy, and what that game demands of a map | `home/export_5d.py`, tried in the game itself by `scripts/try_in_5d_diplomacy.py` |
+| the files for DiplomacyGM and Imperial Diplomacy | `home/export_diplomacygm.py`, tried in the bot's own code by `scripts/try_in_diplomacygm.py` |
 | how the computer chooses its orders | `home/computer_player.py`, measured by `scripts/computer_tournament.py` |
 
 The texts people see are written in Norwegian in the code. Their English versions are in `locale/contributions/`, and `python manage.py build_translations` stops if one is missing.
