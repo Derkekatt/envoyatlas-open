@@ -1,0 +1,15 @@
+{% load i18n static %}{% comment %}8 Dec 2026: tells visitors that EnvoyAtlas can be added to the home screen. Hidden inside the installed app and after "Skjul".{% endcomment %}
+<aside class="app-banner" data-app-banner hidden aria-labelledby="app-banner-title">
+    <img class="app-banner-icon" src="{% static 'home/app-icon-192.png' %}" width="48" height="48" alt="">
+    <div class="app-banner-text">
+        <strong id="app-banner-title">{% translate "EnvoyAtlas finnes som app" %}</strong>
+        <span>{% translate "Legg EnvoyAtlas på startskjermen, og få varsel når det er din tur." %}</span>
+        <span data-app-banner-ios hidden>{% translate "På iPhone og iPad: trykk Del-knappen i Safari og velg «Legg til på Hjem-skjerm»." %}</span>
+    </div>
+    <div class="app-banner-actions">
+        <button type="button" class="button button-primary" data-install-app hidden>{% translate "Installer" %}</button>
+        <a class="button button-secondary" href="{% url 'info_guide' %}#varsler-app">{% translate "Slik gjør du" %}</a>
+        <button type="button" class="app-banner-close" data-app-banner-close aria-label="{% translate "Skjul meldingen om appen" %}">×</button>
+    </div>
+</aside>
+<script src="{% static 'home/app-banner.js' %}" defer></script>

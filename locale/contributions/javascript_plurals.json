@@ -1,0 +1,22 @@
+[
+  {"msgid": "%(count)s likerklikk", "msgid_plural": "%(count)s likerklikk", "msgstr": ["%(count)s like", "%(count)s likes"]},
+  {"msgid": "%(count)s øydel valgt", "msgid_plural": "%(count)s øydeler valgt", "msgstr": ["%(count)s island component selected", "%(count)s island components selected"]},
+  {"msgid": "%(count)s region valgt", "msgid_plural": "%(count)s regioner valgt", "msgstr": ["%(count)s region selected", "%(count)s regions selected"]},
+  {"msgid": "%(count)s ufordelt flate valgt", "msgid_plural": "%(count)s ufordelte flater valgt", "msgstr": ["%(count)s unassigned area selected", "%(count)s unassigned areas selected"]},
+  {"msgid": "Ulagrede endringer i %(count)s region. Lagre utkast eller bytt steg.", "msgid_plural": "Ulagrede endringer i %(count)s regioner. Lagre utkast eller bytt steg.", "msgstr": ["Unsaved changes in %(count)s region. Save the draft or change step.", "Unsaved changes in %(count)s regions. Save the draft or change step."]},
+  {"msgid": "%(count)s region mangler navn.", "msgid_plural": "%(count)s regioner mangler navn.", "msgstr": ["%(count)s region is unnamed.", "%(count)s regions are unnamed."]},
+  {"msgid": "%(count)s enhet mangler ordre", "msgid_plural": "%(count)s enheter mangler ordre", "msgstr": ["%(count)s unit has no order", "%(count)s units have no orders"]},
+  {"msgid": "Kartkontroll: %(count)s merknad", "msgid_plural": "Kartkontroll: %(count)s merknader", "msgstr": ["Map check: %(count)s note", "Map check: %(count)s notes"]},
+  {"msgid": "%(count)s feil må løses før kartet kan fullføres.", "msgid_plural": "%(count)s feil må løses før kartet kan fullføres.", "msgstr": ["%(count)s error must be resolved before the map can be completed.", "%(count)s errors must be resolved before the map can be completed."]},
+  {"msgid": "%(count)s advarsel.", "msgid_plural": "%(count)s advarsler.", "msgstr": ["%(count)s warning.", "%(count)s warnings."]},
+  {"msgid": "%(count)s advarsel. Du kan fullføre kartet.", "msgid_plural": "%(count)s advarsler. Du kan fullføre kartet.", "msgstr": ["%(count)s warning. You can complete the map.", "%(count)s warnings. You can complete the map."]},
+  {"msgid": "%(region)s / %(coast)s (ID: %(id)s) · %(count)s kystdel · mot %(seas)s", "msgid_plural": "%(region)s / %(coast)s (ID: %(id)s) · %(count)s kystdeler · mot %(seas)s", "msgstr": ["%(region)s / %(coast)s (ID: %(id)s) · %(count)s coast component · facing %(seas)s", "%(region)s / %(coast)s (ID: %(id)s) · %(count)s coast components · facing %(seas)s"]},
+  {"msgid": "Du må fjerne %(count)s enhet.", "msgid_plural": "Du må fjerne %(count)s enheter.", "msgstr": ["You must disband %(count)s unit.", "You must disband %(count)s units."]},
+  {"msgid": "%(count)s tillatt bygg", "msgid_plural": "%(count)s tillatte bygg", "msgstr": ["%(count)s build allowed", "%(count)s builds allowed"]},
+  {"msgid": "%(count)s ledig byggested.", "msgid_plural": "%(count)s ledige byggesteder.", "msgstr": ["%(count)s available build site.", "%(count)s available build sites."]},
+  {"msgid": "%(count)s bygg kan ikke brukes fordi det mangler ledige, eide hjemområder.", "msgid_plural": "%(count)s bygg kan ikke brukes fordi det mangler ledige, eide hjemområder.", "msgstr": ["%(count)s build cannot be used because there are not enough vacant, owned home centres.", "%(count)s builds cannot be used because there are not enough vacant, owned home centres."]},
+  {"msgid": "Velg nøyaktig %(count)s enhet. %(placed)s er plassert%(status)s.", "msgid_plural": "Velg nøyaktig %(count)s enheter. %(placed)s er plassert%(status)s.", "msgstr": ["Choose exactly %(count)s unit. %(placed)s placed%(status)s.", "Choose exactly %(count)s units. %(placed)s placed%(status)s."]},
+  {"msgid": "%(count)s venneforespørsel", "msgid_plural": "%(count)s venneforespørsler", "msgstr": ["%(count)s friend request", "%(count)s friend requests"]},
+  {"msgid": "%(count)s partiinvitasjon", "msgid_plural": "%(count)s partiinvitasjoner", "msgstr": ["%(count)s game invitation", "%(count)s game invitations"]},
+  {"msgid": "%(count)s spillerplass", "msgid_plural": "%(count)s spillerplasser", "msgstr": ["%(count)s player slot", "%(count)s player slots"]}
+]

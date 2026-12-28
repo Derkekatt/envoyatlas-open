@@ -1,0 +1,10 @@
+{% extends 'home/party_base.html' %}{% load i18n %}
+{% block title %}{% blocktranslate with target_label=target.label %}Rapporter {{ target_label }}{% endblocktranslate %}{% endblock %}
+{% block content %}
+<section class="party-card report-form"><p class="eyebrow">{% translate "FORTROLIG RAPPORT" %}</p><h1>{% blocktranslate with target_label=target.label %}Rapporter {{ target_label }}{% endblocktranslate %}</h1>
+<p>{% translate "En rapport er en påstand som vurderes av en moderator. Antall rapporter gir aldri automatisk utestenging. Vanlig bløffing og brutte allianser er en del av Diplomacy og er ikke juks." %}</p>
+<p>{% translate "Rapportøren vises ikke til den rapporterte brukeren. Rapporter en konkret hendelse og unngå unødvendige personopplysninger." %}</p>
+{% if target.kind == 'message' %}<p>{% translate "Den rapporterte meldingen og inntil to tilgjengelige meldinger på hver side lagres som dokumentasjon. Bare autoriserte moderatorer får lese denne avgrensede kopien, og tilgangen loggføres. Hemmelige spillordre følger aldri rapporten." %}</p>{% endif %}
+{% if errors %}<ul class="party-errors" role="alert">{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+<form method="post" class="party-form">{% csrf_token %}<label>{% translate "Kategori" %} <select name="category" required><option value="">{% translate "Velg kategori" %}</option>{% for key,label in categories %}<option value="{{ key }}" {% if values.category == key %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label><label>{% translate "Kort beskrivelse" %} <textarea name="description" rows="6" minlength="10" maxlength="2000" required>{{ values.description }}</textarea></label><button class="button button-primary" type="submit">{% translate "Send rapport" %}</button><a class="button button-secondary" href="{% url 'friends' %}">{% translate "Avbryt" %}</a></form></section>
+{% endblock %}

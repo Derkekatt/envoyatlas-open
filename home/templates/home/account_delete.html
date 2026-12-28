@@ -1,0 +1,36 @@
+{% extends 'home/party_base.html' %}{% load i18n %}
+{% block title %}{% translate "Slett konto | Diplomacy" %}{% endblock %}
+{% block content %}
+<section class="party-card party-account-card">
+    <p class="eyebrow">{% translate "KONTO" %}</p>
+    <h1>{% translate "Slett kontoen" %}</h1>
+    <p>{% translate "Når du sletter kontoen, fjernes e-postadressen, profilen, profilbildet, venner, invitasjoner, innloggingsmåter og private kart og startoppsett med en gang. Det kan ikke angres." %}</p>
+    <p>{% translate "Partier du har spilt, beholdes for de andre spillerne, men viser «Slettet bruker» i stedet for navnet ditt. Chat i ferdige partier slettes etter vanlig tid." %} <a href="{% url 'info_privacy' %}">{% translate "Les personvernerklæringen" %}</a></p>
+    {% if blockers %}
+        <h2>{% translate "Gjør dette først" %}</h2>
+        <ul class="account-delete-blockers">{% for blocker in blockers %}<li>{% if blocker.url %}<a href="{{ blocker.url }}">{{ blocker.text }}</a>{% else %}{{ blocker.text }}{% endif %}</li>{% endfor %}</ul>
+    {% else %}
+        {% if not has_password %}
+            {% if not google_confirmed %}{{ form.non_field_errors }}{% endif %}
+            {% if discord_only and not google_confirmed %}
+                <p>{% translate "Kontoen ble laget fra Discord og har ikke passord. Slett den fra Discord: skriv /envoyatlas account på serveren og trykk «Slett kontoen»." %}</p>
+            {% elif google_confirmed %}
+                <p>{% translate "Bekreftet med Google. Skriv brukernavnet og trykk på knappen for å slette kontoen." %}</p>
+            {% elif google_available %}
+                <p>{% translate "Kontoen har ikke passord. Bekreft med Google først." %}</p>
+                <p><a class="button button-secondary" href="{% url 'google_login_start' %}?intent=reauth">{% translate "Bekreft med Google" %}</a></p>
+            {% else %}
+                <p>{% translate "Kontoen har ikke passord. Lag et passord med «Tilbakestill passord» først." %} <a href="{% url 'password_reset' %}">{% translate "Tilbakestill passord" %}</a></p>
+            {% endif %}
+        {% endif %}
+        {% if has_password or google_confirmed %}
+        <form method="post" class="party-form" id="account-delete-form">
+            {% csrf_token %}
+            {{ form.as_div }}
+            <button class="button button-danger" type="submit">{% translate "Slett kontoen for godt" %}</button>
+        </form>
+        {% endif %}
+    {% endif %}
+    <p><a href="{% url 'account' %}">{% translate "Tilbake til kontoen" %}</a></p>
+</section>
+{% endblock %}

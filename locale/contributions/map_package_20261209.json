@@ -1,0 +1,23 @@
+{
+  "Dette er kartverkstedet på PC-en. Kartene lagres bare på denne PC-en. Åpne et kart og trykk «Last ned kartpakke» for å laste det opp på envoyatlas.site.": "This is the map workshop on the PC. Maps are only stored on this PC. Open a map and press “Download map package” to upload it to envoyatlas.site.",
+  "En del av kartpakken er for stor eller kryptert.": "Part of the map package is too large or encrypted.",
+  "En kartpakke fra kartverkstedet på PC-en blir et privat kart i kontoen din. Det kontrolleres på samme måte som kart laget her.": "A map package from the map workshop on the PC becomes a private map in your account. It is checked in the same way as maps made here.",
+  "Filen er ikke en kartpakke fra EnvoyAtlas.": "The file is not an EnvoyAtlas map package.",
+  "Foreløpig kan bare administratorer laste opp kartpakker.": "For now, only administrators can upload map packages.",
+  "Hent et kart fra envoyatlas.site eller fra en annen PC. Det blir et eget kart her.": "Bring in a map from envoyatlas.site or from another PC. It becomes a separate map here.",
+  "Hjelpebildet i kartpakken kan ikke brukes.": "The helper image in the map package cannot be used.",
+  "Kartdataene i pakken har feil form.": "The map data in the package has the wrong form.",
+  "Kartet «%(name)s» er lastet opp og godkjent. Det kan brukes i startoppsett med en gang.": "The map “%(name)s” has been uploaded and approved. It can be used in starting setups straight away.",
+  "Kartet «%(name)s» er lastet opp som utkast. Kontroller og fullfør det her før det brukes i et startoppsett.": "The map “%(name)s” has been uploaded as a draft. Check and complete it here before it is used in a starting setup.",
+  "Kartpakke": "Map package",
+  "Kartpakken er for stor. Største størrelse er 50 MB.": "The map package is too large. The maximum size is 50 MB.",
+  "Kartpakken er laget med en annen versjon av EnvoyAtlas. Lag den på nytt.": "The map package was made with another version of EnvoyAtlas. Make it again.",
+  "Kartpakken er ufullstendig eller endret.": "The map package is incomplete or has been changed.",
+  "Kartpakken har et ugyldig navn eller en ugyldig beskrivelse.": "The map package has an invalid name or description.",
+  "Kartverkstedet kunne ikke åpne kartet i pakken. Ingenting er lagret.": "The map workshop could not open the map in the package. Nothing has been saved.",
+  "Kartverkstedet på denne PC-en. Kartene lagres bare her.": "The map workshop on this PC. Maps are only stored here.",
+  "Last ned kartpakke": "Download map package",
+  "Last opp kartpakke": "Upload map package",
+  "PC": "PC",
+  "Velg en kartpakke først.": "Choose a map package first."
+}

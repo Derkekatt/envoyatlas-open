@@ -1,0 +1,232 @@
+.play-screen { --play-ink: #203c36; --play-green: #285d4f; --play-line: #d6e1d9; }
+.play-screen [hidden] { display: none !important; }
+/* One compact game bar replaces the page title and the large status box, so
+   the map starts right under it. IDs are unchanged for the play script. */
+.play-page-wide { width: calc(100% - 24px); max-width: none; padding: 10px 0 32px; }
+.play-game-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1.3rem; margin-bottom: .55rem; padding: .45rem .9rem; color: var(--on-primary); background: var(--primary); border-radius: 10px; }
+.play-game-bar > div { display: flex; flex-direction: column; gap: .05rem; min-width: 0; max-width: 15rem; }
+.play-game-title { max-width: 22rem; }
+/* A solo game: the country that is shown is chosen here (home/practice.py). */
+.play-game-bar > .play-nation-choice { max-width: 19rem; }
+.play-nation-choice select { max-width: 100%; min-width: 0; padding: .2rem .4rem; font: inherit; font-size: .9rem; font-weight: 700; color: var(--ink); background: var(--surface-2); border: 1px solid transparent; border-radius: 6px; }
+.play-nation-choice select:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.play-game-bar h1 { margin: 0; color: var(--on-primary); font-size: 1.05rem; line-height: 1.25; overflow-wrap: anywhere; }
+.play-game-bar strong { font-size: .9rem; line-height: 1.3; }
+.play-kicker { font-size: .62rem; letter-spacing: .09em; color: var(--muted); }
+#play-countdown, #play-save-state, .play-kicker-note { font-size: .74rem; color: var(--on-primary); }
+#play-save-state[data-state=error] { color: var(--on-primary); }
+.play-game-bar .play-page-navigation { display: flex; flex-wrap: wrap; gap: .35rem; margin: 0 0 0 auto; }
+.play-game-bar .play-page-navigation .button { min-height: 0; padding: .3rem .6rem; font-size: .78rem; color: var(--ink); background: var(--surface-2); border-color: transparent; }
+.play-victory { margin: .4rem 0; color: var(--muted); }
+.play-error { color: var(--danger-ink); background: var(--danger-soft); border: 1px solid var(--danger-line); padding: .9rem 1rem; border-radius: 8px; }
+.play-error-reload { color: inherit; font-weight: 700; white-space: nowrap; }
+/* The map takes the remaining window; overview and orders sit beside it. */
+.play-layout { display: grid; grid-template-columns: minmax(0, 1fr) clamp(290px, 25vw, 380px); gap: .7rem; align-items: stretch; height: calc(100vh - 150px); height: calc(100dvh - 150px); min-height: 440px; }
+.play-side { display: flex; flex-direction: column; gap: .6rem; min-width: 0; min-height: 0; overflow-y: auto; }
+.play-side > .party-notice { margin: 0; }
+/* Never squeeze a panel (e.g. orders with overflow hidden); the column scrolls. */
+.play-side > * { flex-shrink: 0; }
+.play-leaderboard { min-width: 0; padding: .8rem; background: var(--surface); border: 1px solid var(--play-line); border-radius: 12px; }
+.play-leaderboard > summary { cursor: pointer; font-weight: 700; }
+.play-leaderboard ol { list-style: none; margin: .6rem 0; padding: 0; }
+.play-leaderboard ol > li { display: grid; grid-template-columns: 1.3rem 10px minmax(0, 1fr); gap: .3rem; padding: .5rem .2rem; border-bottom: 1px solid var(--play-line); }
+.play-leaderboard li.is-own { background: var(--selected-bg); border-radius: 5px; }
+.play-country-swatch { width: 10px; height: 10px; margin-top: .3rem; border-radius: 50%; }
+.play-country-sc, .play-leaderboard ol small { grid-column: 3; }
+.play-leaderboard ol small.play-country-pending { color: var(--notice-ink); font-size: .78rem; }
+.play-sc-rule { font-size: .78rem !important; line-height: 1.4; }
+#play-map .play-occupied-centre { stroke: none; }
+/* Fog of war: regions this country cannot see (home/fog.py). */
+#play-map .play-fog-region { fill: #6f7781; fill-opacity: .62; stroke: none; }
+html[data-theme="dark"] #play-map .play-fog-region { fill: #141a22; fill-opacity: .7; }
+.play-fog-note { margin: .5rem 0; }
+.play-legend-occupied { display: inline-block; width: 15px; height: 10px; vertical-align: -1px; border: 1px solid var(--line-strong); background: repeating-linear-gradient(45deg, #7d4f96 0 3px, #e7d2a3 3px 7px); }
+.play-leaderboard strong { overflow-wrap: anywhere; }
+.play-leaderboard p, .play-leaderboard li, .play-leaderboard summary { font-size: .85rem; }
+.play-map-card, .play-command-panel { background: var(--surface); border: 1px solid var(--play-line); border-radius: 13px; overflow: hidden; min-width: 0; }
+.play-map-card { display: flex; flex-direction: column; min-height: 0; }
+/* Zoom controls float on the map instead of taking a row above it. */
+.play-map-toolbar { position: absolute; z-index: 2; top: .5rem; left: .5rem; right: .5rem; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: .4rem; pointer-events: none; }
+.play-map-toolbar > * { pointer-events: auto; }
+.play-map-toolbar h2 { margin: 0; padding: .25rem .55rem; font-size: .85rem; background: #ffffffe6; border-radius: 6px; box-shadow: 0 1px 4px #12302a24; }
+.play-map-toolbar [role=group] { display: flex; gap: .3rem; margin-left: auto; }
+/* Visually hidden but still the accessible name of the map card. */
+.play-map-toolbar h2.is-routine { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; padding: 0; box-shadow: none; }
+.play-map-toolbar button { background: #ffffffeb; border: 1px solid var(--line-strong); border-radius: 6px; padding: .4rem .6rem; font: inherit; font-size: .85rem; color: var(--play-ink); cursor: pointer; box-shadow: 0 1px 4px #12302a24; }
+.play-map-frame { flex: 1 1 auto; width: 100%; min-height: 0; background: var(--accent-soft); overflow: hidden; position: relative; }
+#play-map { width: 100%; height: 100%; display: block; touch-action: none; user-select: none; cursor: grab; }
+#play-map.is-panning { cursor: grabbing; }
+#play-map .play-region { stroke: none; cursor: pointer; outline: none; }
+#play-map .play-region:focus-visible { stroke: #a62c52; stroke-width: 3px; }
+#play-map .play-region.is-source { filter: brightness(1.08); }
+#play-map .play-region.is-target { filter: brightness(1.12); }
+#play-map .play-selection { stroke: #8a2152; stroke-width: 3; fill: #d75d9a; fill-opacity: .12; pointer-events: none; vector-effect: non-scaling-stroke; }
+#play-map .play-target-mark { stroke: #067853; stroke-width: 2.5; fill: #78e5aa; fill-opacity: .2; pointer-events: none; stroke-dasharray: 6 3; vector-effect: non-scaling-stroke; }
+#play-map .play-unit { cursor: pointer; outline: none; }
+#play-map .play-unit:focus-visible .play-unit-outline { stroke: #d32988; stroke-width: 3; }
+#play-map .play-unit.is-selected .play-unit-halo { stroke: #be2b74; stroke-width: 3; }
+#play-map .play-unit.is-dislodged .play-unit-halo { stroke: #b12c29; stroke-width: 2.5; stroke-dasharray: 3 2; }
+#play-map .play-unit-halo { fill: transparent; stroke: transparent; stroke-width: 2; }
+#play-map .play-unit.is-option .play-unit-halo { stroke: #067853; stroke-width: 2.4; stroke-dasharray: 3 2; }
+#play-map .play-unit.is-supported .play-unit-halo { stroke: #245d9b; stroke-width: 2.8; stroke-dasharray: none; }
+#play-map .play-target-mark.is-hold-option { stroke: #245d9b; fill: #8fc1f2; fill-opacity: .24; }
+#play-map .play-unit.play-origin-ghost { opacity: .3; }
+#play-map .play-unit.play-origin-ghost .play-unit-outline { stroke-dasharray: 2 2; }
+#play-map .play-unit-symbol { stroke: #172d2b; stroke-width: 1.1; stroke-linejoin: round; }
+#play-map .play-unit-caption { font: 700 8px system-ui, sans-serif; fill: #122721; stroke: #fff; paint-order: stroke; stroke-width: 2; text-anchor: middle; pointer-events: none; }
+#play-map .play-region-name { font-family: system-ui, sans-serif; font-weight: 550; text-anchor: middle; fill: #203b34; stroke: #fff; stroke-opacity: .88; stroke-width: .2em; paint-order: stroke; pointer-events: none; }
+#play-map .play-order { pointer-events: none; }
+#play-map .play-order[role=button] { pointer-events: auto; cursor: pointer; }
+#play-map .play-order-hit { fill: none; stroke: transparent; stroke-width: 15; vector-effect: non-scaling-stroke; pointer-events: stroke; }
+#play-map .play-order.is-successful .play-order-line { stroke-width: 3.2; }
+#play-map .play-order.is-failed .play-order-line { stroke: #a44033; stroke-dasharray: 3 3; }
+#play-map .play-order.is-failed.play-order-support .play-order-line { stroke-dasharray: 7 3 2 3; }
+#play-map .play-order.is-failed.play-order-convoy .play-order-line { stroke-dasharray: 1 3 5 3; }
+#play-map .play-order.is-preview .play-order-line { stroke-width: 4; opacity: .75; }
+#play-map .play-order-failure { fill: none; stroke: #a44033; stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+#play-map .play-order-line { fill: none; stroke: #63304d; stroke-width: 2.3; vector-effect: non-scaling-stroke; }
+#play-map .play-order.is-muted { opacity: .24; }
+#play-map .play-order.is-selected .play-order-line { stroke-width: 4; }
+#play-map .play-order-support .play-order-line { stroke: #245d9b; stroke-dasharray: 7 4; }
+#play-map .play-order-convoy .play-order-line { stroke: #74509b; stroke-dasharray: 2 5; }
+#play-map .play-order-retreat .play-order-line { stroke: #bf6034; stroke-dasharray: 9 3 2 3; }
+#play-map .play-order-symbol { fill: #fff; stroke: #63304d; stroke-width: 2; vector-effect: non-scaling-stroke; }
+#play-map .play-hold-ring { fill: none; }
+#play-map .play-order-letter { fill: #392b39; font: 700 10px system-ui, sans-serif; text-anchor: middle; stroke: #fff; paint-order: stroke; stroke-width: 2; }
+/* The game master decides the battles (play-battles.js): where units meet, and the number in the list. */
+#play-map .play-battle-mark { stroke: #b0341c; stroke-width: 2.5; fill: #e8573a; fill-opacity: .2; pointer-events: none; vector-effect: non-scaling-stroke; }
+#play-map .play-battle-mark.is-decided { stroke: #285d4f; fill: #5fa38f; fill-opacity: .16; }
+#play-map .play-battle-badge { cursor: pointer; outline: none; }
+#play-map .play-battle-badge circle { fill: #b0341c; stroke: #fff; stroke-width: 1.4; }
+#play-map .play-battle-badge.is-decided circle { fill: #285d4f; }
+#play-map .play-battle-badge:focus-visible circle { stroke: #d32988; stroke-width: 2.6; }
+#play-map .play-battle-badge text { font: 700 9.5px system-ui, sans-serif; fill: #fff; text-anchor: middle; }
+#play-map .play-coast-name { font-family: system-ui, sans-serif; font-weight: 600; text-anchor: middle; fill: #27566a; stroke: #fff; stroke-width: .2em; stroke-opacity: .9; paint-order: stroke; pointer-events: none; }
+#play-map .play-region.terrain-blocked { fill: url(#play-blocked-region-hatch) #b6b7b0; }
+/* Order ring (22 Nov 2026): the actions stand as separate buttons around
+   the selected unit; play-screen.js places them clockwise from the top. */
+.play-ring { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.play-ring-button { --ring-tone: var(--ink); position: absolute; left: 0; top: 0; translate: -50% -50%; display: inline-flex; align-items: center; gap: .35rem; min-height: 34px; box-sizing: border-box; padding: .2rem .8rem .2rem .45rem; border: 1.5px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--ink); font: inherit; font-size: .84rem; font-weight: 650; line-height: 1.15; white-space: nowrap; box-shadow: 0 2px 10px rgb(12 34 44 / 24%); cursor: pointer; pointer-events: auto; animation: play-ring-in .14s ease-out both; }
+.play-ring-button:hover { border-color: var(--ring-tone); background: color-mix(in srgb, var(--ring-tone) 10%, var(--surface)); }
+.play-ring-icon { flex: none; width: 20px; height: 20px; color: var(--ring-tone); overflow: visible; }
+.play-ring-button[data-tone=move] { --ring-tone: #63304d; }
+.play-ring-button[data-tone=support] { --ring-tone: #245d9b; }
+.play-ring-button[data-tone=convoy] { --ring-tone: #74509b; }
+.play-ring-button[data-tone=retreat] { --ring-tone: #bf6034; }
+.play-ring-button[data-tone=danger] { --ring-tone: #a44033; }
+.play-ring-button[data-tone=core] { --ring-tone: #285d4f; }
+@keyframes play-ring-in { from { opacity: 0; scale: .8; } }
+@media (prefers-reduced-motion: reduce) { .play-ring-button { animation: none; } }
+.play-ring.is-settled .play-ring-button { animation: none; }
+@media (pointer: coarse) { .play-ring-button { min-height: 42px; font-size: .9rem; } }
+/* The step line while an action is chosen, and short messages on the map. */
+.play-map-hint { position: absolute; z-index: 3; left: 50%; bottom: .6rem; translate: -50% 0; width: max-content; max-width: calc(100% - 1rem); box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .35rem .7rem; padding: .45rem .55rem .45rem .85rem; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink); box-shadow: 0 3px 14px rgb(12 34 44 / 24%); font-size: .86rem; }
+.play-map-hint p { margin: 0; line-height: 1.35; }
+.play-map-hint[data-kind=notice] { border-color: var(--notice-line); background: var(--notice-soft); }
+.play-map-hint-actions { display: flex; flex-wrap: wrap; gap: .3rem; }
+.play-map-hint-actions button { font: inherit; font-size: .82rem; font-weight: 600; padding: .32rem .7rem; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface-2); color: var(--ink); cursor: pointer; }
+.play-map-hint-actions button.is-primary { background: var(--accent-strong); border-color: var(--accent-strong); color: #ffffff; }
+.play-map-hint-actions button:hover { border-color: var(--ink); }
+.play-legend-sc { width: 12px; height: 12px; margin-right: .2rem; vertical-align: -1px; overflow: visible; }
+.play-guide-controls { display: flex; gap: .4rem; flex-wrap: wrap; }
+.play-result-review { padding: .9rem 1rem; margin-bottom: 1rem; background: var(--notice-soft); border: 1px solid var(--notice-line); border-radius: 10px; }
+.play-result-review h2 { font-size: 1.1rem; margin: 0 0 .4rem; }
+.play-result-review p { margin: .4rem 0; font-size: .9rem; }
+.play-result-switch { display: flex; gap: .45rem; flex-wrap: wrap; margin-top: .7rem; }
+.play-result-switch button { font: inherit; padding: .5rem .7rem; border-radius: 6px; border: 1px solid var(--notice-line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.play-result-switch button[aria-pressed=true] { background: var(--primary); color: var(--on-primary); }
+.play-result-switch #play-result-continue { margin-left: auto; background: var(--primary); border-color: var(--line-strong); color: var(--on-primary); }
+.play-map-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .3rem .9rem; padding: .35rem .75rem; border-top: 1px solid var(--play-line); }
+.play-map-help { font-size: .78rem; color: var(--muted); }
+.play-map-help summary { cursor: pointer; color: var(--ink); }
+.play-map-help p { margin: .3rem 0 0; max-width: 46rem; }
+.play-legend { display: flex; flex-wrap: wrap; gap: .25rem .85rem; font-size: .74rem; color: var(--muted); }
+.play-legend b { margin-right: .25rem; color: var(--ink); }
+.play-panel-section { padding: 1rem; }
+.play-panel-section + .play-panel-section { border-top: 1px solid var(--play-line); }
+.play-panel-section h2 { font-size: 1.04rem; margin: 0 0 .6rem; }
+.play-panel-section p { font-size: .9rem; }
+.play-panel-section label { display: block; font-size: .84rem; font-weight: 650; margin-bottom: .4rem; }
+.play-screen select { font: inherit; color: var(--ink); width: 100%; max-width: 100%; padding: .55rem .5rem; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface); box-sizing: border-box; }
+.play-action-buttons { display: flex; flex-wrap: wrap; gap: .45rem; margin: .8rem 0; }
+.play-action-buttons button, .play-target-options button, .play-start-row button { font: inherit; font-size: .88rem; padding: .5rem .7rem; color: var(--ink); background: var(--surface-2); border: 1px solid var(--line-strong); border-radius: 6px; cursor: pointer; }
+.play-action-buttons button.is-active { background: var(--primary); border-color: var(--accent); color: white; }
+.play-target-options { display: flex; flex-direction: column; gap: .5rem; margin: .7rem 0; max-height: 250px; overflow-y: auto; }
+.play-target-options > p { margin: .2rem 0; }
+.play-target-options button { text-align: left; background: var(--surface); }
+.play-target-options button:hover { background: var(--surface-2); }
+.play-target-options label { margin-bottom: 0; }
+.play-target-options .play-target-choice { border-color: var(--line-strong); background: var(--surface-2); font-weight: 650; }
+.play-list-heading { display: flex; justify-content: space-between; align-items: baseline; gap: .4rem; }
+.play-link-button { font: inherit; font-size: .85rem; color: var(--ink); background: none; border: 0; text-decoration: underline; cursor: pointer; padding: .2rem; }
+.play-order-list { padding: 0; list-style: none; margin: .5rem 0; }
+.play-order-list li { border: 1px solid var(--line); border-radius: 7px; margin: .45rem 0; padding: .55rem .6rem; font-size: .88rem; display: flex; align-items: start; gap: .3rem; }
+.play-order-list li.is-selected { border-color: var(--selected-line); background: var(--selected-bg); }
+.play-order-list .play-order-select { flex: 1; background: none; padding: 0; border: 0; font: inherit; text-align: left; color: var(--ink); cursor: pointer; line-height: 1.45; }
+.play-order-delete { border: 0; background: none; color: var(--danger-ink); font: inherit; cursor: pointer; padding: .1rem .25rem; }
+.play-order-empty { color: var(--muted); }
+/* The battles of the round (play-battles.js and battles.html). */
+.play-battles-list { display: grid; gap: .5rem; list-style: none; margin: .7rem 0; padding: 0; }
+.play-battle { min-width: 0; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); }
+.play-battle.is-selected { border-color: var(--selected-line); box-shadow: 0 0 0 2px var(--selected-line); }
+.play-battle summary, .play-battle-title { display: flex; align-items: flex-start; gap: .5rem; margin: 0; padding: .55rem .65rem; font-size: .92rem; line-height: 1.35; }
+.play-battle summary { cursor: pointer; list-style: none; }
+.play-battle summary::-webkit-details-marker { display: none; }
+.play-battle summary small { display: block; font-size: .8rem; color: var(--muted); }
+.play-battle summary::after { content: ""; flex: none; width: .45rem; height: .45rem; margin: .35rem .15rem 0 auto; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.play-battle details[open] > summary::after { margin-top: .55rem; transform: rotate(-135deg); }
+.play-battle-number { flex: none; display: grid; place-items: center; min-width: 1.4rem; height: 1.4rem; border-radius: 999px; background: #b0341c; color: #fff; font-size: .78rem; font-weight: 700; }
+.play-battle.is-decided .play-battle-number { background: #285d4f; }
+.play-battle-body { padding: 0 .65rem .6rem; }
+.play-battle-body p { margin: .4rem 0 0; font-size: .84rem; }
+.play-battle-body p + :is(fieldset, ul) { margin-top: .55rem; }
+.play-battle fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.play-battle legend { padding: 0; font-size: .84rem; font-weight: 700; }
+.play-battle fieldset label, .play-battle-sides li { display: flex; align-items: flex-start; gap: .45rem; margin: 0; padding: .35rem 0; font-size: .87rem; font-weight: 400; line-height: 1.4; color: var(--ink); }
+.play-battle fieldset label { cursor: pointer; }
+.play-battle fieldset label > span:last-child, .play-battle-sides li > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.play-battle input[type="radio"] { flex: none; width: 1.05rem; height: 1.05rem; margin: .1rem 0 0; }
+.play-battle-colour { flex: none; width: .75rem; height: .75rem; margin-top: .25rem; border-radius: 50%; }
+.play-battle fieldset small, .play-battle-sides small { display: block; font-size: .8rem; color: var(--muted); }
+.play-battle-sides { list-style: none; margin: 0; padding: 0; }
+.play-battles-status { font-weight: 650; }
+.play-battles-buttons { display: flex; flex-wrap: wrap; gap: .5rem; }
+.play-start-row { padding: .65rem 0; border-bottom: 1px solid var(--line); }
+.play-start-row label { cursor: pointer; }
+.play-start-row.is-selected { background: var(--selected-bg); outline: 2px solid var(--focus); padding: .6rem; border-radius: 6px; }
+#play-start-confirm { margin-top: .8rem; }
+.play-history { margin-top: 1rem; }
+.play-history-controls { display: flex; flex-wrap: wrap; gap: .7rem; align-items: center; }
+.play-history-controls label { font-size: .86rem; }
+.play-history-controls select { width: auto; max-width: 100%; }
+#play-history-results { overflow-wrap: anywhere; font-size: .9rem; }
+#play-history-results ul { padding-left: 1.2rem; }
+#play-fallback { margin-top: 1rem; }
+#play-fallback > summary { font-weight: 650; cursor: pointer; }
+.play-screen button:disabled { opacity: .55; cursor: wait; }
+.play-screen button:focus-visible, .play-screen select:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+/* The list of battles stands beside the map here; only narrow screens need the way to it. */
+@media (min-width: 901px) { .play-battles-note { display: none; } }
+/* Tablets and phones: the map comes first at most of the screen height,
+   then orders, overview and history follow in normal page flow. */
+@media (max-width: 900px) {
+    .play-page-wide { width: calc(100% - 12px); padding-top: 6px; }
+    .play-layout { grid-template-columns: 1fr; height: auto; min-height: 0; }
+    /* Follow the map's own shape (set by the play script) plus room to zoom. */
+    .play-map-frame { flex: none; height: clamp(300px, calc((100vw - 12px) / var(--play-map-ratio, .8) * 1.2), 62vh); height: clamp(300px, calc((100vw - 12px) / var(--play-map-ratio, .8) * 1.2), 62dvh); }
+    .play-side { overflow: visible; }
+    .play-game-bar { display: grid; grid-template-columns: 1fr 1fr; gap: .3rem .8rem; padding: .45rem .7rem; }
+    .play-game-bar > div { max-width: none; }
+    .play-game-title, .play-game-bar > .play-nation-choice, .play-game-bar .play-page-navigation { grid-column: 1 / -1; }
+    .play-game-bar > .play-nation-choice { max-width: none; }
+    .play-nation-choice select { width: 100%; }
+    .play-game-bar .play-page-navigation { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; }
+    .play-game-bar .play-page-navigation .button { padding: .3rem .35rem; font-size: .72rem; white-space: normal; text-align: center; }
+}
+@media (max-width: 520px) {
+    .play-game-title .play-kicker { display: none; }
+    .play-game-bar strong { font-size: .84rem; }
+    .play-history-controls { display: grid; grid-template-columns: 1fr; }
+    .play-history-controls select { width: 100%; }
+    .play-legend { font-size: .7rem; }
+}

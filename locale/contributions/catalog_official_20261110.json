@@ -1,0 +1,19 @@
+{
+  "Offisielle kart er skrivebeskyttet. Lag en egen kopi for å redigere.": "Official maps are read-only. Make your own copy to edit one.",
+  "Bekreftelsen er utløpt eller ugyldig. Kontroller innholdet og prøv igjen.": "This confirmation has expired or is invalid. Check the content and try again.",
+  "Innholdet er endret siden bekreftelsen ble åpnet. Kontroller versjonen og bekreft på nytt.": "The content has changed since you opened this confirmation. Check the version and confirm again.",
+  "Bekreft at det private innholdet skal publiseres som offisielt.": "Confirm that the private content can be published as official content.",
+  "Bekreft endringen av offisiell status.": "Confirm the change to official status.",
+  "Endringen er ikke bekreftet. Prøv igjen om et øyeblikk.": "The change has not been confirmed. Please try again in a moment.",
+  "Innholdet er nå offisielt.": "This content is now official.",
+  "Offisiell status er fjernet. Innholdet er fortsatt publisert.": "Official status has been removed. The content is still published.",
+  "Fjern offisiellstatus": "Remove official status",
+  "Gjør offisielt": "Make official",
+  "Valgt innhold: %(name)s · versjon %(version)s": "Selected content: %(name)s · version %(version)s",
+  "Privat innhold": "Private content",
+  "Publisert innhold": "Published content",
+  "Den publiserte versjonen beholdes. Nyere private redigeringer publiseres ikke.": "The published version will be kept. Newer private changes will not be published.",
+  "Eier, regioner, låste kartversjoner, startoppsett og eksisterende partier beholdes.": "The creator, regions, locked map versions, starting setups and existing games will be kept.",
+  "Jeg bekrefter at kartversjonen publiseres. Originalbildet forblir privat.": "I confirm that this map version can be published. The original image will remain private.",
+  "Jeg bekrefter at startoppsettet og den låste kartversjonen publiseres. Kildekartet og originalbildet forblir private.": "I confirm that this starting setup and its locked map version can be published. The source map and original image will remain private."
+}

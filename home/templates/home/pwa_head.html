@@ -1,0 +1,7 @@
+{% load static %}<link rel="manifest" href="{% url 'web_manifest' %}">
+    <meta name="theme-color" content="#023047">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="EnvoyAtlas">
+    <link rel="apple-touch-icon" href="{% static 'home/app-icon-180.png' %}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{% static 'home/app-icon-192.png' %}">
+    <script src="{% static 'home/pwa.js' %}" defer data-service-worker="{% url 'service_worker' %}"></script>

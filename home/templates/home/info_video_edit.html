@@ -1,0 +1,43 @@
+{% extends 'home/info_base.html' %}{% load static i18n %}
+{% block title %}{% if editing %}{% translate "Rediger video" %}{% else %}{% translate "Legg til video" %}{% endif %} · {{ site_name }}{% endblock %}
+{% block info_head %}<link rel="stylesheet" href="{% static 'home/help-video.css' %}">{% endblock %}
+{% block party_scripts %}<script src="{% static 'home/help-video.js' %}" defer></script>{% endblock %}
+{% block info_content %}
+<section class="party-card info-prose">
+<p class="eyebrow">{% translate "BARE ADMINISTRATOR" %}</p>
+<h1>{% if editing %}{% translate "Rediger video" %}{% else %}{% translate "Legg til video" %}{% endif %}</h1>
+<p>{% translate "Lim inn en YouTube-lenke og velg «Publiser video». Tittel og flere innstillinger er valgfrie." %}</p>
+{% if video.file %}<p>{% blocktranslate with video_file_size=video.file_size|filesizeformat %}Eksisterende fil: {{ video_file_size }}. Den beholdes hvis du velger opplastet fil uten en ny opplasting.{% endblocktranslate %}</p><video controls preload="none" playsinline aria-label="{% blocktranslate with video_title=video.title %}Forhåndsvis {{ video_title }}{% endblocktranslate %}"><source src="{% url 'info_video_file' video.pk %}" type="{{ video.file_mime }}"></video>{% endif %}
+<form method="post" enctype="multipart/form-data" class="party-form" id="help-video-form">
+    {% csrf_token %}{{ form.non_field_errors }}
+    <div data-video-url-field>
+        {{ form.external_url.label_tag }}{{ form.external_url.errors }}{{ form.external_url }}
+        <p class="helptext" id="id_external_url_helptext">{{ form.external_url.help_text }}</p>
+    </div>
+    <button type="submit" class="button button-secondary" name="action" value="preview" data-video-preview>{% translate "Forhåndsvis YouTube-lenke" %}</button>
+    <details class="help-video-options"{% if form.title.errors or form.description.errors or form.category.errors or form.display_order.errors or form.source.errors or form.upload.errors %} open{% endif %}>
+        <summary>{% translate "Tittel og flere innstillinger" %}</summary>
+        <div class="help-video-fields">
+            <div class="party-form-row">{{ form.title.as_field_group }}</div>
+            <div class="party-form-row">{{ form.category.as_field_group }}</div>
+            <div class="party-form-row">{{ form.description.as_field_group }}</div>
+            <div class="party-form-row">{{ form.display_order.as_field_group }}</div>
+            <div class="party-form-row">{{ form.source.as_field_group }}</div>
+            <div class="party-form-row" data-video-upload-field>{{ form.upload.as_field_group }}</div>
+        </div>
+    </details>
+    <div class="party-actions">
+        <button type="submit" class="button button-primary" name="action" value="publish">{% translate "Publiser video" %}</button>
+        <button type="submit" class="button button-secondary" name="action" value="draft">{% translate "Lagre som utkast" %}</button>
+        <a class="button button-secondary" href="{% url 'info_videos_manage' %}">{% translate "Avbryt" %}</a>
+    </div>
+</form>
+{% if preview %}
+<section class="help-video-preview" aria-label="{% translate 'Videoforhåndsvisning' %}">
+    <h2>{% translate "Forhåndsvisning" %}</h2>
+    <p>{{ preview.title }}</p>
+    {% include 'home/info_youtube_player.html' with video=preview %}
+</section>
+{% endif %}
+</section>
+{% endblock %}

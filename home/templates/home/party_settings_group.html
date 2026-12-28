@@ -1,0 +1,35 @@
+{% load i18n %}
+<fieldset data-party-rule-group="{{ group.id }}">
+    <legend>{{ group.label }}</legend>
+    {% if group.id == 'deadlines' %}<p class="party-muted">{% translate "Velg varighet og tidsenhet for hver fase. Ett minutt er minste varighet. Fristene starter når fasen begynner." %}</p>{% endif %}
+    {% if group.id == 'units' %}<p class="party-muted">{% translate "Tillatte steder og antall enheter kommer fra startoppsettet. Velg om enhetene skal brukes som de er, eller om spillerne velger hær og flåte." %}</p>{% endif %}
+    {% if group.id == 'victory' %}<p class="party-muted">{% translate "Velg ett eller flere krav. Det første som oppfylles avslutter partiet. Reglene låses ved start. Lik seier eller likt høyeste SC-antall gir delt seier. Sjø teller ikke som territorium." %}</p>{% endif %}
+    {% if group.id == 'computer' %}<p class="party-muted">{% translate "Vanligvis spiller bare mennesker mot hverandre. Er du usikker på om partiet blir fullt, kan datamaskinen spille landene som ikke har en spiller når partiet starter." %}</p>{% endif %}
+    {% for field in group.fields %}
+        {% if field.name == 'movement_duration' %}
+            <div class="party-form-row" data-field="movement_duration">{{ field.label_tag }}<div class="party-duration">{{ field }}<label class="sr-only" for="{{ form.movement_unit.id_for_label }}">{% translate "Tidsenhet for bevegelsesfasen" %}</label>{{ form.movement_unit }}</div>{{ field.errors }}{{ form.movement_unit.errors }}{% if field.help_text %}<div class="helptext" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</div>{% endif %}</div>
+        {% elif field.name == 'retreat_duration' %}
+            <div class="party-form-row" data-field="retreat_duration">{{ field.label_tag }}<div class="party-duration">{{ field }}<label class="sr-only" for="{{ form.retreat_unit.id_for_label }}">{% translate "Tidsenhet for retrettfasen" %}</label>{{ form.retreat_unit }}</div>{{ field.errors }}{{ form.retreat_unit.errors }}{% if field.help_text %}<div class="helptext" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</div>{% endif %}</div>
+        {% elif field.name == 'build_duration' %}
+            <div class="party-form-row" data-field="build_duration">{{ field.label_tag }}<div class="party-duration">{{ field }}<label class="sr-only" for="{{ form.build_unit.id_for_label }}">{% translate "Tidsenhet for byggefasen" %}</label>{{ form.build_unit }}</div>{{ field.errors }}{{ form.build_unit.errors }}{% if field.help_text %}<div class="helptext" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</div>{% endif %}</div>
+        {% elif field.name == 'start_units_duration' %}
+            <div class="party-form-row" data-field="start_units_duration">{{ field.label_tag }}<div class="party-duration">{{ field }}<label class="sr-only" for="{{ form.start_units_unit.id_for_label }}">{% translate "Tidsenhet for valg av startenheter" %}</label>{{ form.start_units_unit }}</div>{{ field.errors }}{{ form.start_units_unit.errors }}{% if field.help_text %}<div class="helptext" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</div>{% endif %}</div>
+        {% elif field.name in form.choice_list_fields %}
+            <fieldset class="party-form-row party-choice-list" data-field="{{ field.name }}"{% if field.help_text %} aria-describedby="{{ field.auto_id }}_helptext"{% endif %}>
+                <legend>{{ field.label }}</legend>
+                {% for choice in field %}<label class="party-choice" for="{{ choice.id_for_label }}">{{ choice.tag }}<span class="party-choice-text"><strong>{{ choice.choice_label }}</strong>{% if choice.data.description %}<small>{{ choice.data.description }}</small>{% endif %}</span></label>{% endfor %}
+                {{ field.errors }}{% if field.help_text %}<div class="helptext" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</div>{% endif %}
+            </fieldset>
+        {% elif field.name != 'movement_unit' and field.name != 'retreat_unit' and field.name != 'build_unit' and field.name != 'start_units_unit' and field.name != 'remove_password' %}
+            <div class="party-form-row" data-field="{{ field.name }}">{{ field.label_tag }}{{ field }}{{ field.errors }}{% if field.help_text %}<div class="helptext" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</div>{% endif %}</div>
+        {% endif %}
+    {% endfor %}
+    {% if group.id == 'units' and form.start_location_rows %}
+        <details class="party-start-locations" data-start-location-summary>
+            <summary>{% translate "Vis startsteder og antall fra startoppsettet" %}</summary>
+            <p class="party-muted">{% translate "Dette er allerede valgt i startoppsettet og endres ikke her. Ved spillervalg vises stedene når deltakeren har fått et land. Flåter kan bare plasseres på tillatte kyster." %}</p>
+            <div class="party-table-wrap"><table class="party-table"><thead><tr><th>{% translate "Spillerland" %}</th><th>{% translate "Enheter" %}</th><th>{% translate "Tillatte startsteder" %}</th></tr></thead><tbody>{% for row in form.start_location_rows %}<tr><td>{{ row.name }}</td><td>{{ row.count }}</td><td>{{ row.places|join:', '|default:_('Ingen tillatte steder') }}{% if row.error %}<p class="party-errors" role="alert">{{ row.error }}</p>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+        </details>
+    {% endif %}
+    {% if group.id == 'registration' and form.neutralization_impact %}<details data-neutralization-impact><summary>{% translate "Forhåndsvis hva som skjer hvis et land er ubesatt ved start" %}</summary><p>{% translate "Bare land som fortsatt er ubesatt etter tilfeldig tildeling fjernes. For disse blir territorier og SC nøytrale; hjemmesentre og enheter fjernes fra partiets kopi. SC-status, geometri, forbindelser og originaloppsett beholdes." %}</p><div class="party-table-wrap"><table class="party-table"><thead><tr><th>{% translate "Land dersom ubesatt" %}</th><th>{% translate "Nøytrale territorier / SC" %}</th><th>{% translate "Hjemmesentre / enheter som fjernes" %}</th></tr></thead><tbody>{% for item in form.neutralization_impact %}<tr><td>{{ item.name }}</td><td>{{ item.territories }} / {{ item.sc }}</td><td>{{ item.homes }} / {{ item.units }}</td></tr>{% endfor %}</tbody></table></div></details>{% endif %}
+</fieldset>

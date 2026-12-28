@@ -1,0 +1,5 @@
+{% extends 'home/error_standalone.html' %}{% load i18n %}
+{% block error_heading %}{% translate "Noe gikk galt" %}{% endblock %}
+{% block error_heading_again %}{% translate "Noe gikk galt" %}{% endblock %}
+{% block error_code %}500{% endblock %}
+{% block error_text %}<p>{% translate "Det oppstod en feil hos oss. Prøv igjen om litt. Hvis det fortsetter, kan du kontakte support fra forsiden." %}</p>{% endblock %}

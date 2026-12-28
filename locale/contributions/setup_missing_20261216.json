@@ -1,0 +1,13 @@
+{
+  "Se hva som mangler": "See what is missing",
+  "Startoppsettet er ikke ferdig, så det kan ikke publiseres ennå.": "The starting setup is not finished, so it cannot be published yet.",
+  "Utkastet er ikke ferdig, så det kan ikke publiseres ennå. Den publiserte versjonen er uendret.": "The draft is not finished, so it cannot be published yet. The published version is unchanged.",
+  "Dette mangler:": "What is missing:",
+  "… og %(missing_more)s til. Hele listen står under «Kontroll av oppsettet» i startoppsettet.": "… and %(missing_more)s more. The full list is under ‘Setup validation’ in the starting setup.",
+  "Rett i startoppsettet →": "Fix it in the starting setup →",
+  "Startoppsettet kan ikke gjøres offisielt før det er ferdig.": "The starting setup cannot be made official until it is finished.",
+  "Det er den publiserte versjonen som blir offisiell. Rett startoppsettet og lagre, velg «Publiser oppdatert versjon» under «Dine verktøy», og prøv igjen.": "It is the published version that becomes official. Fix the starting setup and save it, choose ‘Publish updated version’ under ‘Your tools’, and try again.",
+  "Rett startoppsettet og lagre. Prøv deretter igjen.": "Fix the starting setup and save it. Then try again.",
+  "Bare eieren kan rette startoppsettet.": "Only the owner can fix the starting setup.",
+  "Startoppsettet er ikke ferdig ennå. Se listen over hva som mangler.": "The starting setup is not finished yet. See the list of what is missing."
+}

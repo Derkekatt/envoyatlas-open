@@ -1,0 +1,13 @@
+{% load i18n %}
+<div class="help-youtube" data-youtube-player data-youtube-id="{{ video.youtube_id }}" data-player-title="{% blocktranslate with video_title=video.title %}Video: {{ video_title }}{% endblocktranslate %}">
+    <div class="help-youtube-stage" data-youtube-stage>
+        <div class="help-youtube-consent">
+            <p>{% translate "YouTube-spilleren lastes først når du velger det. Da kobler nettleseren til YouTube, som kan behandle besøksdata." %}</p>
+            <button type="button" class="button button-primary" data-youtube-play>{% translate "Vis YouTube-spiller" %}</button>
+        </div>
+    </div>
+    <p class="party-muted help-youtube-notice" data-youtube-notice role="status" aria-live="polite"></p>
+    <a class="button button-secondary" href="{{ video.safe_external_url }}" target="_blank" rel="noopener noreferrer">{% translate "Se på YouTube ↗" %}</a>
+    <p class="party-muted">{% translate "Hvis videoen ikke kan spilles her, kan du åpne den på YouTube." %}</p>
+    <noscript><p>{% translate "Bruk «Se på YouTube» for å se videoen uten JavaScript." %}</p></noscript>
+</div>

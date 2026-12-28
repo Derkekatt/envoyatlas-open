@@ -1,0 +1,6 @@
+{
+  "Dra for å velge flere": "Drag to select multiple areas",
+  "Dra en ramme med venstre museknapp. Bare ufordelte flater helt innenfor rammen legges til utvalget. Tidligere valg beholdes. Bruk «Tøm utvalg» for å begynne på nytt. Esc avbryter. Ingen geometri endres før du oppdaterer kartkopien.": "Drag a box with the left mouse button. Only unassigned areas fully inside the box are added to the selection. Existing selections are kept. Use “Clear selection” to start again. Press Esc to cancel. Geometry only changes when you update the map preview.",
+  "Ufordelte flater helt innenfor rammen er lagt til utvalget. Kontroller utvalget før du oppdaterer kartkopien.": "Unassigned areas fully inside the box have been added to the selection. Check the selection before updating the map preview.",
+  "Ingen ufordelte flater lå helt innenfor rammen. Det tidligere utvalget er beholdt.": "No unassigned areas were fully inside the box. Your previous selection has been kept."
+}

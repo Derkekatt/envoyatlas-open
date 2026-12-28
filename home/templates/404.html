@@ -1,0 +1,6 @@
+{% extends 'home/error_page.html' %}{% load i18n %}
+{% block error_title %}{% translate "Fant ikke siden" %}{% endblock %}
+{% block error_code %}404{% endblock %}
+{% block error_heading %}{% translate "Fant ikke siden" %}{% endblock %}
+{% block error_text %}<p>{% translate "Siden finnes ikke, eller den er flyttet. Sjekk adressen, eller gå tilbake." %}</p>{% endblock %}
+{% block error_actions %}<button type="button" class="button button-primary" data-history-back>{% translate "Tilbake" %}</button>{% endblock %}

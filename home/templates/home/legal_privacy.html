@@ -1,0 +1,85 @@
+{% extends 'home/info_base.html' %}{% load i18n %}
+{% block title %}{% blocktranslate with site_name=site_name %}Personvernerklæring · {{ site_name }}{% endblocktranslate %}{% endblock %}
+{% block info_content %}
+<article class="party-card info-prose legal-page">
+<p class="eyebrow">{% translate "PERSONVERN" %}</p>
+<h1>{% translate "Personvernerklæring" %}</h1>
+<p class="legal-updated"><small>{% blocktranslate with date=privacy_updated|date %}Sist oppdatert {{ date }}.{% endblocktranslate %}</small></p>
+<p>{% translate "Her står hvilke opplysninger EnvoyAtlas lagrer om deg, hvorfor vi gjør det, hvor lenge de lagres og hvilke rettigheter du har. EnvoyAtlas er gratis og har ingen reklame eller sporing." %}</p>
+
+<h2>{% translate "Hvem er ansvarlig" %}</h2>
+<p>{% if site_operator %}{% blocktranslate with operator=site_operator %}EnvoyAtlas drives av {{ operator }}, en privatperson i Norge, som er ansvarlig for behandlingen av personopplysninger.{% endblocktranslate %}{% else %}{% translate "EnvoyAtlas drives av en privatperson i Norge, som er ansvarlig for behandlingen av personopplysninger." %}{% endif %}</p>
+<p>{% translate "Kontakt om personvern:" %} <a href="mailto:{{ contact_email }}">{{ contact_email }}</a> {% translate "eller" %} <a href="{% url 'support_home' %}">{% translate "supportskjemaet" %}</a>.</p>
+
+<h2>{% translate "Hva vi lagrer" %}</h2>
+<ul>
+<li><strong>{% translate "Konto:" %}</strong> {% translate "brukernavn, e-postadresse og passordet ditt lagret som en sikker hash (aldri i klartekst), og når du bekreftet e-posten og godtok vilkårene." %}</li>
+<li><strong>{% translate "Profil:" %}</strong> {% translate "visningsnavn, profilbilde hvis du laster opp et, valg av mørk modus, om andre kan se at du nylig har vært aktiv, og kosmetikk du har fått og valgt å vise (profilramme, merke og landmønster)." %}</li>
+<li><strong>{% translate "Spill:" %}</strong> {% translate "partier du arrangerer eller deltar i, land, ordre og partihistorikk, engasjementspoengene dine, og kart og startoppsett du lager." %}</li>
+<li><strong>{% translate "Kontakt med andre:" %}</strong> {% translate "chatmeldinger, venneforespørsler, blokkeringer og invitasjoner." %}</li>
+<li><strong>{% translate "Rapporter og support:" %}</strong> {% translate "det du skriver i rapporter og supportsaker, og hva administrator gjør i saken." %}</li>
+<li><strong>{% translate "Sikkerhet:" %}</strong> {% translate "administratorer har tofaktorinnlogging. Tellere mot misbruk lagres i kort tid som kodede nøkler, ikke som lesbare IP-adresser." %}</li>
+<li><strong>{% translate "Google-innlogging:" %}</strong> {% translate "hvis du kobler til Google, lagrer vi Googles faste ID for kontoen din og e-postadressen. Vi henter ikke navn, bilde eller kontakter." %}</li>
+<li><strong>{% translate "Discord:" %}</strong> {% translate "hvis du bruker EnvoyAtlas-boten på Discord, lagrer vi Discord-ID-en og brukernavnet ditt, om du vil ha direktemeldinger, og ID-ene til serverne og kanalene boten har laget for partiene. Boten leser ikke det dere skriver i kanalene." %}</li>
+<li><strong>{% translate "Varsler:" %}</strong> {% translate "hvilke varsler du vil ha og språket de skrives på. For hver enhet du slår på varsler for: adressen nettleseren gir oss hos sin push-tjeneste, nøklene som krypterer varslene, og et kort navn som «Chrome på Android»." %}</li>
+</ul>
+
+<h2>{% translate "Dette lagrer vi ikke" %}</h2>
+<ul>
+<li>{% translate "Vi bruker ingen analyseverktøy, reklame eller sporing fra andre." %}</li>
+<li>{% translate "Serverloggene lagrer ikke IP-adressen din eller hvilke sider du besøker. Feilmeldinger kan inneholde adressen til siden som feilet, men ikke hvem du er." %}</li>
+<li>{% translate "Første gang du besøker siden, kan IP-adressen brukes til å foreslå språk ut fra land. Oppslaget skjer på vår egen server, og adressen lagres ikke." %}</li>
+</ul>
+
+<h2>{% translate "Hvorfor vi bruker opplysningene" %}</h2>
+<ul>
+<li>{% translate "For å levere tjenesten du har bedt om: konto, partier, kart og chat. Grunnlaget er avtalen med deg (brukervilkårene)." %}</li>
+<li>{% translate "For sikkerhet, mot misbruk, til moderering og til sikkerhetskopier. Grunnlaget er vår berettigede interesse i en trygg tjeneste." %}</li>
+<li>{% translate "Profilbilde og «nylig aktiv» er frivillig, og du kan slå det av når du vil." %}</li>
+<li>{% translate "Vi sender e-post som trengs for kontoen, som bekreftelseslenker, lenker for nytt passord og engangskoder, og varslene om partiene dine som du selv har valgt. Ingen nyhetsbrev." %}</li>
+<li>{% translate "Opplysningene fra Google brukes bare til å logge deg inn. De deles ikke, selges ikke og brukes ikke til reklame eller til å trene kunstig intelligens." %} <span lang="en">EnvoyAtlas's use and transfer of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy" rel="noopener">Google API Services User Data Policy</a>, including the Limited Use requirements.</span></li>
+</ul>
+
+<h2>{% translate "Hvem som ser eller behandler opplysningene" %}</h2>
+<ul>
+<li>{% translate "Andre spillere ser visningsnavn, profilbilde, kosmetikken du har valgt å vise, partiene dine og det du skriver i chat. E-postadressen din vises aldri." %}</li>
+<li>{% translate "Hetzner Online (Tyskland) leier ut serveren der nettsiden og databasen ligger. Serveren står i Helsinki i Finland, innenfor EU/EØS." %}</li>
+<li>{% translate "Domeneshop leverer domenet og e-posten. E-post vi sender til deg, går gjennom deres e-postsystem." %}</li>
+<li>{% translate "Google får opplysninger bare hvis du logger inn med Google, eller hvis du selv starter en YouTube-video på en hjelpeside. Videoene bruker YouTubes personvernmodus og lastes først når du klikker." %}</li>
+<li>{% translate "Partier som spilles på Discord, går gjennom Discord. Kart, ordre og resultater som boten legger ut, og alt dere skriver eller sier i kanalene, behandles av Discord etter Discords egne regler. Administratorene på en Discord-server kan se alle kanalene der, også de private ordrekanalene." %}</li>
+<li>{% translate "Varsler på telefonen og i nettleseren går gjennom nettleserens push-tjeneste, for eksempel hos Google, Mozilla, Apple eller Microsoft. Varselet er kryptert, slik at bare enheten din kan lese det. Det inneholder bare partinavn, fase og frist, aldri chattekst eller ordre." %}</li>
+<li>{% translate "Hvis du støtter EnvoyAtlas, skjer betalingen hos Buy Me a Coffee, som behandler opplysningene etter sine egne regler. Vi får aldri kortopplysningene dine. Vi ser det Buy Me a Coffee viser oss, for eksempel navnet og meldingen din, og bruker brukernavnet i meldingen bare til å gi deg merket og rammen." %}</li>
+<li>{% translate "Vi selger aldri opplysninger og gir dem ikke til andre, med mindre loven krever det." %}</li>
+</ul>
+
+<h2>{% translate "Hvor lenge vi lagrer" %}</h2>
+<ul>
+<li>{% translate "Kontoen og profilen lagres til du sletter kontoen." %}</li>
+<li>{% blocktranslate with days=chat_retention_days %}Chatten i et parti slettes automatisk {{ days }} dager etter at partiet er ferdig eller avlyst.{% endblocktranslate %}</li>
+<li>{% translate "Serverlogger slettes etter 14 dager." %}</li>
+<li>{% translate "Engangslenker fra Discord-boten virker i høyst 15 minutter og slettes etter et døgn. Koblingen til Discord slettes når du kobler fra eller sletter kontoen. Meldinger boten har lagt ut på Discord, ligger der til serveren sletter dem." %}</li>
+<li>{% translate "Sendte varsler slettes etter 30 dager. En enhet får varsler til du slår dem av, eller til nettleseren trekker tilbake tillatelsen." %}</li>
+<li>{% translate "Rapporter og supportsaker beholdes så lenge de trengs for saken og for å kunne dokumentere moderering." %}</li>
+<li>{% translate "Når du sletter kontoen, fjernes e-post, profil, venner, invitasjoner og innloggingsdata med en gang. Partier du har spilt, beholdes for de andre spillerne, men uten navnet ditt. Krypterte sikkerhetskopier kan inneholde gamle opplysninger en begrenset tid." %}</li>
+</ul>
+
+<h2>{% translate "Rettighetene dine" %}</h2>
+<p>{% translate "Du kan be om innsyn i opplysningene vi har om deg, få feil rettet, få opplysningene slettet, be oss begrense bruken eller protestere mot den, og få en kopi av opplysningene du har gitt oss. Kontakt oss, så svarer vi innen en måned." %}</p>
+<p>{% translate "Du kan slette kontoen selv på kontosiden." %}{% if user.is_authenticated %} <a href="{% url 'account_delete' %}">{% translate "Slett kontoen" %}</a>{% endif %}</p>
+<p>{% translate "Mener du at vi behandler opplysningene feil, kan du klage til Datatilsynet:" %} <a href="https://www.datatilsynet.no/" rel="noopener noreferrer">datatilsynet.no</a></p>
+
+<h2>{% translate "Informasjonskapsler og lokal lagring" %}</h2>
+<ul>
+<li>{% translate "Vi bruker bare nødvendige informasjonskapsler: innloggingsøkten, et sikkerhetstegn som stopper falske skjemaer (CSRF), og språkvalget ditt." %}</li>
+<li>{% translate "Nettleserens lokale lagring brukes til visningsvalg i kartene, for eksempel zoom. Det blir værende i nettleseren din og sendes ikke til oss." %}</li>
+<li>{% translate "Fordi alt dette trengs for at siden skal virke, viser vi ikke samtykkebanner." %}</li>
+</ul>
+
+<h2>{% translate "Barn og unge" %}</h2>
+<p>{% blocktranslate with age=minimum_age %}Du må være minst {{ age }} år for å opprette konto. Ikke del personopplysninger om deg selv eller andre i chat, visningsnavn eller profilbilde.{% endblocktranslate %}</p>
+
+<h2>{% translate "Endringer" %}</h2>
+<p>{% translate "Vi oppdaterer denne siden når noe endres. Datoen øverst viser når den sist ble endret." %}</p>
+<div class="party-actions"><a class="button button-secondary" href="{% url 'info_terms' %}">{% translate "Brukervilkår" %}</a><a class="button button-secondary" href="{% url 'info_about' %}">{% translate "Om EnvoyAtlas" %}</a></div>
+</article>
+{% endblock %}

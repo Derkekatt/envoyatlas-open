@@ -1,0 +1,27 @@
+{% extends 'home/info_base.html' %}{% load i18n %}
+{% block info_section %} data-section="guides"{% endblock %}
+{% block title %}{% translate "Kartverktøy" %} · {{ site_name }}{% endblock %}
+{% block info_content %}
+{% comment %}21 Dec 2026: every map workshop tool and special situation on its own page (home/workshop_tools.py).{% endcomment %}
+<article class="party-card info-prose guide-page">
+<p class="eyebrow">{% translate "KARTVERKTØY" %}</p>
+<h1>{% translate "Verktøyene i kartverkstedet" %}</h1>
+<p class="info-lead">{% translate "Her forklares hvert verktøy i kartverkstedet for seg, og hvordan du løser situasjoner som ofte dukker opp. Velg et emne i listen." %}</p>
+<p>{% translate "Ny i kartverkstedet? Begynn med" %} <a href="{% url 'info_workshop_guide' %}">{% translate "de seks stegene" %}</a>.</p>
+<nav class="info-toc" aria-label="{% translate "Innhold" %}"><ol>
+    {% for key, label, items in groups %}<li><a href="#{{ key }}">{{ label }}</a></li>{% endfor %}
+</ol></nav>
+{% for key, label, items in groups %}
+<h2 id="{{ key }}">{{ label }}</h2>
+<ul class="guide-cards tool-cards">
+    {% for item in items %}
+    <li><a class="guide-card" href="{% url 'info_workshop_tool' slug=item.slug %}">
+        <strong>{{ item.title }}</strong>
+        <span>{{ item.easy }}</span>
+    </a></li>
+    {% endfor %}
+</ul>
+{% endfor %}
+<p><a class="button button-primary" href="{% url 'workshop' %}">{% translate "Åpne kartverkstedet" %}</a></p>
+</article>
+{% endblock %}

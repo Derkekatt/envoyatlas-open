@@ -1,0 +1,10 @@
+[
+  {
+    "msgid": "Mellomrom er rettet i ett navn.",
+    "msgid_plural": "Mellomrom er rettet i %(count)s navn.",
+    "msgstr": [
+      "Spaces have been fixed in one name.",
+      "Spaces have been fixed in %(count)s names."
+    ]
+  }
+]

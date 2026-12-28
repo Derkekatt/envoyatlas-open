@@ -1,0 +1,21 @@
+{% extends 'home/info_base.html' %}{% load i18n %}
+{% block title %}{% blocktranslate with site_name=site_name %}Støtt EnvoyAtlas · {{ site_name }}{% endblocktranslate %}{% endblock %}
+{% block info_content %}<article class="party-card info-prose support-us-page"><p class="eyebrow">{% translate "FRIVILLIG STØTTE" %}</p><h1>{% translate "Støtt EnvoyAtlas" %}</h1><p>{% translate "Frivillig støtte bidrar til drift av EnvoyAtlas og forbedringer i spillet og kartverktøyene." %}</p><p>{% translate "Det er frivillig å støtte EnvoyAtlas. Støtte gir ingen fordeler i spillet." %}</p>
+{% if coffee_url %}
+{% if is_supporter %}<p class="message message-success support-us-thanks" role="status"><strong>{% translate "Takk for at du støtter EnvoyAtlas!" %}</strong> {% translate "Merket og rammen er dine." %} <a href="{% url 'account' %}#cosmetics">{% translate "Velg dem på kontosiden under Kosmetikk." %}</a></p>{% endif %}
+<h2>{% translate "Slik støtter du" %}</h2>
+<ol class="support-us-steps">
+<li>{% translate "Trykk «Støtt oss på Buy Me a Coffee». Siden åpnes i en ny fane." %}</li>
+<li>{% if user.is_authenticated %}{% translate "Skriv brukernavnet ditt på EnvoyAtlas i meldingen:" %} <strong class="support-us-username" data-support-username>{{ user.username }}</strong>{% else %}{% translate "Skriv brukernavnet ditt på EnvoyAtlas i meldingen." %} <a href="{% url 'login' %}?next={{ request.path|urlencode }}">{% translate "Logg inn" %}</a><span aria-hidden="true"> · </span><a href="{% url 'register' %}">{% translate "Opprett konto" %}</a>{% endif %}</li>
+<li>{% translate "En administrator gir deg merket og rammen, vanligvis innen et par dager. Du velger selv på kontosiden om de skal vises." %}</li>
+</ol>
+<h2>{% translate "Dette får du som takk" %}</h2>
+<p class="support-us-preview">{% for entry in thanks_items %}{% if entry %}<span class="support-us-preview-item">{% include 'home/cosmetic_preview.html' %}<span>{{ entry.name }}</span></span>{% endif %}{% endfor %}</p>
+<p>{% translate "Merket «Støttespiller» står etter navnet ditt, og rammen ligger rundt profilbildet. Det er bare pynt, og det vises ikke i anonyme partier." %}</p>
+<p><a class="button button-primary support-us-button" href="{{ coffee_url }}" target="_blank" rel="noopener noreferrer" data-support-coffee><span aria-hidden="true">☕</span> {% translate "Støtt oss på Buy Me a Coffee" %}</a></p>
+<p class="party-muted">{% translate "Betalingen skjer hos Buy Me a Coffee. Ingen betalingsopplysninger samles inn her, og du kan ikke betale på denne siden." %} <a href="{% url 'info_privacy' %}">{% translate "Les mer i personvernerklæringen." %}</a></p>
+{% else %}
+<p class="party-notice" role="status"><strong>{% translate "Støttebetaling er ikke tilgjengelig ennå." %}</strong> {% translate "Ingen betalingsopplysninger samles inn her, og du kan ikke betale på denne siden." %}</p>
+{% if may_set_link %}<p class="party-muted">{% translate "Bare for administrator:" %} <a href="{% url 'moderation_support_us' %}">{% translate "Legg inn lenken til Buy Me a Coffee under Administrasjon → Støtt oss." %}</a></p>{% endif %}
+{% endif %}
+<p>{% translate "Har du forslag eller tilbakemeldinger?" %} <a href="{% url 'support_home' %}">{% translate "Kontakt support" %}</a>.</p>{% if may_preview_thanks %}<p><a href="{% url 'info_thanks_preview' %}">{% translate "Forhåndsvis takkesiden" %}</a></p>{% endif %}</article>{% endblock %}

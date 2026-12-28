@@ -1,0 +1,22 @@
+{% load i18n static %}<nav class="info-toc" aria-label="{% translate "Innhold" %}"><ol>
+    {% for step in steps %}<li><a href="#{{ step.anchor }}">{{ step.title }}</a></li>{% endfor %}
+</ol></nav>
+{% for step in steps %}
+<section class="guide-step" aria-labelledby="{{ step.anchor }}">
+    <h2 id="{{ step.anchor }}"><span class="guide-step-number" aria-hidden="true">{{ forloop.counter }}</span> {{ step.title }}</h2>
+    <div class="guide-box guide-easy">
+        <p class="guide-box-label">{% translate "Kort forklart" %}</p>
+        <p>{{ step.easy }}</p>
+    </div>
+    {% if step.picture %}{% with file='home/guide/'|add:step.picture|add:'-'|add:picture_variant|add:'.webp' %}
+    <figure class="guide-shot{% if step.narrow %} guide-shot-narrow{% endif %}">
+        <a href="{% static file %}"><img src="{% static file %}" width="{{ step.width }}" height="{{ step.height }}" loading="lazy" alt="{{ step.caption }}"></a>
+        <figcaption>{{ step.caption }}</figcaption>
+    </figure>
+    {% endwith %}{% endif %}
+    <details class="guide-detail" open>
+        <summary>{% translate "Mer detaljert" %}</summary>
+        {% for paragraph in step.detail %}<p>{{ paragraph }}</p>{% endfor %}
+    </details>
+</section>
+{% endfor %}

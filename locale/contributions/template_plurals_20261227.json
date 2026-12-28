@@ -1,0 +1,6 @@
+[
+  {"msgid": "%(count)s slag er ikke avgjort ennå.", "msgid_plural": "%(count)s slag er ikke avgjort ennå.", "msgstr": ["%(count)s battle is not decided yet.", "%(count)s battles are not decided yet."]},
+  {"msgid": "%(count)s startoppsett laget av en annen spiller", "msgid_plural": "%(count)s startoppsett laget av andre spillere", "msgstr": ["%(count)s starting setup made by another player", "%(count)s starting setups made by other players"]},
+  {"msgid": "%(owners)s eier", "msgid_plural": "%(owners)s eiere", "msgstr": ["%(owners)s owner", "%(owners)s owners"]},
+  {"msgid": "Ordrene er låst, og %(battles_undecided)s slag er ikke avgjort ennå.", "msgid_plural": "Ordrene er låst, og %(battles_undecided)s slag er ikke avgjort ennå.", "msgstr": ["The orders are locked, and %(battles_undecided)s battle is not decided yet.", "The orders are locked, and %(battles_undecided)s battles are not decided yet."]}
+]

@@ -1,0 +1,36 @@
+.party-settings-basic > h3 { margin-top: 0; }
+.party-settings-basic > fieldset,
+.party-settings-advanced > fieldset { margin: 1.1rem 0; padding: 1rem; border: 1px solid var(--party-border, var(--accent)); border-radius: .65rem; }
+.party-settings-basic fieldset > .party-form-row,
+.party-settings-advanced fieldset > .party-form-row { margin: .8rem 0; }
+.party-settings-basic legend,
+.party-settings-advanced legend { padding: 0 .4rem; font-weight: 700; }
+.party-settings-advanced { margin-top: 1.5rem; padding: 1rem; border: 1px solid var(--party-border, var(--accent)); border-radius: .65rem; }
+.party-settings-advanced > summary { cursor: pointer; font-weight: 700; }
+.party-settings-advanced > summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 5px; }
+.party-selection-saved .party-actions { margin-top: .75rem; }
+.party-selection-saved ul { padding-left: 1.25rem; }
+.party-game-links { display: flex; flex-wrap: wrap; gap: .5rem; }
+@media (max-width: 600px) {
+  .party-settings-basic > fieldset, .party-settings-advanced, .party-settings-advanced > fieldset { padding: .75rem; min-width: 0; }
+}
+/* Rules visible before joining: value first, plain explanation underneath. */
+.party-rule-help { display: block; margin-top: .15rem; color: var(--muted); font-size: .82rem; line-height: 1.4; }
+.party-rule-details dd { margin-bottom: .55rem; }
+.catalog-rules { font-size: .88rem; color: var(--ink); }
+/* Lists where one choice is picked (chat, build rules, fog) and the start
+   check boxes: each choice is a row with its explanation (16 December 2026). */
+.party-choice-list { margin: .8rem 0; padding: 0; border: 0; min-width: 0; display: flex; flex-direction: column; gap: .45rem; }
+.party-choice-list > legend { padding: 0; margin-bottom: .45rem; font-weight: 600; }
+.party-choice { display: grid; grid-template-columns: 1.1rem minmax(0, 1fr); column-gap: .6rem; align-items: start; padding: .6rem .75rem; border: 1px solid var(--party-border, var(--line-strong)); border-radius: 8px; background: var(--surface); cursor: pointer; }
+.party-choice > input { width: 1.1rem; height: 1.1rem; margin: .15rem 0 0; }
+.party-choice:has(> input:checked) { border-color: var(--accent); background: var(--selected-bg); }
+.party-choice:has(> input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+.party-choice-text { display: flex; flex-direction: column; gap: .15rem; min-width: 0; }
+.party-choice-text > small { color: var(--muted); font-size: .84rem; font-weight: 400; line-height: 1.4; }
+.party-choice-list > .helptext { margin-top: .15rem; }
+[data-start-ways] ul { margin: 0; padding-left: 1.2rem; }
+/* «Kopier innstillinger»: a short list anyone can paste elsewhere. */
+.party-copy-settings { margin-top: .9rem; display: flex; flex-direction: column; gap: .45rem; }
+.party-copy-settings textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: .88rem; line-height: 1.45; padding: .6rem .7rem; border: 1px solid var(--line-strong); border-radius: 7px; background: var(--surface); color: var(--ink); resize: vertical; }
+.party-copy-settings .party-copy-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }

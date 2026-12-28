@@ -1,0 +1,87 @@
+{% extends 'home/setup_base.html' %}
+{% load static i18n %}
+{% block title %}{% translate "Lag startoppsett" %}{% endblock %}
+{% block content %}
+<section class="page-intro"><div><p class="eyebrow">{% translate "2 · STARTOPPSETT · LÅST GRUNNKART" %}</p><h1>{% translate "Lag startoppsett" %}</h1><p>{% translate "Kartets regioner, terreng, SC og forbindelser beholdes. Land og startenheter legges i et eget oppsett." %}</p></div><a class="button button-secondary" href="{% url 'workshop' %}" target="_blank" rel="noopener">{% translate "Åpne kartverksted i nytt vindu" %}</a></section>
+{% include 'home/catalog_filters.html' %}
+<form method="post" class="setup-create-form" id="setup-create-picker-form" data-catalog-carry>{% csrf_token %}<input type="hidden" name="next" value="{{ next_url }}">
+{% if map_preflight %}
+<input type="hidden" name="preview_map" value="{{ map_preflight.map_id }}">
+<input type="hidden" name="map_revision" value="{{ map_preflight.revision }}">
+<input type="hidden" name="map_fingerprint" value="{{ map_preflight.fingerprint }}">
+{% endif %}
+<input type="hidden" name="map_id" value="{{ selected_map }}">
+{% if selected_board %}
+<section class="party-notice setup-create-chosen" aria-label="{% translate "Valgt grunnkart" %}"><h2>{% blocktranslate with selected_board_name=selected_board.name %}Valgt: {{ selected_board_name }}{% endblocktranslate %}</h2>
+{% if selected_board.completed_versions %}<label for="setup-map-version">{% translate "Ferdig kartversjon" %}</label><select id="setup-map-version" name="map_version">{% for approved in selected_board.completed_versions %}<option value="{{ approved.version }}" {% if selected_version == approved.version|stringformat:'s' %}selected{% endif %}>{% blocktranslate with approved_name=approved.name approved_version=approved.version approved_map_rules_regions=approved.map_rules.regions|length %}{{ approved_name }} · ferdig versjon {{ approved_version }} · {{ approved_map_rules_regions }} regioner{% endblocktranslate %}</option>{% endfor %}</select>
+{% else %}<p>{% blocktranslate with selected_board_map_data_version=selected_board.map_data.version %}Utkast {{ selected_board_map_data_version }} – kontroller og fullfør kartet først.{% endblocktranslate %}</p>{% endif %}
+<label for="setup-name">{% translate "Navn på startoppsettet (valgfritt)" %}</label><input id="setup-name" name="name" maxlength="100" value="{{ form_name }}" placeholder="{{ selected_board.name }}">
+<p class="field-note">{% translate "Uten navn får oppsettet kartets navn. Du kan endre det i oppsettet senere." %}</p>
+{% if map_preflight %}<p class="setup-create-check">{% if map_preflight.report.valid %}{% translate "Kartet består kontrollen. Fullfør det for å lage startoppsettet; forslagene og advarslene står i kartkontrollen nedenfor." %}{% else %}{% translate "Kartet har feil som må rettes før det kan fullføres. Se kartkontrollen nedenfor." %}{% endif %}</p>{% endif %}
+<div class="party-actions setup-create-actions">
+{% if map_preflight %}{% if map_preflight.report.valid and map_preflight.can_complete %}<button class="button button-primary" name="action" value="complete">{% translate "Fullfør kart og opprett utkast" %}</button><a class="button button-secondary" href="#setup-map-preflight">{% translate "Se kartkontrollen ↓" %}</a>{% else %}<a class="button button-primary" href="#setup-map-preflight">{% translate "Gå til kartkontrollen ↓" %}</a>{% endif %}
+{% else %}<button class="button button-primary" name="action" value="create">{% translate "Opprett startoppsett" %}</button>{% endif %}
+<a class="button button-secondary" href="{% url 'setup_list' %}{% if next_url %}?next={{ next_url|urlencode }}{% endif %}">{% translate "Avbryt" %}</a>
+</div></section>
+<h2 class="setup-create-other">{% translate "Eller velg et annet kart" %}</h2>
+{% else %}<p class="setup-create-hint">{% translate "Velg et grunnkart nedenfor. Du kan gi oppsettet et navn etterpå." %}</p>{% endif %}
+{% include 'home/catalog_sections.html' %}
+<p class="field-note">{% translate "Ferdige kartversjoner er låst og kan brukes selv om kartmalen har et nyere utkast. Kart uten godkjenning kontrolleres før du godtar den ferdige versjonen." %}</p>
+<p class="field-note">{% translate "Velger du et offisielt eller publisert kart fra en annen eier, opprettes også en privat kartkopi når utkastet opprettes. Originalkartet endres ikke, og kildebildet følger ikke med." %}</p>
+{% if map_preflight %}
+<section id="setup-map-preflight" class="setup-map-preflight" aria-labelledby="setup-preflight-heading">
+    <h2 id="setup-preflight-heading">{% blocktranslate with map_preflight_name=map_preflight.name %}Kontroll av {{ map_preflight_name }}{% endblocktranslate %}</h2>
+    <p>{% translate "Fullfør kartet før du lager startoppsettet. Der velger du spillbare land og startposisjoner." %}</p>
+    <p class="field-note">{% translate "Kontrollen gjelder kartet som vises her. Bytter du kart i listen, trykk «Kontroller valgt kart» for å se den nye kontrollen." %}</p>
+    {% if map_preflight.report.valid %}
+    <p class="party-notice">{% translate "Grunnkartet består kontrollene. Godkjenning lagrer en låst kartversjon med forbindelsene nedenfor." %}</p>
+    {% else %}
+    <h3>{% translate "Dette må rettes før godkjenning" %}</h3>
+    <ul class="party-errors">
+        {% for issue in map_preflight.report.errors %}<li>{% if issue.region_names %}<strong>{{ issue.region_names|join:', ' }}:</strong> {% endif %}{{ issue.message }}</li>{% endfor %}
+    </ul>
+    {% endif %}
+    <p class="setup-connection-counts">{% blocktranslate with map_preflight_geographic_count=map_preflight.geographic_count map_preflight_army_count=map_preflight.army_count map_preflight_fleet_count=map_preflight.fleet_count %}{{ map_preflight_geographic_count }} geografiske nabopar · {{ map_preflight_army_count }} hærforbindelser · {{ map_preflight_fleet_count }} flåteforbindelser{% endblocktranslate %}</p>
+    <p class="field-note">{% translate "Hærer flytter direkte mellom land og kyst. Flåter bruker sjø og riktig kystdel; en landgrense alene er ikke nok. Geografisk naboskap og lovlig bevegelse kontrolleres hver for seg." %}</p>
+    {% if map_preflight.coast_proposals %}
+    <details id="setup-coast-proposals" class="setup-coast-proposals" open>
+        <summary>{% blocktranslate with map_preflight_coast_proposals=map_preflight.coast_proposals|length %}{{ map_preflight_coast_proposals }} regioner får separate flåtekyster{% endblocktranslate %}</summary>
+        <p class="field-note">{% translate "Disse kystdelene kan skilles entydig fra geometrien. De lagres først når du godkjenner. Manuelle valg beholdes." %}</p>
+        <ul>
+            {% for proposal in map_preflight.coast_proposals %}
+            <li><strong>{% if proposal.region_name %}{{ proposal.region_name }}{% else %}{{ proposal.name }}{% endif %}</strong>
+                {% if proposal.components %}<ul>{% for component in proposal.components %}<li><code>{{ component.coast }}</code>{% if component.sea_names %} → {{ component.sea_names|join:', ' }}{% endif %}</li>{% endfor %}</ul>{% else %}: {{ proposal.coasts|join:', ' }}{% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+    </details>
+    {% endif %}
+    {% if map_preflight.report.warnings %}
+    <details class="setup-preflight-warnings">
+        <summary>{% blocktranslate with map_preflight_report_warnings=map_preflight.report.warnings|length %}{{ map_preflight_report_warnings }} advarsler – hindrer ikke godkjenning{% endblocktranslate %}</summary>
+        <ul>{% for issue in map_preflight.report.warnings %}<li>{% if issue.region_names %}<strong>{{ issue.region_names|join:', ' }}:</strong> {% endif %}{{ issue.message }}</li>{% endfor %}</ul>
+    </details>
+    {% endif %}
+    <p class="field-note">{% translate "Konvoier lar flåter frakte en hær over sjø ved hjelp av ordre i en spillfase. Hæren velger «Flytt med konvoi», og sjøflåtene gir konvoiordre i spillet. Kartet skal ikke ha faste hærforbindelser over sjø." %}</p>
+    {% if not map_preflight.can_complete %}
+    <p class="party-notice">{% translate "Bare karteieren kan godkjenne dette utkastet. Be eieren fullføre kartet, eller bruk «Lag egen kopi» i kartverkstedet." %}</p>
+    <a class="button button-secondary" href="{% url 'workshop' %}">{% translate "Åpne kartverkstedet for å lage egen kopi" %}</a>
+    {% elif map_preflight.editor_url %}
+    <a class="button button-secondary" href="{{ map_preflight.editor_url }}">{% translate "Kontroller og fullfør i kartredigereren" %}</a>
+    {% endif %}
+</section>
+{% endif %}
+{% if map_preflight %}
+<div class="party-actions setup-create-preflight-actions">
+        {% if map_preflight.report.valid and map_preflight.can_complete %}
+        <button id="setup-complete" class="button button-primary" name="action" value="complete">{% translate "Fullfør kart og opprett utkast" %}</button>
+        {% else %}
+        <button id="setup-complete" class="button button-primary" type="button" disabled>{% translate "Fullfør kart og opprett utkast" %}</button>
+        {% endif %}
+        <button class="button button-secondary" name="action" value="preview" formnovalidate>{% translate "Kontroller valgt kart" %}</button>
+    <a class="button button-secondary" href="{% url 'setup_list' %}{% if next_url %}?next={{ next_url|urlencode }}{% endif %}">{% translate "Avbryt" %}</a>
+</div>
+{% endif %}
+</form>
+{% endblock %}
+{% block party_scripts %}<script src="{% static 'home/catalog-picker.js' %}" defer></script>{% endblock %}

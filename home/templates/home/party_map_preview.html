@@ -1,0 +1,19 @@
+{% load l10n i18n %}
+{% if preview.pending %}{% include 'home/map_layout_pending_box.html' with pending=preview %}
+{% elif preview.regions %}
+<figure class="party-map-preview" aria-label="{% translate "Forhåndsvisning av kartet" %}">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {{ preview.width|default:400|unlocalize }} {{ preview.height|default:300|unlocalize }}" data-map-zoom="" data-map-full-viewbox="0 0 {{ preview.width|default:400|unlocalize }} {{ preview.height|default:300|unlocalize }}"{% if preview.symbol_sizes %} data-symbol-unit="{{ preview.symbol_sizes.unit|unlocalize }}" data-symbol-sc="{{ preview.symbol_sizes.sc|unlocalize }}" data-symbol-label="{{ preview.symbol_sizes.label|unlocalize }}"{% endif %} role="img" aria-label="{% if preview.has_setup %}{% translate 'Kart med regioner, land og startposisjoner' %}{% else %}{% translate 'Kart med regioner' %}{% endif %}">
+        <g aria-hidden="true">
+            {% for region in preview.regions %}<path d="{{ region.path }}" fill="{{ region.fill|default:'#d1dfba' }}" fill-rule="evenodd" data-region="{{ region.id }}"{% if region.nation %} data-nation="{{ region.nation }}"{% endif %}{% if region.open_sea_slot %} class="open-sea-slot{% if region.open_area_kind == 'land' %} open-land-slot{% endif %}"{% endif %}><title>{{ region.name }}</title></path>{% endfor %}
+            {% for region in preview.regions %}{% for water in region.water %}<path class="play-water-area" d="{{ water }}" fill="#a7d5ea" fill-rule="evenodd" stroke="#3d5147" stroke-width=".6" vector-effect="non-scaling-stroke" pointer-events="none"/>{% endfor %}{% endfor %}
+            {% if preview.border_path %}<path d="{{ preview.border_path }}" fill="none" stroke="#3d5147" stroke-width="1" vector-effect="non-scaling-stroke" />{% endif %}
+            {% for region in preview.regions %}
+                {% include 'home/map_region_label.html' %}
+                {% if region.supply_center %}<g class="party-sc" transform="translate({{ region.sc_x|unlocalize }} {{ region.sc_y|unlocalize }})" style="--sc-fill: {{ region.sc_color|default:'#fff' }}">{% include 'home/map_sc_star.html' %}</g>{% endif %}
+                {% if region.unit_label %}<text class="map-unit-label" x="{{ region.unit_x|unlocalize }}" y="{{ region.unit_y|unlocalize }}" font-size="12" font-weight="700" fill="{{ region.unit_color|default:'#18392c' }}">{% translate region.unit_label %}</text>{% endif %}
+            {% endfor %}
+        </g>
+    </svg>
+</figure>
+{% else %}<p class="party-muted">{% translate "Kartforhåndsvisning er ikke tilgjengelig for denne geometrien." %}</p>{% endif %}
+{% if preview.legend %}<p class="party-muted">{{ preview.legend }}</p>{% endif %}

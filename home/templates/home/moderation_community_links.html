@@ -1,0 +1,21 @@
+{% extends 'home/party_base.html' %}{% load i18n %}
+{% block title %}{% translate "Lenker til fellesskapet | Administrasjon" %}{% endblock %}
+{% block content %}<section class="party-card community-links-admin">
+<p><a href="{% url 'moderation_dashboard' %}">{% translate "Moderering og support" %}</a></p>
+<p class="eyebrow">{% translate "ADMINISTRASJON" %}</p><h1>{% translate "Lenker til fellesskapet" %}</h1>
+<p>{% translate "Lim inn adressene til Discord-serveren og kanalene på de andre sidene. Lenkene vises nederst på alle sider og på Om-siden. Et tomt felt vises ikke." %}</p>
+{% if current %}<p>{% translate "Vises nå:" %} {% for link in current %}<a href="{{ link.url }}" target="_blank" rel="noopener noreferrer" data-community-current>{{ link.name }}</a>{% if not forloop.last %}<span aria-hidden="true"> · </span>{% endif %}{% endfor %}</p>
+{% else %}<p class="party-notice">{% translate "Ingen lenker er lagret ennå." %}</p>{% endif %}
+<form method="post" class="community-links-form" novalidate>{% csrf_token %}
+{% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+{% for field in form %}<p><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.errors %}<span class="field-error" role="alert">{{ field.errors|join:" " }}</span>{% endif %}</p>{% endfor %}
+<p class="field-note">{% translate "Hver lenke må begynne med https:// og gå til riktig side, for eksempel en invitasjon som aldri utløper på Discord eller profilen din på X." %}</p>
+<button class="button button-primary">{% translate "Lagre lenkene" %}</button></form>
+</section>
+<section class="party-card community-links-admin" id="substitute-channel">
+<h2>{% translate "Innbyttere på Discord" %}</h2>
+<p>{% translate "Partier som har valgt «Tillat innbyttere og lys ut på Discord», får en melding i denne kanalen når et land blir ledig. Boten må kunne skrive i kanalen. Et tomt felt slår meldingene av." %}</p>
+<form method="post" class="community-links-form" novalidate>{% csrf_token %}<input type="hidden" name="action" value="substitute_channel">
+{% for field in channel_form %}<p><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.errors %}<span class="field-error" role="alert">{{ field.errors|join:" " }}</span>{% endif %}</p>{% endfor %}
+<button class="button button-primary">{% translate "Lagre kanalen" %}</button></form>
+</section>{% endblock %}

@@ -1,0 +1,22 @@
+{
+  "Startoppsettet bestemmer kart og spillbare land. Du velger innstillingene for partiet.": "The starting setup defines the map and playable powers. You choose the settings for your game.",
+  "Fortsett der du slapp ved å åpne et lagret utkast.": "Open a saved draft to continue where you left off.",
+  "Velg et startoppsett med kartet og landene du vil bruke. Publiserte og offisielle oppsett gir deg en egen kopi. Andre partiinnstillinger beholdes når du bytter oppsett.": "Choose a starting setup with the map and powers you want to use. Published and official setups give you your own copy. Your other game settings are kept when you change setups.",
+  "Hvert spillbart land gir én spillerplass. Endre antallet ved å tilpasse startoppsettet.": "Each playable power provides one player place. To change the number of places, adapt the starting setup.",
+  "Påmeldingen åpnes når du oppretter partiet. Partiet beholder det valgte kartet og startoppsettet. Spillreglene låses når partiet starter.": "Registration opens when you create the game. The game keeps the selected map and starting setup. The rules are locked when the game starts.",
+  "Ved tidsbestemt start brukes påmeldingsfristen. Arrangøren kan også starte partiet tidligere.": "A scheduled start uses the registration deadline. The organiser can also start the game earlier.",
+  "Fristen for første fase begynner når du starter partiet.": "The first phase deadline runs from the moment you start the game.",
+  "Kartet viser startposisjonen for testpartiet.": "The map shows the starting position for this test game.",
+  "Kartet i dette partiet kan ikke endres. Meld eventuelle kartfeil til arrangøren.": "The map in this game cannot be changed. Report any map problems to the organiser.",
+  "Enheter uten bevegelsesordre holder. Enheter uten retrettordre fjernes, og ubrukte bygg bortfaller. Alle ordre behandles samlet ved fristen. Manglende ordre regnes ikke som overgivelse.": "Units without movement orders hold. Units without retreat orders are disbanded, and unused builds are lost. All orders are resolved together at the deadline. Missing orders do not count as surrender.",
+  "Ingen ordre ble sendt inn. Standardhandlingene ble brukt.": "No orders were submitted. Default actions were used.",
+  "Velg et parti for å prøve de samme reglene i et eget testparti. Det opprinnelige partiet endres ikke.": "Choose a game to try its rules in a separate test game. The original game is not changed.",
+  "Spillet kunne ikke lastes. Prøv «Oppdater», eller bruk ordreskjemaet nedenfor.": "The game could not be loaded. Try “Refresh”, or use the order form below.",
+  "Samtalen kunne ikke lastes. Kontroller at du er innlogget og prøv igjen.": "The conversation could not be loaded. Check that you are signed in and try again.",
+  "Fasefristene begynner når fasen starter. Alle tider vises i norsk tid (Europe/Oslo).": "Each phase deadline runs from the start of that phase. All times use Norwegian time (Europe/Oslo).",
+  "Velg hær eller flåte før første bevegelse. Hvis du ikke velger, plasseres hærer automatisk på de tillatte startstedene.": "Choose armies or fleets before the first movement phase. If you do not choose, armies are placed automatically at the allowed starting locations.",
+  "Åpner spillet …": "Opening the game …",
+  "Ordreskjema og historikk": "Order form and history",
+  "Du kan også legge inn ordre i skjemaet nedenfor.": "You can also enter orders in the form below.",
+  "Du kan bare bruke landets tillatte startsteder. Manglende valg fylles automatisk med hærer.": "You can only use your power's allowed starting locations. Missing choices are filled automatically with armies."
+}

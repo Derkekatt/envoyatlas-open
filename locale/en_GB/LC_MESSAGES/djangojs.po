@@ -1,0 +1,3433 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: EnvoyAtlas\n"
+"Language: en_GB\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Source-Language: nb\n"
+
+msgid "Mellomrom er rettet i ett navn."
+msgid_plural "Mellomrom er rettet i %(count)s navn."
+msgstr[0] "Spaces have been fixed in one name."
+msgstr[1] "Spaces have been fixed in %(count)s names."
+
+msgid "%(count)s region endret."
+msgid_plural "%(count)s regioner endret."
+msgstr[0] "%(count)s region changed."
+msgstr[1] "%(count)s regions changed."
+
+msgid "%(count)s region kan ikke ha SC og ble hoppet over."
+msgid_plural "%(count)s regioner kan ikke ha SC og ble hoppet over."
+msgstr[0] "%(count)s region cannot have an SC and was skipped."
+msgstr[1] "%(count)s regions cannot have an SC and were skipped."
+
+msgid "%(count)s likerklikk"
+msgid_plural "%(count)s likerklikk"
+msgstr[0] "%(count)s like"
+msgstr[1] "%(count)s likes"
+
+msgid "%(count)s region valgt"
+msgid_plural "%(count)s regioner valgt"
+msgstr[0] "%(count)s region selected"
+msgstr[1] "%(count)s regions selected"
+
+msgid "%(count)s ufordelt flate valgt"
+msgid_plural "%(count)s ufordelte flater valgt"
+msgstr[0] "%(count)s unassigned area selected"
+msgstr[1] "%(count)s unassigned areas selected"
+
+msgid "Ulagrede endringer i %(count)s region. Lagre utkast eller bytt steg."
+msgid_plural ""
+"Ulagrede endringer i %(count)s regioner. Lagre utkast eller bytt steg."
+msgstr[0] ""
+"Unsaved changes in %(count)s region. Save the draft or change step."
+msgstr[1] ""
+"Unsaved changes in %(count)s regions. Save the draft or change step."
+
+msgid "%(count)s region mangler navn."
+msgid_plural "%(count)s regioner mangler navn."
+msgstr[0] "%(count)s region is unnamed."
+msgstr[1] "%(count)s regions are unnamed."
+
+msgid "%(count)s enhet mangler ordre"
+msgid_plural "%(count)s enheter mangler ordre"
+msgstr[0] "%(count)s unit has no order"
+msgstr[1] "%(count)s units have no orders"
+
+msgid "Kartkontroll: %(count)s merknad"
+msgid_plural "Kartkontroll: %(count)s merknader"
+msgstr[0] "Map check: %(count)s note"
+msgstr[1] "Map check: %(count)s notes"
+
+msgid "%(count)s feil må løses før kartet kan fullføres."
+msgid_plural "%(count)s feil må løses før kartet kan fullføres."
+msgstr[0] "%(count)s error must be resolved before the map can be completed."
+msgstr[1] "%(count)s errors must be resolved before the map can be completed."
+
+msgid "%(count)s advarsel."
+msgid_plural "%(count)s advarsler."
+msgstr[0] "%(count)s warning."
+msgstr[1] "%(count)s warnings."
+
+msgid "%(count)s advarsel. Du kan fullføre kartet."
+msgid_plural "%(count)s advarsler. Du kan fullføre kartet."
+msgstr[0] "%(count)s warning. You can complete the map."
+msgstr[1] "%(count)s warnings. You can complete the map."
+
+msgid "%(region)s / %(coast)s (ID: %(id)s) · %(count)s kystdel · mot %(seas)s"
+msgid_plural ""
+"%(region)s / %(coast)s (ID: %(id)s) · %(count)s kystdeler · mot %(seas)s"
+msgstr[0] ""
+"%(region)s / %(coast)s (ID: %(id)s) · %(count)s coast component · facing "
+"%(seas)s"
+msgstr[1] ""
+"%(region)s / %(coast)s (ID: %(id)s) · %(count)s coast components · facing "
+"%(seas)s"
+
+msgid "Du må fjerne %(count)s enhet."
+msgid_plural "Du må fjerne %(count)s enheter."
+msgstr[0] "You must disband %(count)s unit."
+msgstr[1] "You must disband %(count)s units."
+
+msgid "%(count)s tillatt bygg"
+msgid_plural "%(count)s tillatte bygg"
+msgstr[0] "%(count)s build allowed"
+msgstr[1] "%(count)s builds allowed"
+
+msgid "%(count)s ledig byggested."
+msgid_plural "%(count)s ledige byggesteder."
+msgstr[0] "%(count)s available build site."
+msgstr[1] "%(count)s available build sites."
+
+msgid "Velg nøyaktig %(count)s enhet. %(placed)s er plassert%(status)s."
+msgid_plural ""
+"Velg nøyaktig %(count)s enheter. %(placed)s er plassert%(status)s."
+msgstr[0] "Choose exactly %(count)s unit. %(placed)s placed%(status)s."
+msgstr[1] "Choose exactly %(count)s units. %(placed)s placed%(status)s."
+
+msgid "%(count)s venneforespørsel"
+msgid_plural "%(count)s venneforespørsler"
+msgstr[0] "%(count)s friend request"
+msgstr[1] "%(count)s friend requests"
+
+msgid "%(count)s partiinvitasjon"
+msgid_plural "%(count)s partiinvitasjoner"
+msgstr[0] "%(count)s game invitation"
+msgstr[1] "%(count)s game invitations"
+
+msgid "%(count)s spillerplass"
+msgid_plural "%(count)s spillerplasser"
+msgstr[0] "%(count)s player slot"
+msgstr[1] "%(count)s player slots"
+
+msgid "Beregn listen (%(count)s endring)"
+msgid_plural "Beregn listen (%(count)s endringer)"
+msgstr[0] "Calculate list (%(count)s change)"
+msgstr[1] "Calculate list (%(count)s changes)"
+
+msgid "Beregner %(count)s endring"
+msgid_plural "Beregner %(count)s endringer"
+msgstr[0] "Calculating %(count)s change"
+msgstr[1] "Calculating %(count)s changes"
+
+msgid "%(missing)s enhet har ingen ordre og blir stående."
+msgid_plural "%(missing)s enheter har ingen ordre og blir stående."
+msgstr[0] "%(missing)s unit has no order and stays where it is."
+msgstr[1] "%(missing)s units have no orders and stay where they are."
+
+msgid "%(count)s områdedel valgt"
+msgid_plural "%(count)s områdedeler valgt"
+msgstr[0] "%(count)s region part selected"
+msgstr[1] "%(count)s region parts selected"
+
+msgid ""
+"%(count)s flate er lagt i listen. Velg nye flater, eller trykk «Beregn "
+"listen»."
+msgid_plural ""
+"%(count)s flater er lagt i listen. Velg nye flater, eller trykk «Beregn "
+"listen»."
+msgstr[0] ""
+"%(count)s face has been added to the list. Select new faces, or press "
+"“Calculate list”."
+msgstr[1] ""
+"%(count)s faces have been added to the list. Select new faces, or press "
+"“Calculate list”."
+
+msgid ""
+"%(count)s sikker flate er lagt i listen. Kontroller listen og kartet før du "
+"beregner."
+msgid_plural ""
+"%(count)s sikre flater er lagt i listen. Kontroller listen og kartet før du "
+"beregner."
+msgstr[0] ""
+"%(count)s certain face has been added to the list. Check the list and the "
+"map before you calculate."
+msgstr[1] ""
+"%(count)s certain faces have been added to the list. Check the list and the "
+"map before you calculate."
+
+msgid ""
+"%(count)s valgt flate står allerede i listen. «Legg i listen» bytter målet."
+msgid_plural ""
+"%(count)s valgte flater står allerede i listen. «Legg i listen» bytter "
+"målet."
+msgstr[0] ""
+"%(count)s selected face is already in the list. “Add to list” changes its "
+"target."
+msgstr[1] ""
+"%(count)s selected faces are already in the list. “Add to list” changes "
+"their target."
+
+msgid "%(seconds)s sekund"
+msgid_plural "%(seconds)s sekunder"
+msgstr[0] "%(seconds)s second"
+msgstr[1] "%(seconds)s seconds"
+
+msgid "Beregn listen (%(count)s flate)"
+msgid_plural "Beregn listen (%(count)s flater)"
+msgstr[0] "Calculate list (%(count)s face)"
+msgstr[1] "Calculate list (%(count)s faces)"
+
+msgid "Beregner %(count)s tildeling"
+msgid_plural "Beregner %(count)s tildelinger"
+msgstr[0] "Calculating %(count)s assignment"
+msgstr[1] "Calculating %(count)s assignments"
+
+msgid "Tid på denne siden: %(seconds)s sekund."
+msgid_plural "Tid på denne siden: %(seconds)s sekunder."
+msgstr[0] "Time on this page: %(seconds)s second."
+msgstr[1] "Time on this page: %(seconds)s seconds."
+
+msgid ""
+"Du har ikke gitt ordre i %(missed)s bevegelsesrunde. Etter %(limit)s runder "
+"på rad uten ordre overgir du deg automatisk. Gi ordre eller trykk «Jeg er "
+"klar» i denne fasen."
+msgid_plural ""
+"Du har ikke gitt ordre i %(missed)s bevegelsesrunder på rad. Etter %(limit)s"
+" runder på rad uten ordre overgir du deg automatisk. Gi ordre eller trykk "
+"«Jeg er klar» i denne fasen."
+msgstr[0] ""
+"You have not given orders for %(missed)s movement round. After %(limit)s "
+"rounds in a row without orders, you will surrender automatically. Give "
+"orders or press “I’m ready” in this phase."
+msgstr[1] ""
+"You have not given orders for %(missed)s movement rounds in a row. After "
+"%(limit)s rounds in a row without orders, you will surrender automatically. "
+"Give orders or press “I’m ready” in this phase."
+
+msgid "Ny melding i felles partichat"
+msgid_plural "%(count)s nye meldinger i felles partichat"
+msgstr[0] "New message in the game chat"
+msgstr[1] "%(count)s new messages in the game chat"
+
+msgid "Ny privat melding fra %(name)s"
+msgid_plural "%(count)s nye private meldinger fra %(name)s"
+msgstr[0] "New private message from %(name)s"
+msgstr[1] "%(count)s new private messages from %(name)s"
+
+msgid "Ny melding i gruppen «%(name)s»"
+msgid_plural "%(count)s nye meldinger i gruppen «%(name)s»"
+msgstr[0] "New message in the group ‘%(name)s’"
+msgstr[1] "%(count)s new messages in the group ‘%(name)s’"
+
+msgid "%(count)s deltaker er lagt til i gruppen."
+msgid_plural "%(count)s deltakere er lagt til i gruppen."
+msgstr[0] "%(count)s participant has been added to the group."
+msgstr[1] "%(count)s participants have been added to the group."
+
+msgid "Chat, %(count)s ulest melding"
+msgid_plural "Chat, %(count)s uleste meldinger"
+msgstr[0] "Chat, %(count)s unread message"
+msgstr[1] "Chat, %(count)s unread messages"
+
+msgid ""
+"Linjen har %(count)s punkt. Trykk «Oppdater kartkopien» når den går tvers "
+"over regionen."
+msgid_plural ""
+"Linjen har %(count)s punkter. Trykk «Oppdater kartkopien» når den går tvers "
+"over regionen."
+msgstr[0] ""
+"The line has %(count)s point. Press ‘Update map copy’ when it goes right "
+"across the region."
+msgstr[1] ""
+"The line has %(count)s points. Press ‘Update map copy’ when it goes right "
+"across the region."
+
+msgid ""
+"\n"
+"\n"
+"Godta blokkeringen og de beskrevne endringene?"
+msgstr ""
+"\n"
+"\n"
+"Accept the blocking and the changes described?"
+
+msgid " (du)"
+msgstr " (you)"
+
+msgid " (fordrevet)"
+msgstr " (dislodged)"
+
+msgid ""
+" Blokkert område: ingen hær- eller flåteforbindelser. Geografiske naboer er "
+"bare en kontroll av felles grenser."
+msgstr ""
+" Blocked area: no army or fleet connections. Geographical neighbours only "
+"indicate shared borders."
+
+msgid ""
+" En annen deltaker overtar administrasjonen hvis det er medlemmer igjen."
+msgstr " Another participant will become group admin if any members remain."
+
+msgid ""
+" Forslagene er ikke lagret ennå. «Beregn forslag på nytt» lagrer dem i "
+"kartmalen."
+msgstr ""
+" The proposals have not been saved yet. ‘Recalculate proposals’ saves them "
+"to the map template."
+
+msgid " Fristen løper allerede: "
+msgstr " The deadline is already running: "
+
+msgid " Ikke lagret ennå."
+msgstr " Not saved yet."
+
+msgid " Kildens SC og markørplassering slettes."
+msgstr " The source’s supply centre and marker position are removed."
+
+msgid " Last siden på nytt for å oppdatere favorittlisten."
+msgstr " Reload the page to update your favourites."
+
+msgid ""
+" Valgt kartbilde er ennå ikke lastet opp; bruk «Lagre utkast» i steg 1."
+msgstr ""
+" The selected map image has not been uploaded yet; use ‘Save draft’ in step "
+"1."
+
+msgid " av "
+msgstr " of "
+
+msgid " d "
+msgstr " d "
+
+msgid " erstattes av sjøen i "
+msgstr " is replaced by the sea in "
+
+msgid " forsvinner og erstattes av sjøen i "
+msgstr " is removed and replaced by the sea in "
+
+msgid " fra "
+msgstr " from "
+
+msgid " geografiske naboer, "
+msgstr " geographical neighbours, "
+
+msgid " hærforbindelser."
+msgstr " army connections."
+
+msgid " i gjeldende fase"
+msgstr " in the current phase"
+
+msgid ""
+" i øvrige kartdata. Forbindelser oppdateres. Konflikter i startoppsett eller"
+" tilordninger blokkerer endringen og vises før godkjenning."
+msgstr ""
+" in other map data. Connections are updated. Conflicts in starting setups or"
+" assignments block the change and are shown before acceptance."
+
+msgid " kandidater vises. Ingen områder er fjernet."
+msgstr " candidates shown. No areas have been removed."
+
+msgid " kartpiksler). Målregion: "
+msgstr " map pixels). Destination province: "
+
+msgid ""
+" kartpunkt). Undersøk mulig importrest; ingen geometri fjernes automatisk."
+msgstr ""
+" map units). Check for an import artefact; no geometry is removed "
+"automatically."
+
+msgid " referanser i naboforbindelser og "
+msgstr " references in neighbour connections and "
+
+msgid " t "
+msgstr " h "
+
+msgid " uten vinner"
+msgstr " with no winner"
+
+msgid " · Avsluttet%(value1)s"
+msgstr " · Finished%(value1)s"
+
+msgid " · Fordrevet"
+msgstr " · Dislodged"
+
+msgid " · SC på grunnkartet"
+msgstr " · SC on base map"
+
+msgid " · Utgangspunkt før flytting"
+msgstr " · Position before movement"
+
+msgid " · Vis kystdel"
+msgstr " · Show coast component"
+
+msgid " · fjernet manuelt"
+msgstr " · removed manually"
+
+msgid " · forsyningssenter"
+msgstr " · supply centre"
+
+msgid " · lagt til manuelt"
+msgstr " · added manually"
+
+msgid " · mot "
+msgstr " · facing "
+
+msgid " · sjø"
+msgstr " · sea"
+
+msgid " · uten SC"
+msgstr " · no SC"
+
+msgid " – blokkert område, utilgjengelig for enheter"
+msgstr " – blocked area, inaccessible to units"
+
+msgid " – ikke bekreftet"
+msgstr " – not confirmed"
+
+msgid " – skjult av tåke i krigen"
+msgstr " – hidden by the fog of war"
+
+msgid "%(chosen)s valgt, %(remaining)s gjenstår."
+msgstr "%(chosen)s selected, %(remaining)s remaining."
+
+msgid ""
+"%(count)s bygg kan ikke brukes fordi det mangler ledige, eide byggesentre."
+msgstr ""
+"%(count)s builds cannot be used because there are no vacant, owned build "
+"sites."
+
+msgid "%(country)s · %(count)s gjenstår"
+msgstr "%(country)s · %(count)s left"
+
+msgid "%(country)s · ute av spillet"
+msgstr "%(country)s · eliminated"
+
+msgid "%(first)s og %(second)s har farger som er vanskelige å skille."
+msgstr "%(first)s and %(second)s have colours that are hard to tell apart."
+
+msgid "%(friends)s · %(games)s – åpne venner"
+msgstr "%(friends)s · %(games)s – open friends"
+
+msgid "%(name)s del %(number)s"
+msgstr "%(name)s part %(number)s"
+
+msgid "%(name)s · del %(part)s av %(total)s"
+msgstr "%(name)s · component %(part)s of %(total)s"
+
+msgid "%(nation)s er markert på kartet."
+msgstr "%(nation)s is highlighted on the map."
+
+msgid "%(nation)s er opptatt. Velg et ledig land."
+msgstr "%(nation)s is taken. Choose an available power."
+
+msgid "%(nation)s har bare ett nøytralt SC innen to trekk."
+msgstr "%(nation)s has only one neutral supply centre within two moves."
+
+msgid "%(nation)s har en farge som ligner nøytralt land eller hav."
+msgstr "%(nation)s has a colour that looks like neutral land or sea."
+
+msgid "%(nation)s har ingen nøytrale SC innen to trekk."
+msgstr "%(nation)s has no neutral supply centres within two moves."
+
+msgid "%(place)s: Her er det ikke noe slag i denne runden."
+msgstr "%(place)s: There is no battle here in this round."
+
+msgid "%(place)s: Her er det ingenting å velge i denne fasen."
+msgstr "%(place)s: There is nothing to choose here in this phase."
+
+msgid ""
+"%(region)s er ikke et tillatt startsted for landet ditt. Velg et markert "
+"startsted eller et sted i listen."
+msgstr ""
+"%(region)s is not an allowed starting location for your power. Choose a "
+"highlighted starting location or a location in the list."
+
+msgid "%(region)s · %(nation)s: %(count)s av %(required)s bevegelsesfaser."
+msgstr "%(region)s · %(nation)s: %(count)s of %(required)s movement phases."
+
+msgid ""
+"%(regions)s står allerede i en sammenslåing i listen. Fjern den fra listen, "
+"og velg alle regionene samlet."
+msgstr ""
+"Already in a merge in the list: %(regions)s. Remove that merge from the "
+"list, and select all the regions together."
+
+msgid ""
+"%(sources)s går inn i «%(target)s» og forsvinner som egne regioner. "
+"«%(target)s» beholder sin ID og sitt terreng (%(terrain)s)."
+msgstr ""
+"%(sources)s become part of “%(target)s” and stop being separate regions. "
+"“%(target)s” keeps its ID and terrain (%(terrain)s)."
+
+msgid "%(sources)s inn i %(target)s"
+msgstr "%(sources)s into %(target)s"
+
+msgid "%(sources)s inn i %(target)s (amfibisk)"
+msgstr "%(sources)s into %(target)s (amphibious)"
+
+msgid ""
+"%(total)s regioner: %(land)s land, %(coast)s kyst, %(sea)s sjø, %(blocked)s "
+"blokkerte og %(centres)s SC."
+msgstr ""
+"%(total)s provinces: %(land)s land, %(coast)s coastal, %(sea)s sea, "
+"%(blocked)s blocked and %(centres)s SCs."
+
+msgid "%(value1)s / %(value2)s SC"
+msgstr "%(value1)s / %(value2)s SCs"
+
+msgid "%(value1)s SC"
+msgstr "%(value1)s SCs"
+
+msgid "%(value1)s Samme melding og meldings-ID brukes ved nytt forsøk."
+msgstr ""
+"%(value1)s The same message and message ID will be used when retrying."
+
+msgid "%(value1)s Teksten er beholdt og kan rettes."
+msgstr "%(value1)s Your text has been preserved and can be edited."
+
+msgid "%(value1)s av %(value2)s land er klare. %(value3)s"
+msgstr "%(value1)s of %(value2)s powers are ready. %(value3)s"
+
+msgid "%(value1)s beholdes"
+msgstr "%(value1)s kept"
+
+msgid ""
+"%(value1)s er blokkert. Hærer og flåter kan ikke stå eller flytte her; "
+"området kan ikke eies eller erobres."
+msgstr ""
+"%(value1)s is blocked. Armies and fleets cannot occupy or move here; the "
+"area cannot be owned or captured."
+
+msgid ""
+"%(value1)s er blokkert. Området kan ikke eies eller brukes som SC eller "
+"hjemmesenter."
+msgstr ""
+"%(value1)s is blocked. The area cannot be owned or used as a supply centre "
+"or home centre."
+
+msgid "%(value1)s i %(value2)s%(value3)s"
+msgstr "%(value1)s in %(value2)s%(value3)s"
+
+msgid "%(value1)s mangler %(value2)s."
+msgstr "%(value1)s is missing %(value2)s."
+
+msgid ""
+"%(value1)s mangler et eid hjemmesenter på land eller kyst som kan brukes som"
+" startsted."
+msgstr ""
+"%(value1)s needs an owned home centre on land or coast that can be used as a"
+" starting location."
+
+msgid "%(value1)s valgt"
+msgstr "%(value1)s selected"
+
+msgid "%(value1)s%(value2)s%(value3)s min %(value4)s s igjen%(value5)s"
+msgstr "%(value1)s%(value2)s%(value3)s min %(value4)s s remaining%(value5)s"
+
+msgid "%(value1)s. %(value2)s: %(value3)s SC%(value4)s"
+msgstr "%(value1)s. %(value2)s: %(value3)s SCs%(value4)s"
+
+msgid ""
+"%(value1)s. Du kan bare gi ordre til egne enheter. Andre lands enheter kan "
+"velges når du gir støtte eller konvoi."
+msgstr ""
+"%(value1)s. You can only order your own units. Other powers’ units can be "
+"selected when giving support or convoy orders."
+
+msgid "(Mangler navn)"
+msgstr "(Unnamed)"
+
+msgid ", %(value1)s uleste meldinger"
+msgstr ", %(value1)s unread messages"
+
+msgid ""
+". De andre landdelene, navnet, region-ID-en og SC-statusen beholdes. Hvis "
+"den manuelle SC-plasseringen ligger i den fjernede delen, plasseres merket "
+"automatisk i gjenværende land."
+msgstr ""
+". The other land components, name, province ID and supply centre status are "
+"preserved. If the manual supply centre position is on the removed component,"
+" the marker is automatically placed on the remaining land."
+
+msgid ""
+". Egne forbindelser til dem vises som konflikter og må korrigeres. Lagrede "
+"startoppsett og partier beholder sin låste kartversjon."
+msgstr ""
+". Custom connections to them are shown as conflicts and must be corrected. "
+"Saved starting setups and games retain their locked map version."
+
+msgid ". Fjernet manuelt."
+msgstr ". Removed manually."
+
+msgid ""
+". Forbindelser til disse navnene vil bli vist som konflikter og må "
+"korrigeres manuelt."
+msgstr ""
+". Connections to these names will be shown as conflicts and must be "
+"corrected manually."
+
+msgid ". Ingen manuell overstyring for dette paret."
+msgstr ". No manual override for this pair."
+
+msgid ". Lagt til manuelt."
+msgstr ". Added manually."
+
+msgid ""
+". Målregionens navn, ID, SC og manuelle kystoverstyring beholdes. Ingen "
+"eksisterende region-ID-er forsvinner."
+msgstr ""
+". The destination province’s name, ID, supply centre and manual coast "
+"override are preserved. No existing province IDs are removed."
+
+msgid ". Vinner: "
+msgstr ". Winner: "
+
+msgid "Adjustment"
+msgstr "Adjustments"
+
+msgid "Administrator"
+msgstr "Administrator"
+
+msgid ""
+"Administrator ser testlandenes ordre. Bytt land i testkontrollen for å endre"
+" et annet lands ordre."
+msgstr ""
+"The administrator can see test powers’ orders. Switch powers in the test "
+"controls to edit another power’s orders."
+
+msgid "Advarsel: %(message)s"
+msgstr "Warning: %(message)s"
+
+msgid "Aktiv"
+msgstr "Active"
+
+msgid "Alle deltakere"
+msgstr "All participants"
+
+msgid "Alle sikre flater står allerede i listen."
+msgstr "All certain faces are already in the list."
+
+msgid "Angre bygg"
+msgstr "Cancel build"
+
+msgid "Angre klar – jeg vil endre ordre"
+msgstr "Undo ready – I want to change orders"
+
+msgid "Angre plassering"
+msgstr "Undo placement"
+
+msgid "Army"
+msgstr "Army"
+
+msgid "Automatisk kyst for den samlede regionen"
+msgstr "Automatic coast status for the merged province"
+
+msgid "Automatisk plassering brukes til du velger en egen."
+msgstr "Automatic placement is used until you choose your own."
+
+msgid "Automatisk plassering inne i regionen."
+msgstr "Automatic position inside the province."
+
+msgid "Avbryt"
+msgstr "Cancel"
+
+msgid "Avbryt eller godta det åpne kystforslaget før du slår sammen kyster."
+msgstr "Cancel or confirm the open coast proposal before merging coasts."
+
+msgid "Avbryt plassering"
+msgstr "Cancel placement"
+
+msgid "Avgjør runden"
+msgstr "Resolve the round"
+
+msgid "Avgjør runden …"
+msgstr "Resolving the round …"
+
+msgid "Avgjør slagene"
+msgstr "Decide the battles"
+
+msgid ""
+"Bare den markerte kandidatflaten tilføyes. Felles innvendig grensestrek "
+"fjernes; andre regioner og sjøhull beholdes. Geografiske naboforbindelser og"
+" automatisk kyst oppdateres på kopien."
+msgstr ""
+"Only the highlighted candidate area is added. The shared internal border is "
+"removed; other provinces and sea holes are preserved. Geographical "
+"neighbours and automatic coast status are updated in the preview."
+
+msgid ""
+"Bare den valgte delen blir en egen region med samme terreng. Hull, sjøen "
+"mellom delene og resten av kilderegionen beholdes."
+msgstr ""
+"Only the selected part becomes a separate region with the same terrain. "
+"Holes, sea between parts and the rest of the source region are kept."
+
+msgid ""
+"Bare den valgte separate øydelen blir del av sjøregionen. Regionens øvrige "
+"landdeler og tilordnede data beholdes."
+msgstr ""
+"Only the selected separate island component becomes part of the sea "
+"province. The province’s other land components and assigned data are "
+"preserved."
+
+msgid "Bare valgt landdel i "
+msgstr "Only the selected land component of "
+
+msgid ""
+"Bare valgt områdedel tas med til kopien. Der kan den overføres til en "
+"naboregion eller skilles ut som egen region før du godtar."
+msgstr ""
+"Only the selected part is taken to the preview. There you can transfer it to"
+" an adjacent region or make it a separate region before confirming."
+
+msgid "Behandlede ordre"
+msgstr "Adjudicated orders"
+
+msgid "Behold SC fra «"
+msgstr "Keep the supply centre from ‘"
+
+msgid "Behold lagrede startenheter"
+msgstr "Keep saved starting units"
+
+msgid "Behold minst ett område"
+msgstr "Keep at least one area"
+
+msgid ""
+"Behold og klassifiser et ufordelt område som egen region først. Deretter kan"
+" land eller øy knyttes til en landregion."
+msgstr ""
+"First keep and classify an unassigned area as its own province. Land or an "
+"island can then be attached to a land province."
+
+msgid "Bekreft coring – begynn forsøk"
+msgstr "Confirm coring – begin attempt"
+
+msgid "Bekreft coring – fullfør forsøk"
+msgstr "Confirm coring – complete attempt"
+
+msgid ""
+"Bekreft uttrykkelig at deler med ulike flåtemuligheter skal brukes av én "
+"flåte. Ellers velger du ulike flåtekyster."
+msgstr ""
+"Explicitly confirm that components with different fleet connections should "
+"be accessible to one fleet. Otherwise, choose separate fleet coasts."
+
+msgid ""
+"Bekreftet kartregel: En flåte kan bruke alle forbindelsene ved deler med "
+"samme flåtekyst. Dette kan modellere en kanal og skal ikke brukes for å "
+"skjule feil i geometrien."
+msgstr ""
+"Confirmed map rule: a fleet can use all connections belonging to components "
+"with the same fleet coast. This can model a canal and must not be used to "
+"hide geometry errors."
+
+msgid "Beregn listen"
+msgstr "Calculate list"
+
+msgid "Beregner"
+msgstr "Calculating"
+
+msgid "Beregner kyster og forbindelser …"
+msgstr "Recalculating coasts and connections …"
+
+msgid ""
+"Beregnet og lagret. %(count)s konflikt må løses. Se listen i «Naboer og "
+"bevegelsesforbindelser»."
+msgstr ""
+"Recalculated and saved. %(count)s conflict must be resolved. See the list in"
+" “Neighbours and movement connections”."
+
+msgid ""
+"Beregnet og lagret. %(count)s konflikter må løses. Se listen i «Naboer og "
+"bevegelsesforbindelser»."
+msgstr ""
+"Recalculated and saved. %(count)s conflicts must be resolved. See the list "
+"in “Neighbours and movement connections”."
+
+msgid "Beregnet terreng: "
+msgstr "Calculated terrain: "
+
+msgid "Beregningen ble ikke fullført."
+msgstr "The calculation was not completed."
+
+msgid "Beregningen er lagt i kø …"
+msgstr "The calculation has been queued …"
+
+msgid ""
+"Besatt av %(occupier)s. Eieren skifter etter høsten hvis enheten blir "
+"stående."
+msgstr ""
+"Occupied by %(occupier)s. The owner changes after autumn if the unit stays "
+"there."
+
+msgid "Blokkering må avklares før lagring."
+msgstr "Blocking conflicts must be resolved before saving."
+
+msgid ""
+"Blokkeringen er ikke lagret. Endringene er beholdt i nettleseren; velg et "
+"annet terreng for å avbryte."
+msgstr ""
+"Blocking was not saved. Your edits are preserved in the browser; choose "
+"another terrain to cancel."
+
+msgid "Blokkert"
+msgstr "Blocked"
+
+msgid ""
+"Blokkert område: ingen eier, forsyningssenter, hjemmesenter, startsted eller"
+" enhet. Kartregionen beholdes som visuell hindring."
+msgstr ""
+"Blocked area: no owner, supply centre, home centre, starting location or "
+"unit. The province remains on the map as a visual barrier."
+
+msgid ""
+"Blokkerte områder kan bare slås sammen med andre blokkerte områder. Fjern "
+"dem fra utvalget, eller endre terrenget i steg 3."
+msgstr ""
+"Blocked areas can only be merged with other blocked areas. Remove them from "
+"the selection, or change the terrain in step 3."
+
+msgid ""
+"Blokkerte områder kan ikke deles opp her. Endre terrenget i steg 3 hvis "
+"området skal åpnes."
+msgstr ""
+"Blocked areas cannot be split here. Change the terrain in step 3 if the area"
+" should be opened."
+
+msgid "Blokkerte områder kan ikke få startenheter."
+msgstr "Blocked areas cannot contain starting units."
+
+msgid ""
+"Blokkerte områder kan ikke få ufordelte flater. Velg en land- eller "
+"sjøregion."
+msgstr ""
+"Blocked areas cannot receive unassigned faces. Choose a land or sea region."
+
+msgid ""
+"Blokkerte områder kan ikke ha SC. Fjern avkryssingen selv, eller kontroller "
+"konfliktløsningen når du lagrer. Ingen data endres uten at du godtar det."
+msgstr ""
+"Blocked areas cannot have supply centres. Untick the box yourself or review "
+"the conflict resolution when saving. No data changes without your "
+"acceptance."
+
+msgid ""
+"Blokkerte områder kan ikke ha forsyningssenter, eier, startsted eller "
+"enheter."
+msgstr ""
+"Blocked areas cannot have a supply centre, owner, starting location or "
+"units."
+
+msgid "Bruk kystoverstyring fra «"
+msgstr "Use the coast override from ‘"
+
+msgid "Bruk størrelse 6–60 og rotasjon −45° til 45°."
+msgstr "Use a size of 6–60 and a rotation from −45° to 45°."
+
+msgid "Bygg enhet"
+msgstr "Build unit"
+
+msgid "Bygg flåte"
+msgstr "Build fleet"
+
+msgid "Bygg hær"
+msgstr "Build army"
+
+msgid ""
+"Byggesentre andre land har tatt over fra deg: %(regions)s. Eie senteret "
+"igjen og utfør coring der for å kunne bygge der."
+msgstr ""
+"Build centres other countries have taken over from you: %(regions)s. Own the"
+" centre again and core it to be able to build there."
+
+msgid "Byggested"
+msgstr "Build site"
+
+msgid "Coring"
+msgstr "Coring"
+
+msgid "Coring fullført: byggesenter for dette landet."
+msgstr "Coring completed: a build site for this power."
+
+msgid ""
+"Coring tar to bevegelsesfaser på rad. Mens enheten gjør coring, forsvarer "
+"den seg med styrke én og kan ikke få støtte."
+msgstr ""
+"Coring takes two movement phases in a row. While the unit is coring, it "
+"defends with a strength of one and cannot receive support."
+
+msgid "Coring: 0 av 2. Velg handlingen nedenfor for å begynne."
+msgstr "Coring: 0 of 2. Choose the action below to begin."
+
+msgid "Coring: 1 av 2."
+msgstr "Coring: 1 of 2."
+
+msgid ""
+"Coring: 1 av 2. Velg coring på nytt denne bevegelsesfasen for å fullføre."
+msgstr ""
+"Coring: 1 of 2. Issue another core order this movement phase to finish."
+
+msgid ""
+"Ctrl + rullehjul zoomer. Midtknapp eller «Flytt kartet» flytter kartet."
+msgstr ""
+"Use Ctrl + mouse wheel to zoom. Drag with the middle button or enable “Pan "
+"map” to move the map."
+
+msgid "Datamaskinen tenker …"
+msgstr "The computer is thinking …"
+
+msgid ""
+"Datamaskinen velger for de andre landene, og runden avgjøres med en gang."
+msgstr ""
+"The computer chooses for the other countries, and the round is resolved at "
+"once."
+
+msgid ""
+"De du velger, er med i gruppen med en gang. De ser bare meldinger som kommer"
+" etter at de ble lagt til, og kan forlate gruppen når de vil."
+msgstr ""
+"The people you choose are in the group at once. They only see messages sent "
+"after they were added, and they can leave the group whenever they like."
+
+msgid "De valgte delene får samme region-ID. Områdene mellom dem beholdes."
+msgstr ""
+"The selected parts get the same region ID. The areas between them are kept."
+
+msgid "De valgte er allerede med i gruppen."
+msgstr "The people you chose are already in the group."
+
+msgid ""
+"De valgte regionene blir én region. De må henge sammen gjennom felles "
+"grenser. Grensene mellom dem fjernes."
+msgstr ""
+"The selected regions become one region. They must be connected through "
+"shared borders. The borders between them are removed."
+
+msgid ""
+"De valgte regionene har ulikt terreng. Den sammenslåtte regionen får "
+"målregionens terreng. Du kan endre det i steg 3."
+msgstr ""
+"The selected regions have different terrain. The merged region gets the "
+"target region's terrain. You can change it in step 3."
+
+msgid "Definer gyldige kyster først"
+msgstr "Define valid coasts first"
+
+msgid ""
+"Del %(part)s av «%(source)s» (%(area)s kartpiksler, %(terrain)s) overføres "
+"til «%(target)s». Delen får målregionens terreng. Resten av kilderegionen "
+"beholdes."
+msgstr ""
+"Part %(part)s of “%(source)s” (%(area)s map pixels, %(terrain)s) transfers "
+"to “%(target)s” and takes its terrain. The rest of the source region is "
+"kept."
+
+msgid ""
+"Del %(part)s av «%(source)s» skilles ut med en ny region-ID og navnet du "
+"velger. Resten av kilderegionen beholder sin ID, sitt navn og sine data."
+msgstr ""
+"Part %(part)s of “%(source)s” becomes a separate region with a new ID and "
+"your chosen name. The rest of the source region keeps its ID, name and data."
+
+msgid ""
+"Delene får navnene «%(first)s» og «%(second)s». Du kan endre navnene i steg "
+"3."
+msgstr ""
+"The parts are named ‘%(first)s’ and ‘%(second)s’. You can change the names "
+"in step 3."
+
+msgid "Deltaker"
+msgstr "Participant"
+
+msgid ""
+"Den nye regionen beholder delens land-/sjøvalg. Navn, SC og tilordnede data "
+"blir hos kilderegionen; plasseringer på delen kan måtte justeres."
+msgstr ""
+"The new region keeps the part's land or sea classification. The source "
+"region keeps its name, supply centre and assigned data; positions on the "
+"detached part may need adjusting."
+
+msgid "Den siste endringen av kanalen er angret."
+msgstr "The last change to the canal has been undone."
+
+msgid "Den siste malingen er angret."
+msgstr "The last painting has been undone."
+
+msgid ""
+"Den valgte øya, inkludert hull og gamle konturlinjer i vektorgeometrien, "
+"blir del av sjøregionen. Originalbildet beholdes uendret."
+msgstr ""
+"The selected island, including holes and old outlines in the vector "
+"geometry, becomes part of the sea province. The original image is unchanged."
+
+msgid "Denne enheten får ikke lenger varsler."
+msgstr "This device no longer receives notifications."
+
+msgid "Denne enheten har ingen behandlet ordre i den valgte fasen."
+msgstr "This unit has no adjudicated order in the selected phase."
+
+msgid ""
+"Denne enheten kan ikke få støtte til å holde herfra. Klikk et markert mål."
+msgstr ""
+"This unit cannot be supported to hold from here. Click a highlighted "
+"destination."
+
+msgid "Denne fasen er stengt for endringer. Oppdater for å se neste fase."
+msgstr "This phase is closed to changes. Refresh to see the next phase."
+
+msgid ""
+"Denne ferdige kartversjonen kan brukes i startoppsett. Senere redigering "
+"lager et nytt utkast og endrer ikke den ferdige kopien."
+msgstr ""
+"This completed map version can be used in starting setups. Further editing "
+"creates a new draft and does not change the completed copy."
+
+msgid "Denne regionen er sjø. Velg land i steg 3 for å kunne ha SC."
+msgstr "This region is sea. Choose land in step 3 to allow a supply centre."
+
+msgid ""
+"Denne regionen har ikke SC på grunnkartet. Velg territorium eller et "
+"forsyningssenter."
+msgstr ""
+"This province has no supply centre on the base map. Choose a territory or a "
+"supply centre."
+
+msgid ""
+"Denne regionen har ingen geografisk kyst mot en definert sjøregion. Tving "
+"kyst lager ikke en sjøgrense."
+msgstr ""
+"This province has no geographical coast bordering a defined sea province. "
+"Forcing coastal terrain does not create a sea border."
+
+msgid ""
+"Denne regionen har én spillbar flåtekyst. Den trenger ikke eget navn, og det"
+" vises ikke noe kystnavn på kartet."
+msgstr ""
+"This region has one fleet coast. It does not need a separate name, and no "
+"coast name is shown on the map."
+
+msgid "Det gikk ikke. Prøv igjen."
+msgstr "That did not work. Please try again."
+
+msgid ""
+"Dette er en gjennomgang, ikke en ekstra spillfase. Gjeldende fase: "
+"%(value1)s.%(value2)s"
+msgstr ""
+"This is a review, not an extra game phase. Current phase: "
+"%(value1)s.%(value2)s"
+
+msgid ""
+"Dette er en vanlig enhet. Bare markerte, fordrevne enheter kan gi "
+"retrettordre."
+msgstr ""
+"This is a regular unit. Only highlighted, dislodged units can receive "
+"retreat orders."
+
+msgid ""
+"Dette er sjøregionens eneste del. Velg en region med flere separate deler "
+"for å overføre eller skille ut bare én del."
+msgstr ""
+"This is the sea region's only part. Choose a region with several separate "
+"parts to transfer or detach just one part."
+
+msgid "Dette landet har ingenting å velge i denne fasen."
+msgstr "This country has nothing to choose in this phase."
+
+msgid ""
+"Dette området er ikke et tillatt valg for handlingen. Velg et markert "
+"område, eller avbryt og velg en annen enhet."
+msgstr ""
+"This area is not a legal option for the action. Choose a highlighted "
+"province or cancel and select another unit."
+
+msgid ""
+"Dette området får en egen stabil ID og et navn. Velg terreng i steg 3 etter "
+"at utkastet er godkjent."
+msgstr ""
+"This area receives its own stable ID and name. Choose its terrain in step 3 "
+"after accepting the draft."
+
+msgid "Dette partiet er ikke lenger tilgjengelig for offentlige tilskuere."
+msgstr "This game is no longer available to public spectators."
+
+msgid "Dine lagrede ordre"
+msgstr "Your saved orders"
+
+msgid ""
+"Dine nye byggesentre: %(regions)s. Bygging krever fortsatt eierskap, ledig "
+"plass og et tillatt bygg."
+msgstr ""
+"Your new build sites: %(regions)s. Building still requires ownership, a "
+"vacant site and an available build."
+
+msgid ""
+"Disse fysiske øydelene deler allerede én spillmessig flåtekyst. Ingen ekstra"
+" kyst må velges ved plassering. Du kan gi den felles kysten et navn hvis "
+"ønskelig."
+msgstr ""
+"These physical island components already share one logical fleet coast. No "
+"additional coast choice is needed when placing a fleet. You can name the "
+"shared coast if you wish."
+
+msgid ""
+"Disse ordrene er ferdigbehandlet og kan ikke endres. Utfallet vises under "
+"historikken."
+msgstr ""
+"These orders have been adjudicated and cannot be edited. Outcomes are shown "
+"below the history."
+
+msgid "Dra ned for å laste inn på nytt"
+msgstr "Pull down to reload"
+
+msgid ""
+"Du er ikke logget inn lenger. Trykk «Last inn på nytt» for å logge inn "
+"igjen."
+msgstr "You are no longer logged in. Tap “Reload” to log in again."
+
+msgid "Du er lagt til i gruppen «%(name)s»"
+msgstr "You have been added to the group ‘%(name)s’"
+
+msgid ""
+"Du har ikke lenger tilgang til denne samtalen. Innhold og lokalt utkast er "
+"fjernet."
+msgstr ""
+"You no longer have access to this conversation. Its content and local draft "
+"have been removed."
+
+msgid "Du kan endre kystnavn eller forhåndsvise sammenslåing av øykyster her."
+msgstr "Change coast names or preview merging island coasts here."
+
+msgid ""
+"Du kan også åpne redigeringen uten utvalg, for eksempel for å fordele "
+"ufordelte områder. Utvalg alene endrer ingenting."
+msgstr ""
+"You can also open editing without a selection, for example to assign "
+"unassigned areas. Selecting alone changes nothing."
+
+msgid ""
+"Du redigerer et utkast. Ferdig versjon %(version)s beholdes for startoppsett"
+" og partier som bruker den."
+msgstr ""
+"You are editing a draft. Completed version %(version)s is preserved for the "
+"starting setups and games that use it."
+
+msgid ""
+"Du ser en ferdigbehandlet fase. Klikk en ordre for å fremheve den. "
+"Historikken kan ikke endres."
+msgstr ""
+"You are viewing an adjudicated phase. Click an order to highlight it. "
+"History cannot be edited."
+
+msgid ""
+"Du velger bare én isolert områdedel, enten land eller sjø. Resten av "
+"regionen påvirkes ikke av utvalget."
+msgstr ""
+"Select just one separate land or sea part. Selecting it does not affect the "
+"rest of the region."
+
+msgid "Eier: %(owner)s"
+msgstr "Owner: %(owner)s"
+
+msgid ""
+"Eksporten inneholder kartregler og forbindelser. Startoppsett, land og "
+"enheter velges separat."
+msgstr ""
+"The export contains map rules and connections. Starting setups, powers and "
+"units are chosen separately."
+
+msgid "Ekstra mellomrom."
+msgstr "Extra spaces."
+
+msgid "En annen region har samme navn."
+msgstr "Another region has the same name."
+
+msgid ""
+"En annen region har samme navn. Bruk sammenslåing i steg 2 hvis områdene "
+"skal bli én region."
+msgstr ""
+"Another region has the same name. Use merge in step 2 if the areas should "
+"become one region."
+
+msgid "En flåte kan bruke forbindelsene fra alle de sammenslåtte kystene."
+msgstr "A fleet can use the connections of all the merged coasts."
+
+msgid "En ny gruppe får sin egen historikk. Den private samtalen beholdes."
+msgstr ""
+"A new group has its own history. The private conversation is preserved."
+
+msgid "En tillatt ordre kan mislykkes når alle lands ordre beregnes samlet."
+msgstr ""
+"A legal order can still fail when the orders of all countries are resolved "
+"together."
+
+msgid ""
+"En øydel har nye eller tvetydige flåtemål. Velg hvilken spillmessig kyst den"
+" tilhører, eller behold den separat. Bekreft kartregelen hvis én flåte skal "
+"få bruke ulike forbindelser."
+msgstr ""
+"An island component has new or ambiguous fleet destinations. Choose its "
+"logical fleet coast or keep it separate. Confirm the map rule if one fleet "
+"should have access to different connections."
+
+msgid ""
+"Endene forlenges selv til nærmeste kant. Delen med SC-merket, ellers den "
+"største, beholder region-ID-en. Deler som linjen ikke krysser, følger "
+"nærmeste side."
+msgstr ""
+"The ends are extended to the nearest edge automatically. The part with the "
+"supply centre marker, otherwise the largest part, keeps the region ID. Parts"
+" the line does not cross follow the nearest side."
+
+msgid "Endre startenheter"
+msgstr "Change starting units"
+
+msgid "Endringen ble avvist. Kartkopien er beholdt."
+msgstr "The change was rejected. The map copy has been kept."
+
+msgid ""
+"Endringen ble avvist. Kartkopien er beholdt; kontroller meldingen og prøv "
+"igjen."
+msgstr ""
+"The change was rejected. The preview has been preserved; check the message "
+"and try again."
+
+msgid "Endringer er ikke lagret. Trykk Lagre utkast."
+msgstr "Changes have not been saved. Choose Save draft."
+
+msgid "Enhet i sjø"
+msgstr "Unit at sea"
+
+msgid "Enhetsmerket bruker automatikk igjen."
+msgstr "Unit marker reset to automatic placement."
+
+msgid "Enhetsmerket er flyttet."
+msgstr "Unit marker moved."
+
+msgid "Enhetstypen kan ikke stå på dette terrenget."
+msgstr "This unit type cannot occupy this terrain."
+
+msgid ""
+"Et åpent landområde kan ikke ha SC. Velg vanlig land i steg 3 for å kunne ha"
+" SC."
+msgstr ""
+"An open land area cannot have an SC. Choose ordinary land in step 3 to allow"
+" an SC."
+
+msgid "Etter"
+msgstr "After"
+
+msgid "Etter høsten hvis stillingen holder: +%(gain)s"
+msgstr "After autumn if the position holds: +%(gain)s"
+
+msgid "Etter høsten hvis stillingen holder: +%(gain)s / −%(loss)s"
+msgstr "After autumn if the position holds: +%(gain)s / −%(loss)s"
+
+msgid "Etter høsten hvis stillingen holder: −%(loss)s"
+msgstr "After autumn if the position holds: −%(loss)s"
+
+msgid "Fall"
+msgstr "Autumn"
+
+msgid "Fant ingen automatisk rute. Kanalen er ikke endret."
+msgstr "No automatic route was found. The canal has not been changed."
+
+msgid "Farge for %(value1)s"
+msgstr "Colour for %(value1)s"
+
+msgid ""
+"Fargene viser hvilke områder som er funnet i bildet. Skraverte flater må "
+"fordeles i steg 2."
+msgstr ""
+"The colours show the areas found in the image. Assign the hatched areas in "
+"step 2."
+
+msgid "Fasen er endret. Kart og ordre viser nå den nye fasen."
+msgstr "The phase has changed. The map and orders now show the new phase."
+
+msgid "Fasen følger fristen selv om alle er klare."
+msgstr "The phase follows its deadline even when everyone is ready."
+
+msgid ""
+"Fasen kan avsluttes tidlig når alle er klare. Du kan angre frem til fasen "
+"låses."
+msgstr ""
+"The phase may end early when everyone is ready. You can undo ready until the"
+" phase is locked."
+
+msgid "Favoritt"
+msgstr "Favourite"
+
+msgid "Favoritt fjernet."
+msgstr "Favourite removed."
+
+msgid "Feil: %(message)s"
+msgstr "Error: %(message)s"
+
+msgid "Felles kyst"
+msgstr "Shared coast"
+
+msgid "Felles partichat"
+msgstr "Public game chat"
+
+msgid "Ferdig · versjon %(version)s"
+msgstr "Complete · version %(version)s"
+
+msgid "Ferdig."
+msgstr "Done."
+
+msgid "Ferdig. Åpner kartet …"
+msgstr "Done. Opening the map …"
+
+msgid "Finner en rute over regionens land …"
+msgstr "Finding a route over the region's land …"
+
+msgid "Finner tillatte valg …"
+msgstr "Finding legal options …"
+
+msgid "Fjern"
+msgstr "Remove"
+
+msgid "Fjern %(name)s fra utvalget"
+msgstr "Remove %(name)s from the selection"
+
+msgid ""
+"Fjern %(value1)s?\n"
+"%(value2)s territorier og %(value3)s startsentre blir nøytrale.\n"
+"%(value4)s hjemmesentre mister tilordningen. %(value5)s startenheter fjernes.\n"
+"Grunnkartet endres ikke."
+msgstr ""
+"Remove %(value1)s?\n"
+"%(value2)s territories and %(value3)s starting centres will become neutral.\n"
+"%(value4)s home centres will lose their assignment. %(value5)s starting units will be removed.\n"
+"The base map is unchanged."
+
+msgid "Fjern denne forbindelsen"
+msgstr "Remove this connection"
+
+msgid "Fjern enhet"
+msgstr "Disband unit"
+
+msgid "Fjern flate %(face)s fra listen"
+msgstr "Remove face %(face)s from the list"
+
+msgid "Fjern land"
+msgstr "Remove power"
+
+msgid "Fjern manuell overstyring"
+msgstr "Remove manual override"
+
+msgid "Fjern sammenslåingen til %(target)s fra listen"
+msgstr "Remove the merge into %(target)s from the list"
+
+msgid "Fjerne %(value1)s fra gruppen? Tilgangen opphører med en gang."
+msgstr "Remove %(value1)s from the group? Access ends immediately."
+
+msgid "Fjerner kystnavnene "
+msgstr "Removing coast names "
+
+msgid "Flate "
+msgstr "Area "
+
+msgid "Flate %(face)s (%(area)s px) → «%(target)s» (%(terrain)s)"
+msgstr "Face %(face)s (%(area)s px) → “%(target)s” (%(terrain)s)"
+
+msgid "Fleet"
+msgstr "Fleet"
+
+msgid ""
+"Flere enheter eller kyster finnes her. Velg den nøyaktige enheten eller "
+"byggestedet i listen."
+msgstr ""
+"There are several units or coasts here. Select the exact unit or build site "
+"from the list."
+
+msgid "Flere par med farger som er vanskelige å skille: %(count)s."
+msgstr "More pairs with colours that are hard to tell apart: %(count)s."
+
+msgid "Flytt"
+msgstr "Move"
+
+msgid "Flytt SC-merket innenfor regionen."
+msgstr "Move the supply centre marker within the region."
+
+msgid "Flytt forsyningssenter for %(name)s. Piltaster flytter merket."
+msgstr ""
+"Move supply centre for %(name)s. Use the arrow keys to move the marker."
+
+msgid "Flytt kartet"
+msgstr "Pan map"
+
+msgid "Flytt med konvoi"
+msgstr "Move via convoy"
+
+msgid "Flåte"
+msgstr "Fleet"
+
+msgid "Flåte ved kyst"
+msgstr "Fleet on coast"
+
+msgid "Flåte · "
+msgstr "Fleet · "
+
+msgid "Flåte: "
+msgstr "Fleet: "
+
+msgid "Flåtekyst for kystdel "
+msgstr "Fleet coast for component "
+
+msgid "Flåtens kystmerke er flyttet. Riktig kystdel kontrolleres ved lagring."
+msgstr ""
+"Fleet coast marker moved. The correct coast component is checked when "
+"saving."
+
+msgid ""
+"Flåter må bruke en navngitt kyst. Hele provinsen kan ha høyst én enhet."
+msgstr ""
+"Fleets must use a named coast. The whole province can contain at most one "
+"unit."
+
+msgid ""
+"Forbindelsen er brutt. Teksten er beholdt. Prøv igjen når du er på nett."
+msgstr ""
+"Connection lost. Your text has been preserved. Try again when you are "
+"online."
+
+msgid ""
+"Forbindelsen til serveren er brutt. Endringen er ikke bekreftet. Kontroller "
+"forbindelsen og prøv igjen."
+msgstr ""
+"Connection to the server lost. Your change has not been confirmed. Check "
+"your connection and try again."
+
+msgid "Forbindelsene er kontrollert mot det lagrede kartet."
+msgstr "Connections have been checked against the saved map."
+
+msgid "Forbindelsene kunne ikke lagres."
+msgstr "Connections could not be saved."
+
+msgid "Forbindelser som oppdateres: %(count)s."
+msgstr "Connections to update: %(count)s."
+
+msgid ""
+"Forbindelsesvalg lagret i kartmalen. Manuelle valg beholdes ved ny "
+"beregning."
+msgstr ""
+"Connection choices saved to the map template. Manual choices are preserved "
+"when recalculating."
+
+msgid "Forhåndsvisning. Kartet endres først når du godtar sammenslåingen."
+msgstr "Preview. The map changes only when you confirm the merge."
+
+msgid ""
+"Forhåndsvisning. Kartmalen er ikke endret. Kontroller de fargede kystdelene "
+"før du godtar."
+msgstr ""
+"Preview. The map template is unchanged. Check the coloured coast components "
+"before accepting."
+
+msgid ""
+"Forhåndsvisning: %(name)s / %(coast)s. Kystvalget er ikke lagret før kartet "
+"fullføres."
+msgstr ""
+"Preview: %(name)s / %(coast)s. The coast choice is not saved until the map "
+"is completed."
+
+msgid "Forlat gruppen"
+msgstr "Leave group"
+
+msgid ""
+"Forlate gruppen? Du mister tilgangen. Ved ny innmelding får du bare se nye "
+"meldinger.%(value1)s"
+msgstr ""
+"Leave the group? You will lose access. If you rejoin, you will only see new "
+"messages.%(value1)s"
+
+msgid "Forrige sending er ikke bekreftet. Prøv samme melding igjen."
+msgstr ""
+"Your previous send has not been confirmed. Try sending the same message "
+"again."
+
+msgid ""
+"Forslag om å fjerne gamle kystdefinisjoner. Kartmalen er ikke endret før du "
+"godtar."
+msgstr ""
+"Proposal to remove old coast definitions. The map template only changes when"
+" you accept."
+
+msgid ""
+"Forslag: målet har lengst felles grense med flatene. Kontroller det, eller "
+"velg en annen region. "
+msgstr ""
+"Suggestion: this target shares the longest border with the faces. Check it, "
+"or choose another region. "
+
+msgid ""
+"Forslag: «%(name)s», nabo med samme terreng og lengst felles grense. Listen "
+"viser bare naboer. Den valgte regionen går inn i målregionen."
+msgstr ""
+"Suggestion: “%(name)s”, the neighbour with the same terrain and the longest "
+"shared border. The list shows neighbours only. The selected region becomes "
+"part of the target region."
+
+msgid "Forstørr kartet"
+msgstr "Enlarge map"
+
+msgid "Forstørr kartet «%(name)s»"
+msgstr "Enlarge “%(name)s”"
+
+msgid "Frakoblet"
+msgstr "Offline"
+
+msgid "Fristen er nådd. Serveren avgjør når fasen låses."
+msgstr ""
+"The deadline has passed. The server determines when the phase is locked."
+
+msgid "Fullfør kart"
+msgstr "Complete map"
+
+msgid ""
+"Fullfør kartet når alle feil er løst. Deretter kan du publisere det eller "
+"lage et startoppsett."
+msgstr ""
+"Complete the map once all errors are resolved. You can then publish it or "
+"create a starting setup."
+
+msgid "Fullfør kartet og løs feil i flater og forbindelser før nedlasting."
+msgstr ""
+"Complete the map and resolve any errors in its areas and connections before "
+"downloading."
+
+msgid "Før"
+msgstr "Before"
+
+msgid "Gi alle kystdelene et visningsnavn før du forhåndsviser."
+msgstr "Give every coast component a display name before previewing."
+
+msgid ""
+"Gi alle landene nye farger? Land i nærheten av hverandre får farger som er "
+"lette å skille. Ingenting lagres før du trykker Lagre utkast."
+msgstr ""
+"Give all the powers new colours? Powers near each other get colours that are"
+" easy to tell apart. Nothing is saved until you press Save draft."
+
+msgid "Gi landene hjemmesentre for å se balansen."
+msgstr "Give the powers home centres to see the balance."
+
+msgid "Gi separate kyster ulike visningsnavn."
+msgstr "Give separate coasts different display names."
+
+msgid "Gjeldende SC-eierskap"
+msgstr "Current supply centre ownership"
+
+msgid "Gjeldende offentlig stilling"
+msgstr "Current public position"
+
+msgid "Gjenfunnet område"
+msgstr "Recovered area"
+
+msgid "Gjør admin"
+msgstr "Make group admin"
+
+msgid "Godkjenn bildeimporten i steg 1 før du går videre."
+msgstr "Approve the image import in step 1 before continuing."
+
+msgid "Gruppe"
+msgstr "Group"
+
+msgid "Gruppen er klar. De du valgte, er med i den nå."
+msgstr "The group is ready. The people you chose are in it now."
+
+msgid "Gruppenavn"
+msgstr "Group name"
+
+msgid "H"
+msgstr "A"
+
+msgid "Handlingen kunne ikke utføres."
+msgstr "The action could not be completed."
+
+msgid "Henter den oppdaterte kartkopien …"
+msgstr "Loading the updated map copy …"
+
+msgid "Henter resultat"
+msgstr "Loading result"
+
+msgid "Historikk: %(value1)s · %(value2)s"
+msgstr "History: %(value1)s · %(value2)s"
+
+msgid ""
+"Historikken kan ikke endres. Gå tilbake til nåværende fase før du bruker "
+"spill- eller testkontroller."
+msgstr ""
+"History cannot be edited. Return to the current phase before using game or "
+"test controls."
+
+msgid "Historisk kart – ingen ordre eller enheter her kan endres."
+msgstr "Historical map – orders and units cannot be edited here."
+
+msgid "Hold"
+msgstr "Hold"
+
+msgid "Hvem vant?"
+msgstr "Who won?"
+
+msgid ""
+"Hver flate kombineres med sin omsluttende region som vist nedenfor. Bare de "
+"valgte flatene tilføyes; kartkopien oppdateres samlet."
+msgstr ""
+"Each area is combined with its surrounding province, as shown below. Only "
+"the selected areas are added; the preview is updated in one operation."
+
+msgid "Hær"
+msgstr "Army"
+
+msgid "Hær: "
+msgstr "Army: "
+
+msgid "Hæren kan stå på land eller kyst; flåten på sjø eller kyst."
+msgstr "An army can occupy land or coast; a fleet can occupy sea or coast."
+
+msgid "I kø"
+msgstr "Queued"
+
+msgid "Ikke avgjort ennå"
+msgstr "Not decided yet"
+
+msgid ""
+"Ikke lagret automatisk: et område blir blokkert. Trykk «Lagre utkast» for å "
+"se over og godta endringen."
+msgstr ""
+"Not saved automatically: an area will be blocked. Press ‘Save draft’ to "
+"review and accept the change."
+
+msgid "Ikke lagret – prøv igjen"
+msgstr "Not saved – try again"
+
+msgid "Ingen advarsler."
+msgstr "No warnings."
+
+msgid "Ingen blokkerende feil."
+msgstr "No blocking errors."
+
+msgid "Ingen deltakere passer søket."
+msgstr "No participants match your search."
+
+msgid "Ingen direkte flåteforbindelser fra dette stedet."
+msgstr "No direct fleet connections from this location."
+
+msgid "Ingen direkte hærforbindelser."
+msgstr "No direct army connections."
+
+msgid "Ingen enhet"
+msgstr "No unit"
+
+msgid "Ingen enheter eller byggesteder for landet ditt i denne fasen."
+msgstr "No units or build locations for your power in this phase."
+
+msgid "Ingen felles grense med positiv lengde."
+msgstr "No shared border of positive length."
+
+msgid "Ingen frist"
+msgstr "No deadline"
+
+msgid "Ingen gyldig sjø / flåtekyst"
+msgstr "No valid sea province or fleet coast"
+
+msgid "Ingen gyldige mål"
+msgstr "No valid destinations"
+
+msgid "Ingen lagrede ordre."
+msgstr "No saved orders."
+
+msgid "Ingen meldinger ennå."
+msgstr "No messages yet."
+
+msgid "Ingen områdedeler tilgjengelig."
+msgstr "No region parts are available."
+
+msgid "Ingen spillerplass"
+msgstr "No player seat"
+
+msgid "Ingen tillatte valg ble funnet for denne handlingen."
+msgstr "No legal options were found for this action."
+
+msgid "Ingen treff."
+msgstr "No results."
+
+msgid "Ingen uavklarte forbindelseskonflikter."
+msgstr "No unresolved connection conflicts."
+
+msgid ""
+"Ingen ufordelte flater lå helt innenfor rammen. Det tidligere utvalget er "
+"beholdt."
+msgstr ""
+"No unassigned areas were fully inside the box. Your previous selection has "
+"been kept."
+
+msgid "Ingen valgt"
+msgstr "Nothing selected"
+
+msgid "Innstillingene er kopiert. Lim dem inn der du vil vise dem."
+msgstr ""
+"The settings have been copied. Paste them wherever you want to show them."
+
+msgid "Ja"
+msgstr "Yes"
+
+msgid "Jeg er klar"
+msgstr "I'm ready"
+
+msgid "Kan ikke nå serveren. "
+msgstr "Cannot reach the server. "
+
+msgid "Kanal"
+msgstr "Canal"
+
+msgid "Kanal %(number)s"
+msgstr "Canal %(number)s"
+
+msgid "Kanalen er lagret. Dra punktene på kartet hvis du vil endre ruten."
+msgstr ""
+"The canal has been saved. Drag the points on the map if you want to change "
+"its route."
+
+msgid ""
+"Kanalen følger nå den korteste ruten over regionens land mellom endene."
+msgstr ""
+"The canal now follows the shortest route over the region's land between the "
+"ends."
+
+msgid "Kanalen går nå i en rett linje mellom endene."
+msgstr "The canal now runs in a straight line between the ends."
+
+msgid "Kanalens ende, punkt %(number)s av %(count)s"
+msgstr "End of the canal, point %(number)s of %(count)s"
+
+msgid "Kanalpunktet er flyttet."
+msgstr "The canal point has been moved."
+
+msgid "Kart og ordre"
+msgstr "Map and orders"
+
+msgid ""
+"Kartendringene kunne ikke lagres. Fullføring er avbrutt; redigeringene "
+"beholdes."
+msgstr ""
+"Map changes could not be saved. Completion has been cancelled; your edits "
+"are preserved."
+
+msgid ""
+"Kartet er endret siden siste kontroll. Kontroller på nytt før du fullfører."
+msgstr ""
+"The map has changed since the last check. Check it again before completing "
+"it."
+
+msgid ""
+"Kartet er endret. Trykk knappen for å beregne kyster og forbindelser på "
+"nytt."
+msgstr ""
+"The map has changed. Press the button to recalculate coasts and connections."
+
+msgid "Kartet er fullført"
+msgstr "Map completed"
+
+msgid "Kartet er godkjent og klart for et separat startoppsett."
+msgstr "The map is approved and ready for a separate starting setup."
+
+msgid "Kartet er klart. Last inn siden på nytt for å se det."
+msgstr "The map is ready. Reload the page to see it."
+
+msgid "Kartet er klart. Åpne siden på nytt for å se det."
+msgstr "The map is ready. Open the page again to see it."
+
+msgid "Kartet har feil som må løses før det kan fullføres."
+msgstr "The map has errors that must be resolved before it can be completed."
+
+msgid "Kartet kunne ikke tegnes akkurat nå. Prøv igjen litt senere."
+msgstr "The map could not be drawn just now. Please try again a little later."
+
+msgid ""
+"Kartet tegnes … Store kart tar litt tid første gang, og kartet kommer av seg"
+" selv."
+msgstr ""
+"Drawing the map … Large maps take a little while the first time, and the map"
+" will appear by itself."
+
+msgid "Kartforhåndsvisning"
+msgstr "Map preview"
+
+msgid "Kartkopien er oppdatert."
+msgstr "The map copy has been updated."
+
+msgid ""
+"Kartkopien er oppdatert. Fortsett å redigere; det lagrede kartet endres "
+"først når du godtar hele utkastet."
+msgstr ""
+"The preview has been updated. Continue editing; the saved map will only "
+"change when you accept the whole draft."
+
+msgid "Kartkopien manglet i svaret fra serveren."
+msgstr "The server response did not include the map preview."
+
+msgid ""
+"Kartutkast · steg %(step)s av 6. Bytt steg eller trykk «Lagre utkast» for å "
+"lagre."
+msgstr ""
+"Map draft · step %(step)s of 6. Change step or choose ‘Save draft’ to save."
+
+msgid ""
+"Kartutkast · steg %(step)s av 6. Endringer lagres av seg selv når du har "
+"stoppet i %(seconds)s sekunder."
+msgstr ""
+"Map draft · step %(step)s of 6. Changes are saved automatically once you "
+"have paused for %(seconds)s seconds."
+
+msgid ""
+"Kartversjon %(version)s er fullført. Velg «Lag startoppsett» for å gå "
+"videre."
+msgstr ""
+"Map version %(version)s is complete. Choose ‘Create starting setup’ to "
+"continue."
+
+msgid "Kartzoom"
+msgstr "Map zoom"
+
+msgid ""
+"Kilde- og målregionens eksisterende navn, ID-er og SC beholdes. "
+"Naboforbindelser og automatisk kyst beregnes på nytt på kopien. Berørte "
+"plasseringer, kyster og øvrige referanser kontrolleres; varsler og "
+"konflikter vises før hele utkastet godtas."
+msgstr ""
+"The source and target regions keep their existing names, IDs and supply "
+"centres. Adjacency and automatic coasts are recalculated in the preview. "
+"Affected positions, coasts and other references are checked; warnings and "
+"conflicts are shown before you confirm the complete draft."
+
+msgid "Kilden "
+msgstr "The source "
+
+msgid "Kilden har "
+msgstr "The source has "
+
+msgid "Kildeområdene har "
+msgstr "The source areas have "
+
+msgid "Klar er angret"
+msgstr "Ready status undone"
+
+msgid "Klar er lagret"
+msgstr "Ready status saved"
+
+msgid "Klargjør flåtekyster og plasseringer …"
+msgstr "Preparing fleet coasts and positions…"
+
+msgid "Klikk der linjen skal slutte. Klikk flere punkter for en buet linje."
+msgstr "Click where the line should end. Click more points for a curved line."
+
+msgid ""
+"Klikk en egen enhet på kartet, eller velg den i listen. Små og overlappende "
+"enheter kan alltid velges her."
+msgstr ""
+"Click one of your units on the map or select it from the list. Small or "
+"overlapping units can always be selected here."
+
+msgid "Klikk en enhet på kartet, uansett land, eller velg den i listen."
+msgstr "Click a unit of any country on the map, or choose it in the list."
+
+msgid "Klikk en enhet, pil eller ordre for å se utfallet."
+msgstr "Click a unit, arrow or order to see its outcome."
+
+msgid "Klikk enheten du vil støtte. Det kan også være et annet lands enhet."
+msgstr ""
+"Click the unit you want to support. It can also be another country's unit."
+
+msgid "Klikk enheten igjen for å støtte at den holder."
+msgstr "Click the unit again to support it in holding."
+
+msgid ""
+"Klikk et markert hjemområde og velg hær eller flåte i kartmenyen. "
+"Oppstartslisten er alternativ betjening."
+msgstr ""
+"Click a highlighted home province and choose an army or fleet from the map "
+"menu. You can also use the starting-unit list."
+
+msgid "Klikk et markert område på kartet."
+msgstr "Click a highlighted province on the map."
+
+msgid ""
+"Klikk gir regionen til valgt land: territoriet, og på et SC også "
+"startsenteret og hjemmesenteret. Nøytral fjerner alle tre."
+msgstr ""
+"A click gives the region to the selected power: the territory and, on a "
+"supply centre, also the starting supply centre and the home centre. Neutral "
+"removes all three."
+
+msgid ""
+"Klikk gjør et SC til hjemmesenter for valgt land. SC-eierskapet endres ikke."
+msgstr ""
+"Click to make a supply centre a home centre for the selected power. Supply "
+"centre ownership is unchanged."
+
+msgid ""
+"Klikk hvor enheten skal flytte, eller klikk den igjen for å støtte at den "
+"holder."
+msgstr ""
+"Click where the unit should move, or click it again to support it in "
+"holding."
+
+msgid "Klikk hvor enheten skal flytte."
+msgstr "Click where the unit should move."
+
+msgid "Klikk hæren som skal fraktes over sjøen."
+msgstr "Click the army to be carried across the sea."
+
+msgid "Klikk inne i den aktuelle områdedelen, eller velg delen i listen."
+msgstr "Click inside the region part, or choose it from the list."
+
+msgid ""
+"Klikk inne i den valgte regionen. For flåtekyst må du velge riktig landdel."
+msgstr ""
+"Click inside the selected province. For a fleet coast, choose the correct "
+"land component."
+
+msgid "Klikk inne i en av landdelene til «"
+msgstr "Click inside one of the land components of ‘"
+
+msgid "Klikk kysten hæren skal fraktes til."
+msgstr "Click the coast the army should be carried to."
+
+msgid ""
+"Klikk legger til eller fjerner hele regioner, også alle separate deler."
+msgstr ""
+"Click to add or remove whole regions, including all their separate parts."
+
+msgid ""
+"Klikk legger til eller fjerner ufordelte flater. Regionene endres først når "
+"du oppdaterer kartkopien."
+msgstr ""
+"Click to add or remove unassigned areas. Provinces only change when you "
+"update the preview."
+
+msgid ""
+"Klikk på et område for å utelate det. Skravering viser flater som må "
+"fordeles i steg 2. Zoom og bytt visning for å sammenligne med "
+"originalbildet."
+msgstr ""
+"Click an area to exclude it. Hatching shows areas to assign in step 2. Zoom "
+"and switch views to compare the result with the original image."
+
+msgid "Klikk på kartet der linjen skal begynne."
+msgstr "Click on the map where the line should start."
+
+msgid "Klikk tildeler eierskap til et SC. Andre regioner endres ikke."
+msgstr ""
+"Click to assign ownership of a supply centre. Other provinces are unchanged."
+
+msgid ""
+"Klikk tildeler territoriet til valgt land. Nøytral fjerner bare "
+"territorieeieren."
+msgstr ""
+"Click to assign the territory to the selected power. Neutral only removes "
+"the territory’s owner."
+
+msgid "Klikk velger én hel region, også alle separate deler."
+msgstr "Click to select a whole region, including all its separate parts."
+
+msgid "Klikk velger én hel region, uten å endre oppsettet."
+msgstr "Click to select a whole region without changing the setup."
+
+msgid ""
+"Klikk velger én hel region. Velg «Ufordelte områder» for skraverte flater."
+msgstr ""
+"Click to select a whole region. Choose ‘Unassigned areas’ to select hatched "
+"areas."
+
+msgid ""
+"Klikk velger én ufordelt flate. Slå på «Velg flere» for å arbeide med flere "
+"samtidig."
+msgstr ""
+"Click to select one unassigned area. Turn on ‘Select multiple’ to work with "
+"several at once."
+
+msgid "Knekkpunkt %(number)s av %(count)s"
+msgstr "Bend point %(number)s of %(count)s"
+
+msgid "Knekkpunktet er fjernet."
+msgstr "The bend point has been removed."
+
+msgid "Knekkpunktet er lagt til. Dra det dit kanalen skal gå."
+msgstr "The bend point has been added. Drag it to where the canal should run."
+
+msgid "Koble kystene på nytt"
+msgstr "Reattach the coasts"
+
+msgid ""
+"Kontrollen er ferdig. Direkte forbindelser og entydige kystforslag lagres "
+"når du fullfører kartet."
+msgstr ""
+"The check is complete. Direct connections and unambiguous coast proposals "
+"are saved when you complete the map."
+
+msgid ""
+"Kontrollen er ferdig. Klikk feilene for å finne områdene som må korrigeres."
+msgstr ""
+"The check is complete. Click the errors to find areas that need correcting."
+
+msgid ""
+"Kontrollen undersøker kartet uten å endre geometrien eller originalbildet."
+msgstr ""
+"Checks examine the map without changing its geometry or the original image."
+
+msgid ""
+"Kontroller før du gjør området utilgjengelig:\n"
+"\n"
+msgstr ""
+"Review before making the area impassable:\n"
+"\n"
+
+msgid "Kontrollerer kartutkastet …"
+msgstr "Checking the map draft …"
+
+msgid "Kontrollerer og lagrer ferdig kartversjon …"
+msgstr "Checking and saving the completed map version …"
+
+msgid "Konvoier hær"
+msgstr "Convoy an army"
+
+msgid ""
+"Kunne ikke hente oppdatert kartkopi. Valgene er beholdt. Prøv igjen eller "
+"last siden på nytt for å se siste utkast."
+msgstr ""
+"The updated preview could not be loaded. Your choices have been preserved. "
+"Try again or reload the page to see the latest draft."
+
+msgid "Kunne ikke hente spillet"
+msgstr "Could not load the game"
+
+msgid "Kunne ikke oppdatere akkurat nå. Prøver igjen automatisk."
+msgstr "Could not update just now. Retrying automatically."
+
+msgid "Kyst"
+msgstr "Coast"
+
+msgid "Kyst %(number)s"
+msgstr "Coast %(number)s"
+
+msgid "Kyst-ID-er som erstattes: %(coasts)s."
+msgstr "Coast IDs being replaced: %(coasts)s."
+
+msgid "Kyst-ID-er som tas ut av denne kartmalen: "
+msgstr "Coast IDs being removed from this map template: "
+
+msgid "Kystdel "
+msgstr "Coast component "
+
+msgid "Kystene er slått sammen og lagret. De andre kystene er beholdt."
+msgstr "Coasts merged and saved. The other coasts have been retained."
+
+msgid ""
+"Kystene er slått sammen og lagret. Regionen har én kyst uten eget navn."
+msgstr ""
+"Coasts merged and saved. The province has one coast without a separate name."
+
+msgid ""
+"Kystene kunne ikke klargjøres. Kontroller lagringsmeldingen og prøv «Lagre "
+"utkast» igjen."
+msgstr ""
+"The coasts could not be prepared. Check the save message and try ‘Save "
+"draft’ again."
+
+msgid "Kystene kunne ikke slås sammen. Redigeringene er beholdt."
+msgstr "The coasts could not be merged. Your edits have been kept."
+
+msgid "Kyster etter sammenslåing: %(coasts)s."
+msgstr "Coasts after merging: %(coasts)s."
+
+msgid ""
+"Kyster og forbindelser er beregnet på nytt og lagret. Ingen konflikter."
+msgstr ""
+"Coasts and connections have been recalculated and saved. No conflicts."
+
+msgid "Kystforslaget er avbrutt. Lagrede forbindelser er beholdt."
+msgstr "Coast proposal cancelled. Saved connections are preserved."
+
+msgid "Kystforslaget er ikke lagret. Forhåndsvis og godta, eller avbryt."
+msgstr ""
+"The coast proposal has not been saved. Preview and accept it, or cancel."
+
+msgid ""
+"Kystinndelingen er endret på forhåndsvisningen. Kontroller og bekreft før du"
+" godtar."
+msgstr ""
+"The coast grouping has changed in the preview. Check and confirm it before "
+"accepting."
+
+msgid "Kystkode: "
+msgstr "Coast code: "
+
+msgid "Kystmerket bruker automatikk igjen."
+msgstr "Coast marker reset to automatic placement."
+
+msgid "Kystnavn · "
+msgstr "Coast name · "
+
+msgid "Kystnavnet bruker automatikk igjen."
+msgstr "Coast name reset to automatic placement."
+
+msgid "Kystnavnet er endret."
+msgstr "Coast name changed."
+
+msgid "Kystnavnet er flyttet."
+msgstr "Coast name moved."
+
+msgid "Kystnavnets utseende er endret."
+msgstr "Coast name appearance changed."
+
+msgid "Lagre kartutkastet før du endrer forbindelsene."
+msgstr "Save the map draft before changing connections."
+
+msgid "Lagre kartutkastet før du kontrollerer forbindelsene."
+msgstr "Save the map draft before checking connections."
+
+msgid "Lagre kartutkastet før du slår sammen kyster."
+msgstr "Save the map draft before merging coasts."
+
+msgid "Lagre navn"
+msgstr "Save name"
+
+msgid ""
+"Lagre terrengendringer før du kontrollerer og eksporterer forbindelser."
+msgstr "Save terrain changes before checking and exporting connections."
+
+msgid "Lagrede ordre for alle landene"
+msgstr "Saved orders for every country"
+
+msgid "Lagrer automatisk …"
+msgstr "Saving automatically …"
+
+msgid "Lagrer forbindelser …"
+msgstr "Saving connections …"
+
+msgid "Lagrer kartet"
+msgstr "Saving the map"
+
+msgid "Lagrer kartutkastet"
+msgstr "Saving the map draft"
+
+msgid "Lagrer navnet …"
+msgstr "Saving the name …"
+
+msgid "Lagrer og beregner terreng, kyster og forbindelser …"
+msgstr "Saving and calculating terrain, coasts and connections …"
+
+msgid "Lagrer utkast …"
+msgstr "Saving draft …"
+
+msgid "Lagrer …"
+msgstr "Saving …"
+
+msgid "Lagrer…"
+msgstr "Saving …"
+
+msgid "Lagret automatisk kl. %(time)s."
+msgstr "Saved automatically at %(time)s."
+
+msgid "Lagret på serveren"
+msgstr "Saved on server"
+
+msgid "Lagret som din private favoritt."
+msgstr "Saved to your private favourites."
+
+msgid "Lagret: %(order)s"
+msgstr "Saved: %(order)s"
+
+msgid "Land"
+msgstr "Land"
+
+msgid "Land ikke tildelt"
+msgstr "No power assigned"
+
+msgid ""
+"Land og sjø blir én kystregion som både hærer og flåter kan bruke, slik som "
+"Danmark og Konstantinopel i vanlig Diplomacy. Vannet tegnes fortsatt som "
+"vann, med grensen mot land. Skjær først av bare det vannet som skal høre til"
+" regionen, med «Del regionen i to»."
+msgstr ""
+"Land and sea become one coastal region that both armies and fleets can use, "
+"like Denmark and Constantinople in standard Diplomacy. The water is still "
+"drawn as water, with its border against the land. First cut off only the "
+"water that should belong to the region, with «Split the region in two»."
+
+msgid "Landnavn"
+msgstr "Power name"
+
+msgid ""
+"Landregionen blir målregionen. Sjøen blir vann i den, og hav som bare møttes"
+" gjennom dette vannet, er ikke lenger naboer."
+msgstr ""
+"The land region becomes the target region. The sea becomes water within it, "
+"and seas that only met through this water are no longer neighbours."
+
+msgid "Last inn på nytt"
+msgstr "Reload"
+
+msgid "Laster inn på nytt …"
+msgstr "Reloading …"
+
+msgid "Legg til"
+msgstr "Add"
+
+msgid "Legg til deltakere"
+msgstr "Add participants"
+
+msgid "Legg til i gruppen"
+msgstr "Add to the group"
+
+msgid "Legg til minst to land først."
+msgstr "Add at least two powers first."
+
+msgid "Legg til minst to spillbare land før partiet åpnes."
+msgstr "Add at least two playable powers before opening the game."
+
+msgid "Lenken er kopiert. Lim den inn i en melding."
+msgstr "The link has been copied. Paste it into a message."
+
+msgid ""
+"Lenken er merket. Kopier den med Ctrl+C, eller hold fingeren på den på "
+"mobilen."
+msgstr ""
+"The link is selected. Copy it with Ctrl+C, or press and hold it on a phone."
+
+msgid "Ligner på «%(name)s»."
+msgstr "Similar to ‘%(name)s’."
+
+msgid "Lik"
+msgstr "Like"
+
+msgid "Likerklikk fjernet."
+msgstr "Like removed."
+
+msgid "Likerklikk lagret."
+msgstr "Like saved."
+
+msgid "Likt"
+msgstr "Liked"
+
+msgid "Linjen kan ha opptil 200 punkter."
+msgstr "The line can have up to 200 points."
+
+msgid "Listen er tømt. Ingenting er endret."
+msgstr "The list has been cleared. Nothing has been changed."
+
+msgid "Lukk"
+msgstr "Close"
+
+msgid "Lukk varselet"
+msgstr "Close notification"
+
+msgid "Løs konfliktene før kystene kan slås sammen."
+msgstr "Resolve the conflicts before merging the coasts."
+
+msgid "Manuell plassering: "
+msgstr "Manual position: "
+
+msgid "Markeringen kunne ikke lagres. Prøv igjen."
+msgstr "Your selection could not be saved. Please try again."
+
+msgid ""
+"Med én region kan du slå den sammen med en nabo (da forsvinner den inn i "
+"naboen), dele den i to langs en linje du tegner, knytte den til en annen "
+"del, eller fjerne en øy."
+msgstr ""
+"With one region you can merge it with a neighbour (it then disappears into "
+"the neighbour), split it in two along a line you draw, attach it to another "
+"part, or remove an island."
+
+msgid ""
+"Meldinger beholdes under partiet og slettes %(value1)s dager etter "
+"avslutning eller avlysning."
+msgstr ""
+"Messages are kept during the game and deleted %(value1)s days after it ends "
+"or is cancelled."
+
+msgid "Meldingsinnholdet er slettet etter oppbevaringsfristen."
+msgstr "Message content has been deleted under the retention policy."
+
+msgid ""
+"Minst én valgt flate har ikke én entydig omsluttende region. Velg målregion "
+"selv; ingen flater tildeles ved bare å velge dem."
+msgstr ""
+"At least one selected area does not have a single, unambiguous surrounding "
+"province. Choose the destination yourself; selecting an area does not assign"
+" it."
+
+msgid "Movement"
+msgstr "Movement"
+
+msgid ""
+"Målregionen beholder sin ID og sitt terreng. De andre valgte regionene går "
+"inn i den."
+msgstr ""
+"The target region keeps its ID and terrain. The other selected regions are "
+"merged into it."
+
+msgid ""
+"Målregionens terreng gjelder for flatene. Dens navn, ID, SC og "
+"kystoverstyring beholdes. Ekte sjøhull og andre regioner fylles ikke."
+msgstr ""
+"The areas inherit the destination province’s terrain. Its name, ID, supply "
+"centre and coast override are preserved. Real sea holes and other provinces "
+"are not filled."
+
+msgid "Mørke streker viser gjenkjente grenser. Velg land og sjø i steg 3."
+msgstr "Dark lines show the detected borders. Choose land and sea in step 3."
+
+msgid ""
+"Naboforbindelser og automatisk kyst beregnes på nytt på kopien. "
+"Startoppsett, manuelle forbindelser og andre tilordninger følger delen som "
+"beholder region-ID-en."
+msgstr ""
+"Adjacency and automatic coasts are recalculated on the copy. Starting "
+"setups, manual connections and other assignments follow the part that keeps "
+"the region ID."
+
+msgid "Navn på %(value1)s"
+msgstr "Name of %(value1)s"
+
+msgid "Navn på region %(id)s"
+msgstr "Name of region %(id)s"
+
+msgid "Navnet kunne ikke lagres. Prøv igjen."
+msgstr "The name could not be saved. Please try again."
+
+msgid "Navnet mangler."
+msgstr "The name is missing."
+
+msgid "Navnet mangler. Du kan fortsatt lagre som utkast."
+msgstr "The name is missing. You can still save a draft."
+
+msgid "Navnets utseende er endret."
+msgstr "Name appearance changed."
+
+msgid "Nei"
+msgstr "No"
+
+msgid "Nesten likt «%(name)s»."
+msgstr "Nearly the same as ‘%(name)s’."
+
+msgid ""
+"Nettleseren er frakoblet. Nye ordre er ikke bekreftet lagret før serveren "
+"svarer."
+msgstr ""
+"Your browser is offline. New orders are not confirmed as saved until the "
+"server responds."
+
+msgid ""
+"Nettleseren støtter ikke sikker meldingsidentitet. Bruk en oppdatert "
+"nettleser."
+msgstr ""
+"Your browser does not support secure message identification. Use an up-to-"
+"date browser."
+
+msgid "Nettverksfeil. Markeringen er ikke bekreftet lagret."
+msgstr "Network error. Your selection has not been confirmed as saved."
+
+msgid "Ny samtale"
+msgstr "New conversation"
+
+msgid "Nye farger er valgt. Trykk Lagre utkast for å beholde dem."
+msgstr "New colours have been chosen. Press Save draft to keep them."
+
+msgid "Nylig aktiv"
+msgstr "Recently active"
+
+msgid "Nåværende fase"
+msgstr "Current phase"
+
+msgid "Nøytral / ingen tilordning"
+msgstr "Neutral / unassigned"
+
+msgid ""
+"Nøytrale SC: %(neutral)s. Land: %(nations)s. Nøytrale SC nærmest hvert land,"
+" i snitt: %(share)s."
+msgstr ""
+"Neutral supply centres: %(neutral)s. Powers: %(nations)s. Neutral supply "
+"centres nearest each power, on average: %(share)s."
+
+msgid "Nøytralt – ingen eier ennå"
+msgstr "Neutral – no owner yet"
+
+msgid "Offentlig stilling oppdatert."
+msgstr "Public position updated."
+
+msgid "Offentlige ordre og utfall fra den valgte, ferdigbehandlede fasen."
+msgstr "Public orders and outcomes from the selected adjudicated phase."
+
+msgid "Oppdaterer kartkopien"
+msgstr "Updating the map copy"
+
+msgid "Oppdaterer kartkopien …"
+msgstr "Updating the preview …"
+
+msgid "Opprett gruppe med flere"
+msgstr "Create a group with more people"
+
+msgid "Opprett samtale"
+msgstr "Create conversation"
+
+msgid "Oppsettet er klart til å velges i partiutkastet."
+msgstr "This setup is ready to select in the game draft."
+
+msgid "Oppsettet kunne ikke lagres."
+msgstr "The setup could not be saved."
+
+msgid "Ordre i testpartiet"
+msgstr "Orders in the test game"
+
+msgid "Ordre og utfall"
+msgstr "Orders and outcomes"
+
+msgid "Ordren er lagret"
+msgstr "Order saved"
+
+msgid "Ordren er slettet"
+msgstr "Order deleted"
+
+msgid ""
+"Ordrene er hemmelige før behandling. En tillatt ordre kan mislykkes når alle"
+" lands ordre beregnes samlet."
+msgstr ""
+"Orders remain secret until adjudication. A legal order can fail when all "
+"powers' orders are adjudicated together."
+
+msgid "Ordrene er låst."
+msgstr "The orders are locked."
+
+msgid ""
+"Ordrene er låst. De andre ser bare ordrene til enheter som er med i et slag."
+msgstr ""
+"The orders are locked. The others only see the orders of units that take "
+"part in a battle."
+
+msgid ""
+"Original: den uendrede filen i full oppløsning. Sammenlign former, små øyer "
+"og smale sund med de andre visningene."
+msgstr ""
+"Original: the unchanged image at full resolution. Compare shapes, small "
+"islands and narrow straits with the other views."
+
+msgid ""
+"Par av land med hjemmesentre som grenser til hverandre: %(count)s. De møtes "
+"i første trekk (se tabellen)."
+msgstr ""
+"Pairs of powers whose home centres border each other: %(count)s. They meet "
+"on the first move (see the table)."
+
+msgid "Partiet er avsluttet. "
+msgstr "The game has ended. "
+
+msgid "Partiet er avsluttet. Chatten er skrivebeskyttet."
+msgstr "The game has ended. Chat is read-only."
+
+msgid "Partiet er avsluttet. Kart og historikk kan fortsatt undersøkes."
+msgstr "The game has ended. You can still explore the map and history."
+
+msgid "Partiet må startes før du kan gi ordre."
+msgstr "The game must start before you can issue orders."
+
+msgid ""
+"Partiet spilles med tåke i krigen. Stillingen, ordrene og utfallene vises "
+"når partiet er ferdig."
+msgstr ""
+"This game is played with fog of war. The position, the orders and the "
+"outcomes are shown when the game has ended."
+
+msgid "Plass i køen: %(position)s."
+msgstr "Queue position: %(position)s."
+
+msgid "Plasseringen er avbrutt."
+msgstr "Placement cancelled."
+
+msgid "Plasseringer og navn er lagret."
+msgstr "Positions and names saved."
+
+msgid "Privat"
+msgstr "Private"
+
+msgid "Prøven er sendt. Den kommer om noen sekunder."
+msgstr "The test has been sent. It arrives in a few seconds."
+
+msgid "Rapporter melding"
+msgstr "Report message"
+
+msgid "Rapporter spiller"
+msgstr "Report player"
+
+msgid ""
+"Reelle kystskiller beholdes. Velg lesbare navn, for eksempel Nordkysten og "
+"Sørkysten."
+msgstr ""
+"Real coast divisions are preserved. Choose readable names, such as North "
+"Coast and South Coast."
+
+msgid ""
+"Referanser til kilderegionens ID beholdes fordi regionen fortsatt finnes. "
+"Geografiske naboforbindelser beregnes på nytt etter at øydelen er fjernet."
+msgstr ""
+"References to the source province’s ID are preserved because the province "
+"still exists. Geographical neighbours are recalculated after the island "
+"component is removed."
+
+msgid "Region uten navn"
+msgstr "Unnamed province"
+
+msgid ""
+"Regionen er blitt innland eller sjø, men har lagrede flåtekyster. Fjern dem "
+"med en eksplisitt bekreftelse. Gamle forbindelser beholdes som konflikter "
+"til de korrigeres."
+msgstr ""
+"The province is now inland or sea but still has saved fleet coasts. Remove "
+"them with explicit confirmation. Old connections remain as conflicts until "
+"corrected."
+
+msgid "Regionen har ingen nabo som den kan slås sammen med."
+msgstr "The region has no neighbour it can be merged with."
+
+msgid ""
+"Regionene har ulikt terreng. Den sammenslåtte regionen får terrenget til "
+"målregionen du velger. Du ser resultatet før du godtar."
+msgstr ""
+"The regions have different terrain. The merged region gets the terrain of "
+"the target region you choose. You see the result before you accept it."
+
+msgid "Regionnavn"
+msgstr "Region names"
+
+msgid "Regionnavnet bruker automatikk igjen."
+msgstr "Province name reset to automatic placement."
+
+msgid "Regionnavnet er flyttet."
+msgstr "Province name moved."
+
+msgid "Regionredigeringen kunne ikke åpnes."
+msgstr "Region editing could not be opened."
+
+msgid "Regionvalget er endret. Forhåndsvis sammenslåingen på nytt."
+msgstr "The selected province has changed. Preview the merge again."
+
+msgid "Resultat: "
+msgstr "Result: "
+
+msgid "Resultatkart – kan ikke redigeres"
+msgstr "Results map – read-only"
+
+msgid "Resultatkart – skrivebeskyttet"
+msgstr "Results map – read-only"
+
+msgid "Retreat"
+msgstr "Retreats"
+
+msgid "Retrett"
+msgstr "Retreat"
+
+msgid "Retrett – bare fordrevne enheter"
+msgstr "Retreats – dislodged units only"
+
+msgid "Runden er avgjort"
+msgstr "The round has been resolved"
+
+msgid ""
+"Rød kant viser bare delen som flyttes; blå kant viser målregionen. Land og "
+"sjø blandes bare for denne uttrykkelig valgte delen. Oppdater kopien for å "
+"forhåndsvise før du godtar hele utkastet."
+msgstr ""
+"The red outline shows only the part being transferred; the blue outline "
+"shows the target region. Land and sea are combined only for this explicitly "
+"selected part. Update the preview to review the change before confirming the"
+" complete draft."
+
+msgid ""
+"Rød kant viser flaten som tilføyes, blå kant viser målregionen. Bare "
+"kartkopien oppdateres."
+msgstr ""
+"The red outline marks the area being added; the blue outline marks the "
+"destination province. Only the preview is updated."
+
+msgid "SC fra %(region)s"
+msgstr "SC from %(region)s"
+
+msgid "SC i valgt historisk stilling"
+msgstr "SCs in the selected historical position"
+
+msgid ""
+"SC må ligge inne i regionens land, utenfor sjø og hull. Siste gyldige "
+"plassering beholdes."
+msgstr ""
+"The supply centre must be inside the province’s land, outside sea and holes."
+" The last valid position is preserved."
+
+msgid "SC · %(region)s"
+msgstr "SC · %(region)s"
+
+msgid "SC-krav for seier: %(value1)s."
+msgstr "Supply centres required for victory: %(value1)s."
+
+msgid "SC-mål: %(value1)s"
+msgstr "Supply centre target: %(value1)s"
+
+msgid "Samme navn som en annen region."
+msgstr "Same name as another region."
+
+msgid "Sammenslåingen er avbrutt. Ingen kyster er slått sammen."
+msgstr "Merge cancelled. No coasts have been merged."
+
+msgid ""
+"Sammenslåingen er lagt i listen. Velg de neste regionene, eller trykk "
+"«Beregn listen»."
+msgstr ""
+"The merge has been added to the list. Select the next regions, or press "
+"“Calculate list”."
+
+msgid "Samtale"
+msgstr "Conversation"
+
+msgid "Samtalen er klar."
+msgstr "The conversation is ready."
+
+msgid ""
+"Samtalen kunne ikke lastes. Kontroller at du er innlogget og prøv igjen."
+msgstr ""
+"The conversation could not be loaded. Check that you are signed in and try "
+"again."
+
+msgid "Se resultat og ferdigbehandlede faser nedenfor."
+msgstr "See the result and adjudicated phases below."
+
+msgid ""
+"Seier avgjøres av betingelsene nedenfor; det er ikke valgt et eget SC-mål."
+msgstr ""
+"Victory is determined by the conditions below; no separate supply centre "
+"target has been set."
+
+msgid "Seier: "
+msgstr "Victory: "
+
+msgid "Send ordrene og spill runden"
+msgstr "Send the orders and play the round"
+
+msgid "Sender"
+msgstr "Sending"
+
+msgid "Sender endringene til serveren …"
+msgstr "Sending the changes to the server …"
+
+msgid "Sender …"
+msgstr "Sending …"
+
+msgid ""
+"Sendingen er ikke bekreftet. Serveren svarte ikke i tide. Du kan prøve igjen"
+" uten å sende samme melding to ganger."
+msgstr ""
+"Sending has not been confirmed. The server did not respond in time. You can "
+"retry without sending the same message twice."
+
+msgid "Sendt"
+msgstr "Sent"
+
+msgid ""
+"Separate deler med samme terreng får samme region-ID. Området mellom delene "
+"beholdes."
+msgstr ""
+"Separate parts with the same terrain get the same region ID. The area "
+"between the parts is kept."
+
+msgid "Separate kyster må defineres først."
+msgstr "Separate coasts must be defined first."
+
+msgid "Serveren beregner den nye kartkopien …"
+msgstr "The server is calculating the new map copy …"
+
+msgid "Serveren beregner kartet. Siden åpnes når resultatet er klart."
+msgstr ""
+"The server is calculating the map. The page opens when the result is ready."
+
+msgid "Serveren ga ikke et gyldig svar. De lagrede kartdataene beholdes."
+msgstr ""
+"The server did not return a valid response. Saved map data is preserved."
+
+msgid ""
+"Serveren ga ikke et lesbart svar. Kontroller innloggingen og prøv igjen."
+msgstr ""
+"The server did not return a readable response. Check that you are logged in "
+"and try again."
+
+msgid "Serveren kunne ikke utføre handlingen. Ingen endring er bekreftet."
+msgstr ""
+"The server could not complete the action. No change has been confirmed."
+
+msgid "Serveren lager en kopi av kartet til redigering …"
+msgstr "The server is making a copy of the map for editing …"
+
+msgid ""
+"Serveren svarte ikke i tide. Oppdater og kontroller om endringen ble lagret "
+"før du prøver igjen."
+msgstr ""
+"The server did not respond in time. Refresh and check whether your change "
+"was saved before trying again."
+
+msgid ""
+"Serveren svarte ikke med et gyldig kontrollresultat. Kartet er beholdt."
+msgstr ""
+"The server did not return a valid validation result. The map has been "
+"preserved."
+
+msgid ""
+"Serveren svarte ikke med et gyldig lagringssvar. Redigeringene er beholdt i "
+"nettleseren."
+msgstr ""
+"The server did not return a valid save response. Your edits are preserved in"
+" the browser."
+
+msgid "Sjø"
+msgstr "Sea"
+
+msgid "Skjul passord"
+msgstr "Hide password"
+
+msgid "Skriv et nytt landnavn som ikke allerede brukes."
+msgstr "Enter a new power name that is not already in use."
+
+msgid "Skriv inn et navn på opptil 100 tegn."
+msgstr "Enter a name of up to 100 characters."
+
+msgid "Skrivebeskyttet. Meldingsinnhold slettes %(value1)s."
+msgstr "Read-only. Message content will be deleted on %(value1)s."
+
+msgid "Slagene i denne runden"
+msgstr "The battles of this round"
+
+msgid "Slett lagret ordre"
+msgstr "Delete saved order"
+
+msgid "Slett ordren"
+msgstr "Delete order"
+
+msgid "Slett ordren: "
+msgstr "Delete order: "
+
+msgid "Slipp for å laste inn på nytt"
+msgstr "Release to reload"
+
+msgid "Sluttkontrollens adresse mangler. Last editoren på nytt."
+msgstr "The map validation URL is missing. Reload the editor."
+
+msgid ""
+"Spillet kunne ikke lastes. Prøv «Oppdater», eller åpne ordre uten kart."
+msgstr ""
+"The game could not be loaded. Try ‘Refresh’, or open orders without the map."
+
+msgid "Spring"
+msgstr "Spring"
+
+msgid "StartUnits"
+msgstr "Starting unit selection"
+
+msgid "Startenhet i "
+msgstr "Starting unit in "
+
+msgid "Startenhetene dine er lagret. Du trenger ikke bekrefte dem på nytt."
+msgstr "Your starting units are saved. You do not need to confirm them again."
+
+msgid ""
+"Startenhetene dine er lagret. Velg «Endre startenheter» hvis du vil justere "
+"dem før fristen."
+msgstr ""
+"Your starting units are saved. Choose ‘Change starting units’ to adjust them"
+" before the deadline."
+
+msgid "Startenheter bekreftet og lagret"
+msgstr "Starting units confirmed and saved"
+
+msgid "Startenheter lagret"
+msgstr "Starting units saved"
+
+msgid "Starter med liten bokstav."
+msgstr "Starts with a lower-case letter."
+
+msgid "Startvalg ikke bekreftet"
+msgstr "Starting choices not confirmed"
+
+msgid "Status for beregningen kunne ikke hentes."
+msgstr "The status of the calculation could not be loaded."
+
+msgid "Status kunne ikke hentes. Prøv «Oppdater status»."
+msgstr "The status could not be retrieved. Try ‘Refresh status’."
+
+msgid "Stjernemerket"
+msgstr "Favourited"
+
+msgid "Støtt"
+msgstr "Support"
+
+msgid "Støtt enheten i å holde"
+msgstr "Support the unit to hold"
+
+msgid "Støtt flytting"
+msgstr "Support move"
+
+msgid "Støtt hold"
+msgstr "Support hold"
+
+msgid "Svaret kunne ikke bekreftes. Last siden på nytt før du prøver igjen."
+msgstr ""
+"The response could not be confirmed. Reload the page before trying again."
+
+msgid "Svært kort kystkontakt ("
+msgstr "Very short coast contact ("
+
+msgid "Tegn delelinjen på kartet med minst to punkter."
+msgstr "Draw the dividing line on the map with at least two points."
+
+msgid "Tegner den oppdaterte kartkopien …"
+msgstr "Drawing the updated map copy …"
+
+msgid ""
+"Teksten er merket. Kopier den med Ctrl+C, eller hold fingeren på den på "
+"mobilen."
+msgstr ""
+"The text is selected. Copy it with Ctrl+C, or press and hold it on a phone."
+
+msgid ""
+"Terreng eller navn er endret. Lagre utkast for å beregne og kontrollere "
+"forbindelsene."
+msgstr ""
+"Terrain or names have changed. Save the draft to recalculate and check "
+"connections."
+
+msgid ""
+"Terrengvalg endret. Automatisk kyst for hele kartet beregnes når du lagrer."
+msgstr ""
+"Terrain choice changed. Automatic coast status is recalculated for the whole"
+" map when you save."
+
+msgid ""
+"Territorier: %(value1)s · SC: %(value2)s · Hjemmesentre: %(value3)s · "
+"Enheter: %(value4)s"
+msgstr ""
+"Territories: %(value1)s · SC: %(value2)s · Home centres: %(value3)s · Units:"
+" %(value4)s"
+
+msgid "Tidligere endringer lagret. Nyere endringer må lagres også."
+msgstr "Earlier changes saved. Newer changes still need saving."
+
+msgid "Tidligere fase"
+msgstr "Previous phase"
+
+msgid "Til automatisk"
+msgstr "Use automatic"
+
+msgid "Tilbake"
+msgstr "Back"
+
+msgid "Tilbakestiller kartkopien"
+msgstr "Resetting the map copy"
+
+msgid "Tilføyd flate: "
+msgstr "Area added: "
+
+msgid ""
+"To regioner med felles grense blir én flate. Grensen mellom dem fjernes. "
+"Slik sletter du også en region: den går inn i naboen."
+msgstr ""
+"Two regions with a shared border become one area. The border between them is"
+" removed. This is also how you delete a region: it becomes part of the "
+"neighbour."
+
+msgid ""
+"Tåke i krigen: du ser bare områdene der du har en enhet, områdene rundt dem "
+"og dine egne forsyningssentre. Grå områder er skjult."
+msgstr ""
+"Fog of war: you see only the regions where you have a unit, the regions "
+"around them and your own supply centres. Grey regions are hidden."
+
+msgid ""
+"Tåke i krigen: du ser områdene landet ditt kontrollerer, områdene rundt dem "
+"og enhetene dine. Grå områder er skjult."
+msgstr ""
+"Fog of war: you see the regions your country controls, the regions around "
+"them and your units. Grey regions are hidden."
+
+msgid "Tåke i krigen: stillingen vises når partiet er ferdig."
+msgstr "Fog of war: the position is shown when the game has ended."
+
+msgid "Uavklart kartproblem."
+msgstr "Unresolved map issue."
+
+msgid ""
+"Ufordelte flater helt innenfor rammen er lagt til utvalget. Kontroller "
+"utvalget før du oppdaterer kartkopien."
+msgstr ""
+"Unassigned areas fully inside the box have been added to the selection. "
+"Check the selection before updating the map preview."
+
+msgid "Ukjent land"
+msgstr "Unknown power"
+
+msgid "Ulagrede visningsvalg. Lagre utkast eller bytt steg."
+msgstr "Unsaved display settings. Save the draft or change step."
+
+msgid "Ulike valg nedenfor"
+msgstr "Different assignments below"
+
+msgid "Utkast"
+msgstr "Draft"
+
+msgid "Utkast lagret."
+msgstr "Draft saved."
+
+msgid "Utkast lagret. Steg %(step)s av 6."
+msgstr "Draft saved. Step %(step)s of 6."
+
+msgid "Utkastet er lagret."
+msgstr "The draft has been saved."
+
+msgid "Utkastet kunne ikke lagres. Redigeringene er beholdt i nettleseren."
+msgstr ""
+"The draft could not be saved. Your edits are preserved in the browser."
+
+msgid ""
+"Utvalget blir med til kopien. Der velger du mål, navn og SC, og ser "
+"endringen før du godtar."
+msgstr ""
+"The selection is carried over to the copy. There you choose the target, name"
+" and SC, and see the change before you accept it."
+
+msgid "Valg for %(place)s"
+msgstr "Choices for %(place)s"
+
+msgid "Valgene dine er ikke lagret ennå."
+msgstr "Your choices are not saved yet."
+
+msgid "Valgene er ikke lagret"
+msgstr "Choices not saved"
+
+msgid "Valgt: %(nation)s. Trykk «Meld meg på» for å bekrefte."
+msgstr "Chosen: %(nation)s. Press “Join” to confirm."
+
+msgid ""
+"Valgte flater får målregionens ID og terreng. Kontroller røde flater og blå "
+"målregion før du oppdaterer kopien."
+msgstr ""
+"Selected areas inherit the destination province’s ID and terrain. Check the "
+"red areas and blue destination before updating the preview."
+
+msgid "Valgte kyster: %(coasts)s."
+msgstr "Selected coasts: %(coasts)s."
+
+msgid ""
+"Varsler er blokkert. Tillat varsler for envoyatlas.site i nettleserens "
+"innstillinger, og prøv igjen."
+msgstr ""
+"Notifications are blocked. Allow notifications for envoyatlas.site in the "
+"browser's settings, and try again."
+
+msgid "Varsler er slått på for denne enheten."
+msgstr "Notifications are on for this device."
+
+msgid ""
+"Velg bare én isolert områdedel, enten land eller sjø. Resten av regionen "
+"påvirkes ikke av utvalget."
+msgstr ""
+"Select just one separate land or sea part. Selecting it does not affect the "
+"rest of the region."
+
+msgid ""
+"Velg coring i to bevegelsesfaser på rad. Angrep fra et annet land avbryter "
+"forsøket. Enheten kan ikke motta støtte mens den utfører coring."
+msgstr ""
+"Issue core orders in two consecutive movement phases. Another power's attack"
+" interrupts the attempt. The unit cannot receive support while coring."
+
+msgid "Velg en behandlet ordre i listen for å se utfallet."
+msgstr "Select an adjudicated order from the list to see its outcome."
+
+msgid "Velg en eller flere ufordelte flater og en målregion først."
+msgstr "Select one or more unassigned faces and a target region first."
+
+msgid "Velg en enhet"
+msgstr "Select a unit"
+
+msgid ""
+"Velg en ferdigbehandlet fase over kartet for å lese offentlige ordre og "
+"utfall. Nåværende ordre er hemmelige."
+msgstr ""
+"Choose an adjudicated phase above the map to read public orders and "
+"outcomes. Current orders are secret."
+
+msgid "Velg en landregion"
+msgstr "Choose a land province"
+
+msgid "Velg en målregion for flatene før du legger dem i listen."
+msgstr "Choose a target region for the faces before you add them to the list."
+
+msgid "Velg en navngitt flåtekyst."
+msgstr "Choose a named fleet coast."
+
+msgid ""
+"Velg en områdedel i listen, eller klikk inne i den aktuelle delen på kartet."
+msgstr ""
+"Choose a region part from the list, or click inside that part on the map."
+
+msgid "Velg en region"
+msgstr "Select a province"
+
+msgid "Velg en region for å undersøke forbindelsene."
+msgstr "Select a province to inspect its connections."
+
+msgid "Velg en region med riktig terreng og gyldige flåtekyster."
+msgstr "Choose a province with suitable terrain and valid fleet coasts."
+
+msgid ""
+"Velg en region med samme terreng som ikke grenser til den valgte. Delene får"
+" samme ID, og området mellom dem beholdes."
+msgstr ""
+"Choose a region with the same terrain that does not border the selected one."
+" The parts get the same ID, and the area between them is kept."
+
+msgid "Velg en region på kartet"
+msgstr "Select a province on the map"
+
+msgid ""
+"Velg en region, én isolert områdedel eller et ufordelt område for å se "
+"handlingene."
+msgstr ""
+"Select a region, one separate region part or an unassigned area to see the "
+"available actions."
+
+msgid ""
+"Velg en tilgrensende land- eller sjøregion. Bare den valgte delen overføres "
+"og får målregionens terreng."
+msgstr ""
+"Choose an adjacent land or sea region. Only the selected part is transferred"
+" and takes the target region's terrain."
+
+msgid "Velg enhet / sted"
+msgstr "Select unit / location"
+
+msgid "Velg enheten som støttes / konvoieres"
+msgstr "Choose the unit to support / convoy"
+
+msgid "Velg et hjemområde"
+msgstr "Select a home province"
+
+msgid "Velg et land for enheten."
+msgstr "Choose a power for the unit."
+
+msgid "Velg et markert område."
+msgstr "Choose a highlighted province."
+
+msgid "Velg et punkt inne i den valgte regionen, utenfor hull og sjø."
+msgstr "Choose a point inside the selected province, outside holes and sea."
+
+msgid "Velg ett ufordelt område for å lage en egen region."
+msgstr "Select one unassigned area to create a separate province."
+
+msgid ""
+"Velg hva enheten skal gjøre. Valget endrer ingen ordre før du velger "
+"handling og eventuelt mål."
+msgstr ""
+"Choose what the unit should do. No order changes until you choose an action "
+"and, if needed, a destination."
+
+msgid "Velg hvilken enhetstype du vil bygge."
+msgstr "Choose the type of unit to build."
+
+msgid "Velg kilde og mål for å kontrollere berørte data."
+msgstr "Choose a source and destination to check the affected data."
+
+msgid "Velg kyst"
+msgstr "Choose coast"
+
+msgid "Velg kyst med knappene på kartet."
+msgstr "Choose a coast with the buttons on the map."
+
+msgid "Velg land"
+msgstr "Choose a power"
+
+msgid ""
+"Velg land eller sjø for den nye regionen i steg 3 etter at du har godkjent "
+"endringen."
+msgstr ""
+"Choose land or sea for the new region in step 3 after accepting the change."
+
+msgid ""
+"Velg land inne i den valgte regionen. Sjø, hull og andre regioner avvises; "
+"plasseringen er ikke endret."
+msgstr ""
+"Choose land inside the selected province. Sea, holes and other provinces are"
+" rejected; the position is unchanged."
+
+msgid "Velg minst to kyster, og forhåndsvis før du godtar."
+msgstr "Select at least two coasts and preview the merge before confirming."
+
+msgid "Velg minst to landregioner og angi en av dem som målregion."
+msgstr "Select at least two land provinces and choose one as the destination."
+
+msgid "Velg mål eller separat kyst"
+msgstr "Choose destination or separate coast"
+
+msgid "Velg målregion."
+msgstr "Choose a target region."
+
+msgid "Velg navn nedenfor."
+msgstr "Choose the name below."
+
+msgid "Velg navn og hvilket SC som beholdes nedenfor."
+msgstr "Choose the name and which SC to keep below."
+
+msgid "Velg nøyaktig to kyster for kanalen, og forhåndsvis før du godtar."
+msgstr ""
+"Select exactly two coasts for the canal, and preview before you accept."
+
+msgid "Velg plassering på kartet"
+msgstr "Pick position on map"
+
+msgid "Velg på kartet eller i listen"
+msgstr "Select on the map or in the list"
+
+msgid "Velg regionene som skal slås sammen, og en målregion først."
+msgstr "Select the regions to merge and a target region first."
+
+msgid "Velg riktig kyst. Flåten kan ikke bytte kyst gjennom land."
+msgstr "Choose the correct coast. A fleet cannot change coasts through land."
+
+msgid ""
+"Velg sjøregionen som grenser til øya. Er sjøen uklar, må du bekrefte "
+"terrengvalget i det lagrede kartet først."
+msgstr ""
+"Choose the sea province bordering the island. If the surrounding sea is "
+"unclear, confirm its terrain in the saved map first."
+
+msgid ""
+"Velg skraverte flater. For å velge mål på kartet bruker du «Fest valgte "
+"ufordelte områder til én region»."
+msgstr ""
+"Select hatched areas. To choose the destination on the map, use ‘Attach "
+"selected unassigned areas to one province’."
+
+msgid "Velg startenheter"
+msgstr "Choose starting units"
+
+msgid ""
+"Velg én deltaker for en privat samtale. Dette partiet bruker private press, "
+"så grupper er ikke tillatt."
+msgstr ""
+"Choose one participant for a private conversation. This game uses private "
+"press, so groups are not allowed."
+
+msgid ""
+"Velg én deltaker for privat samtale, eller flere for en gruppe. De du "
+"velger, er med i gruppen med en gang og kan forlate den når de vil."
+msgstr ""
+"Choose one participant for a private conversation, or several for a group. "
+"The people you choose are in the group at once and can leave it whenever "
+"they like."
+
+msgid "Velg én hel region for å dele den i to."
+msgstr "Select one whole region to split it in two."
+
+msgid ""
+"Velg én isolert del av en land- eller sjøregion. Ufordelte områder kan "
+"alltid undersøkes på kopien."
+msgstr ""
+"Select one separate part of a land or sea region. You can also inspect "
+"unassigned areas in the preview."
+
+msgid "Velg …"
+msgstr "Choose …"
+
+msgid "Venter i kø. Plass i køen: %(position)s."
+msgstr "Waiting in the queue. Position in the queue: %(position)s."
+
+msgid "Venter på slagene"
+msgstr "Waiting for the battles"
+
+msgid "Vis"
+msgstr "Show"
+
+msgid "Vis %(id)s på kartet"
+msgstr "Show %(id)s on the map"
+
+msgid "Vis del"
+msgstr "Show component"
+
+msgid "Vis den andre"
+msgstr "Show the other one"
+
+msgid "Vis hele kartet"
+msgstr "Fit map"
+
+msgid "Vis passord"
+msgstr "Show password"
+
+msgid "Vis på kartet"
+msgstr "Show on map"
+
+msgid "Vis region"
+msgstr "Show province"
+
+msgid "Vis «%(name)s» i tabellen og på kartet"
+msgstr "Show ‘%(name)s’ in the table and on the map"
+
+msgid ""
+"Viser %(shown)s av %(total)s regioner. %(missing)s mangler navn, "
+"%(duplicates)s har likt navn som en annen og %(check)s bør sjekkes."
+msgstr ""
+"Showing %(shown)s of %(total)s regions. %(missing)s have no name, "
+"%(duplicates)s share a name with another region and %(check)s should be "
+"checked."
+
+msgid "Visningsnavn for kystdel "
+msgstr "Display name for coast component "
+
+msgid "YouTube-spilleren er lastet inn. Start videoen i spilleren."
+msgstr "The YouTube player has loaded. Start the video in the player."
+
+msgid "Zoom inn (+)"
+msgstr "Zoom in (+)"
+
+msgid "Zoom ut (−)"
+msgstr "Zoom out (−)"
+
+msgid "Zoomnivå"
+msgstr "Zoom level"
+
+msgid "accepted"
+msgstr "Accepted"
+
+msgid "army"
+msgstr "Army"
+
+msgid "banned"
+msgstr "Banned"
+
+msgid "behandlet fase"
+msgstr "adjudicated phase"
+
+msgid "blocked"
+msgstr "Blocked region"
+
+msgid "blokkert / utilgjengelig"
+msgstr "blocked / impassable"
+
+msgid "blokkert område"
+msgstr "blocked area"
+
+msgid "cancelled"
+msgstr "Cancelled"
+
+msgid "closed"
+msgstr "Resolved"
+
+msgid "coast"
+msgstr "Coast"
+
+msgid "declined"
+msgstr "Declined"
+
+msgid "deltakeren"
+msgstr "the participant"
+
+msgid "dismissed"
+msgstr "Dismissed"
+
+msgid "draft"
+msgstr "Draft"
+
+msgid "etter behandling"
+msgstr "after adjudication"
+
+msgid "finished"
+msgstr "Finished"
+
+msgid "fleet"
+msgstr "Fleet"
+
+msgid "flåte"
+msgstr "fleet"
+
+msgid "forsyningssenter eid av %(owner)s"
+msgstr "supply centre owned by %(owner)s"
+
+msgid ""
+"forsyningssenter eid av %(owner)s, besatt av %(occupier)s. Skifter eier "
+"etter høsten hvis enheten fortsatt står her."
+msgstr ""
+"supply centre owned by %(owner)s, occupied by %(occupier)s. It changes owner"
+" after autumn if the unit is still there."
+
+msgid "før behandling"
+msgstr "before adjudication"
+
+msgid "hjemmesenter"
+msgstr "home supply centre"
+
+msgid "hær"
+msgstr "army"
+
+msgid "ikke klassifisert"
+msgstr "unclassified"
+
+msgid "ingen kilde"
+msgstr "no source"
+
+msgid "ingen målregion"
+msgstr "no destination province"
+
+msgid "kyst"
+msgstr "coast"
+
+msgid "land"
+msgstr "Land"
+
+msgid "new"
+msgstr "New"
+
+msgid "nytt navn: «%(name)s»"
+msgstr "new name: “%(name)s”"
+
+msgid ""
+"nøytralt forsyningssenter, besatt av %(occupier)s. Blir landets etter høsten"
+" hvis enheten fortsatt står her."
+msgstr ""
+"neutral supply centre, occupied by %(occupier)s. It becomes theirs after "
+"autumn if the unit is still there."
+
+msgid "pending"
+msgstr "Pending"
+
+msgid "running"
+msgstr "In progress"
+
+msgid "scheduled"
+msgstr "Scheduled"
+
+msgid "se overskriften"
+msgstr "see heading"
+
+msgid "sea"
+msgstr "Sea"
+
+msgid "sikker"
+msgstr "certain"
+
+msgid "sjø"
+msgstr "sea"
+
+msgid "startenhet"
+msgstr "starting unit"
+
+msgid "starting setups"
+msgstr "starting setups"
+
+msgid "startsenter"
+msgstr "starting supply centre"
+
+msgid "suspended"
+msgstr "Suspended"
+
+msgid "ufordelt område "
+msgstr "unassigned area "
+
+msgid "uten SC"
+msgstr "without SC"
+
+msgid "velg målregion"
+msgstr "choose a destination province"
+
+msgid "waiting"
+msgstr "Waiting"
+
+msgid "working"
+msgstr "In progress"
+
+msgid "«%(name)s»"
+msgstr "“%(name)s”"
+
+msgid ""
+"«%(name)s» omslutter hele delen og er foreslått som mål. Du kan velge en "
+"annen tilgrensende region."
+msgstr ""
+"“%(name)s” surrounds the entire part and is the suggested target. You can "
+"choose another adjacent region."
+
+msgid ""
+"«%(source)s» deles langs linjen du tegner. «%(first)s» beholder region-ID-"
+"en, SC og tilordningene. «%(second)s» blir en ny region med samme terreng, "
+"uten SC."
+msgstr ""
+"‘%(source)s’ is split along the line you draw. ‘%(first)s’ keeps the region "
+"ID, the supply centre and the assignments. ‘%(second)s’ becomes a new region"
+" with the same terrain, without a supply centre."
+
+msgid "». Escape avbryter. Ingen annen region velges mens du plasserer SC."
+msgstr ""
+"’. Escape cancels. No other province is selected while placing the supply "
+"centre."
+
+msgid "Åpent hav (%(count)s sirkler)"
+msgstr "Open sea (%(count)s circles)"
+
+msgid "Åpent land (%(count)s sirkler)"
+msgstr "Open land (%(count)s circles)"
+
+msgid "Åpne"
+msgstr "Open"
+
+msgid "Åpne regionredigering"
+msgstr "Open region editing"
+
+msgid "Åpne regionredigering for valgt del"
+msgstr "Open region editing for the selected part"
+
+msgid "Åpne regionredigering: slå sammen valgte"
+msgstr "Open region editing: merge the selected regions"
+
+msgid "Åpner regionredigeringen …"
+msgstr "Opening region editing …"
+
+msgid "Én felles kyst uten eget navn. Flåteordrer bruker %(region)s."
+msgstr ""
+"One shared coast without a separate name. Fleet orders use %(region)s."
+
+msgid "Én felles kyst uten ekstra kystvalg"
+msgstr "One shared coast with no additional coast choice"
+
+msgid ""
+"Én sammenhengende kyst trenger ingen inndeling selv om den grenser mot flere"
+" sjøregioner. Du kan gi den et navn hvis ønskelig."
+msgstr ""
+"A single continuous coast needs no division even if it borders several sea "
+"provinces. You can name it if you wish."
+
+msgid ""
+"Øydelene deler en entydig hovedkyst. Dette gir ingen nye direkte flåtemål; "
+"sjøen mellom polygonene og ekte kystskiller beholdes."
+msgstr ""
+"The island components share an unambiguous main coast. This adds no direct "
+"fleet destinations; the sea between polygons and real coast divisions are "
+"preserved."

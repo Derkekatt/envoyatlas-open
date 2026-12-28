@@ -1,0 +1,14 @@
+{
+  "id": "small-test-start",
+  "map_id": "small-test",
+  "map_version": 1,
+  "nations": ["Red", "Blue"],
+  "homes": {
+    "Red": ["a"],
+    "Blue": ["c"]
+  },
+  "units": [
+    {"region": "a", "nation": "Red", "type": "Army"},
+    {"region": "c", "nation": "Blue", "type": "Army"}
+  ]
+}

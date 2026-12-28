@@ -1,0 +1,22 @@
+{
+  "Lenke til Discord": "Link to Discord",
+  "Lenke til YouTube": "Link to YouTube",
+  "Lenke til TikTok": "Link to TikTok",
+  "Lenke til X": "Link to X",
+  "Lenke til Reddit": "Link to Reddit",
+  "Skriv en hel adresse som begynner med https://, for eksempel %(example)s.": "Enter a full address starting with https://, for example %(example)s.",
+  "Lenken må gå til %(platform)s, for eksempel %(example)s.": "The link must go to %(platform)s, for example %(example)s.",
+  "Lenkene er lagret. Nederst på alle sider og på Om-siden vises nå %(count)s av 5.": "The links are saved. %(count)s of 5 are now shown at the foot of every page and on the About page.",
+  "Lenker til fellesskapet | Administrasjon": "Community links | Administration",
+  "Lenker til fellesskapet": "Community links",
+  "Lim inn adressene til Discord-serveren og kanalene på de andre sidene. Lenkene vises nederst på alle sider og på Om-siden. Et tomt felt vises ikke.": "Paste the addresses of the Discord server and the channels on the other sites. The links are shown at the foot of every page and on the About page. An empty field is not shown.",
+  "Vises nå:": "Shown now:",
+  "Ingen lenker er lagret ennå.": "No links have been saved yet.",
+  "Hver lenke må begynne med https:// og gå til riktig side, for eksempel en invitasjon som aldri utløper på Discord eller profilen din på X.": "Each link must start with https:// and go to the right site, for example an invitation to Discord that never expires, or your profile on X.",
+  "Lagre lenkene": "Save the links",
+  "Gratis strategispill i nettleseren om forhandling og svik, i stil med brettspillet Diplomacy. Spill med venner eller nye motspillere, på klassiske kart eller dine egne.": "Free browser strategy games of negotiation and betrayal, in the style of the board game Diplomacy. Play with friends or new rivals, on classic maps or your own.",
+  "EnvoyAtlas: et spillkart med ordre, og teksten «A good move starts with a conversation».": "EnvoyAtlas: a game map with orders, and the words «A good move starts with a conversation».",
+  "Følg EnvoyAtlas:": "Follow EnvoyAtlas:",
+  "Følg oss": "Follow us",
+  "Nyheter, videoer og andre spillere finner du her:": "News, videos and other players are here:"
+}

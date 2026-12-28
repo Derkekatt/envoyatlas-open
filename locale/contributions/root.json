@@ -1,0 +1,11 @@
+{
+  "Språk": "Language",
+  "Velg språk": "Choose language",
+  "Bytt språk": "Change language",
+  "Velg Norsk eller English.": "Choose Norsk or English.",
+  "Territorier: %(value1)s · SC: %(value2)s · Hjemmesentre: %(value3)s · Enheter: %(value4)s": "Territories: %(value1)s · SC: %(value2)s · Home centres: %(value3)s · Units: %(value4)s",
+  "Territorier": "Territories",
+  "Full kontroll": "Full control",
+  "Bevegelsesgrense": "Movement phase limit",
+  "Overgivelse": "Surrender"
+}

@@ -1,0 +1,19 @@
+{% load i18n %}{# The battles without a map (home/battles.py). The play screen draws the same list in play-battles.js. #}
+<section class="play-battles" aria-labelledby="battles-title">
+<h3 id="battles-title">{% if battles.can_decide %}{% translate "Avgjør slagene" %}{% else %}{% translate "Slagene i denne runden" %}{% endif %}</h3>
+<p>{{ battles.text }}</p>
+{% if battles.can_decide %}<form method="post">{% csrf_token %}<input type="hidden" name="phase_key" value="{{ phase_key }}"><input type="hidden" name="stamp" value="{{ battles.stamp }}">{% if solo %}<input type="hidden" name="nation" value="{{ nation }}">{% endif %}{% endif %}
+<ol class="play-battles-list">{% for battle in battles.rows %}<li class="play-battle{% if battle.choice %} is-decided{% endif %}" data-battle="{{ battle.id }}">
+<h4 class="play-battle-title"><span class="play-battle-number">{{ battle.number }}</span> <span>{{ battle.title }}</span></h4>
+<div class="play-battle-body">{% if battle.note %}<p>{{ battle.note }}</p>{% endif %}
+{% if battles.can_decide %}<fieldset><legend>{% translate "Hvem vant?" %}</legend>
+{% for side in battle.sides %}<label><input type="radio" name="battle-{{ battle.id }}" value="{{ side.value }}" {% if battle.choice == side.value %}checked{% endif %}><svg class="play-battle-colour" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="5" fill="{{ side.color }}"/></svg><span><strong>{{ side.nation }}</strong> {{ side.text }}{% if side.supports %}<small>{{ side.supports }}</small>{% endif %}</span></label>
+{% endfor %}{% if battle.nobody %}<label><input type="radio" name="battle-{{ battle.id }}" value="-" {% if battle.choice == '-' %}checked{% endif %}><span>{{ battle.nobody }}</span></label>
+{% endif %}<label><input type="radio" name="battle-{{ battle.id }}" value="" {% if not battle.choice %}checked{% endif %}><span>{% translate "Ikke avgjort ennå" %}</span></label></fieldset>
+{% if battle.outcome %}<p><strong>{{ battle.outcome }}</strong></p>{% endif %}
+{% else %}<ul class="play-battle-sides">{% for side in battle.sides %}<li><svg class="play-battle-colour" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="5" fill="{{ side.color }}"/></svg><span><strong>{{ side.nation }}</strong> {{ side.text }}{% if side.supports %}<small>{{ side.supports }}</small>{% endif %}</span></li>{% endfor %}</ul>
+<p><strong>{{ battle.outcome|default:_('Ikke avgjort ennå') }}</strong></p>{% endif %}
+<p class="party-muted">{{ battle.usual }}</p></div></li>{% endfor %}</ol>
+<p role="status" data-battles-status>{{ battles.status }}</p>
+{% if battles.can_decide %}<div class="play-battles-buttons"><button name="action" value="battles-complete" class="button button-primary">{% translate "Fullfør runden" %}</button> <button name="action" value="battles-save" class="button button-secondary">{% translate "Lagre resultatene" %}</button>{% if battles.undecided %} <button name="action" value="battles-rules" class="button button-secondary">{% translate "La de vanlige reglene avgjøre resten" %}</button>{% endif %}</div></form>{% endif %}
+</section>

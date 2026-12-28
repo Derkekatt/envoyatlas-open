@@ -1,0 +1,9 @@
+[
+  {"msgid": "%(count)s flate er lagt i listen. Velg nye flater, eller trykk «Beregn listen».", "msgid_plural": "%(count)s flater er lagt i listen. Velg nye flater, eller trykk «Beregn listen».", "msgstr": ["%(count)s face has been added to the list. Select new faces, or press “Calculate list”.", "%(count)s faces have been added to the list. Select new faces, or press “Calculate list”."]},
+  {"msgid": "%(count)s sikker flate er lagt i listen. Kontroller listen og kartet før du beregner.", "msgid_plural": "%(count)s sikre flater er lagt i listen. Kontroller listen og kartet før du beregner.", "msgstr": ["%(count)s certain face has been added to the list. Check the list and the map before you calculate.", "%(count)s certain faces have been added to the list. Check the list and the map before you calculate."]},
+  {"msgid": "%(count)s valgt flate står allerede i listen. «Legg i listen» bytter målet.", "msgid_plural": "%(count)s valgte flater står allerede i listen. «Legg i listen» bytter målet.", "msgstr": ["%(count)s selected face is already in the list. “Add to list” changes its target.", "%(count)s selected faces are already in the list. “Add to list” changes their target."]},
+  {"msgid": "%(seconds)s sekund", "msgid_plural": "%(seconds)s sekunder", "msgstr": ["%(seconds)s second", "%(seconds)s seconds"]},
+  {"msgid": "Beregn listen (%(count)s flate)", "msgid_plural": "Beregn listen (%(count)s flater)", "msgstr": ["Calculate list (%(count)s face)", "Calculate list (%(count)s faces)"]},
+  {"msgid": "Beregner %(count)s tildeling", "msgid_plural": "Beregner %(count)s tildelinger", "msgstr": ["Calculating %(count)s assignment", "Calculating %(count)s assignments"]},
+  {"msgid": "Tid på denne siden: %(seconds)s sekund.", "msgid_plural": "Tid på denne siden: %(seconds)s sekunder.", "msgstr": ["Time on this page: %(seconds)s second.", "Time on this page: %(seconds)s seconds."]}
+]

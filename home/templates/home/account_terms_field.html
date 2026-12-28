@@ -1,0 +1,4 @@
+<div class="consent-field">
+    {{ field.errors }}
+    <label class="consent-label" for="{{ field.id_for_label }}"><input type="checkbox" name="{{ field.html_name }}" id="{{ field.id_for_label }}" required{% if field.value %} checked{% endif %}> <span>{{ field.label }}</span></label>
+</div>

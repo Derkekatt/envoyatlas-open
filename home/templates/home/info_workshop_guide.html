@@ -1,0 +1,13 @@
+{% extends 'home/info_base.html' %}{% load i18n %}
+{% block info_section %} data-section="guides"{% endblock %}
+{% block title %}{% translate "Kartverkstedet" %} · {{ site_name }}{% endblock %}
+{% block info_content %}
+<article class="party-card info-prose guide-page">
+<p class="eyebrow">{% translate "KARTVERKSTEDET" %}</p>
+<h1>{% translate "Slik lager du ditt eget kart" %}</h1>
+<p class="info-lead">{% translate "Kartverkstedet gjør et bilde om til et spillbart kart. Her går vi gjennom de seks stegene med bilder fra verkstedet." %}</p>
+{% include 'home/guide_steps.html' %}
+<section class="guide-box guide-easy"><p>{% translate "Vil du vite mer om hvert verktøy, eller lurer du på en bestemt situasjon?" %} <a href="{% url 'info_workshop_tools' %}">{% translate "Se verktøyene ett for ett" %}</a>.</p></section>
+<p><a class="button button-primary" href="{% url 'workshop' %}">{% translate "Åpne kartverkstedet" %}</a></p>
+</article>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends 'home/party_base.html' %}{% load i18n %}
+{% block title %}{% translate "Discord | EnvoyAtlas" %}{% endblock %}
+{% block content %}
+<section class="party-card party-account-card">
+    <p class="eyebrow">{% translate "DISCORD" %}</p>
+    {% if expired %}
+        <h1>{% translate "Lenken virker ikke lenger" %}</h1>
+        <p>{% translate "Lenker fra Discord-boten virker én gang og bare i noen minutter. Be om en ny med /envoyatlas account på Discord." %}</p>
+    {% elif purpose == "link" %}
+        <h1>{% translate "Koble til Discord" %}</h1>
+        <p>{% blocktranslate with discord=discord_name account=user.get_username %}Vil du koble Discord-brukeren «{{ discord }}» til EnvoyAtlas-kontoen «{{ account }}»? Da kan du spille, gi ordre og få varsler på Discord.{% endblocktranslate %}</p>
+        {% if existing %}<p class="field-note">{% blocktranslate with old=existing.username %}Kontoen er nå koblet til Discord-brukeren «{{ old }}». Den koblingen erstattes.{% endblocktranslate %}</p>{% endif %}
+        <form method="post" class="party-form">
+            {% csrf_token %}
+            <button class="button button-primary" type="submit">{% translate "Koble til" %}</button>
+        </form>
+    {% else %}
+        <h1>{% translate "Logg inn med Discord" %}</h1>
+        <p>{% blocktranslate with discord=discord_name account=username %}Logg inn på EnvoyAtlas-kontoen «{{ account }}» som er koblet til Discord-brukeren «{{ discord }}»?{% endblocktranslate %}</p>
+        <form method="post" class="party-form">
+            {% csrf_token %}
+            <button class="button button-primary" type="submit">{% translate "Logg inn" %}</button>
+        </form>
+    {% endif %}
+    <p><a href="{% url 'home' %}">{% translate "Til forsiden" %}</a></p>
+</section>
+{% endblock %}

@@ -1,0 +1,3 @@
+[
+  {"msgid": "%(missing)s enhet har ingen ordre og blir stående.", "msgid_plural": "%(missing)s enheter har ingen ordre og blir stående.", "msgstr": ["%(missing)s unit has no order and stays where it is.", "%(missing)s units have no orders and stay where they are."]}
+]

@@ -1,0 +1,7 @@
+[
+  {
+    "msgid": "%(count)s områdedel valgt",
+    "msgid_plural": "%(count)s områdedeler valgt",
+    "msgstr": ["%(count)s region part selected", "%(count)s region parts selected"]
+  }
+]

@@ -1,0 +1,7 @@
+{
+  "Åpne kartet og plasser startenheter": "Open the map and place starting units",
+  "Tid til valg av startenheter": "Time to choose starting units",
+  "Du har %(duration)s fra partistart til å velge startenheter. Dette er en egen frist, uavhengig av bevegelsesfasen.": "You have %(duration)s from the start of the game to choose your starting units. This deadline is separate from the movement phase.",
+  "%(region)s er ikke et tillatt startsted for landet ditt. Velg et markert startsted eller et sted i listen.": "%(region)s is not an allowed starting location for your power. Choose a highlighted starting location or a location in the list.",
+  "Partiet starter når minste deltakerantall og valgt regel for ubesatte land er oppfylt. Påmelding er fortsatt mulig mens partiet venter.": "The game starts when the minimum number of players and the chosen rule for unfilled powers are satisfied. Players can still join while the game is waiting."
+}

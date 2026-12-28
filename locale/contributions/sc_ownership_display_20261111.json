@@ -1,0 +1,14 @@
+{
+  "forsyningssenter eid av %(owner)s, besatt av %(occupier)s. Skifter eier etter høsten hvis enheten fortsatt står her.": "supply centre owned by %(owner)s, occupied by %(occupier)s. It changes owner after autumn if the unit is still there.",
+  "nøytralt forsyningssenter, besatt av %(occupier)s. Blir landets etter høsten hvis enheten fortsatt står her.": "neutral supply centre, occupied by %(occupier)s. It becomes theirs after autumn if the unit is still there.",
+  "forsyningssenter eid av %(owner)s": "supply centre owned by %(owner)s",
+  "Etter høsten hvis stillingen holder: +%(gain)s / −%(loss)s": "After autumn if the position holds: +%(gain)s / −%(loss)s",
+  "Etter høsten hvis stillingen holder: +%(gain)s": "After autumn if the position holds: +%(gain)s",
+  "Etter høsten hvis stillingen holder: −%(loss)s": "After autumn if the position holds: −%(loss)s",
+  "Et forsyningssenter skifter eier først når en enhet står i det etter høsten, etter retrett. Stripete sentre på kartet er besatt, men ikke erobret ennå.": "A supply centre only changes owner when a unit is in it at the end of autumn, after retreats. Striped centres on the map are occupied but not yet captured.",
+  "Stripete senter: besatt, ikke erobret før høsten": "Striped centre: occupied, not captured until autumn",
+  "Partistatus": "Game status",
+  "PARTI": "GAME",
+  "Slik bruker du kartet": "How to use the map",
+  "Partioversikt og ordre": "Game overview and orders"
+}

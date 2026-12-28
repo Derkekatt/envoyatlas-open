@@ -1,0 +1,44 @@
+{% extends 'home/setup_base.html' %}
+{% load i18n %}
+{% block title %}{% translate "Bytt kartversjon" %} · {{ setup.name }}{% endblock %}
+{% block content %}
+<section class="page-intro"><div><p class="eyebrow">{% blocktranslate with version=setup.map_rules.version %}2 · STARTOPPSETT · KARTVERSJON {{ version }}{% endblocktranslate %}</p><h1>{% translate "Bytt kartversjon" %}</h1><p>{% blocktranslate with setup_name=setup.name map_name=setup.map_name version=setup.map_rules.version %}«{{ setup_name }}» bruker «{{ map_name }}», versjon {{ version }}. Velg en annen ferdig versjon av kartet, så flyttes land, territorier, sentre og startenheter over dit det går.{% endblocktranslate %}</p></div><a class="button button-secondary" href="{% url 'setup_editor' setup.id %}">{% translate "← Tilbake til oppsettet" %}</a></section>
+<p class="field-note">{% translate "Alt følger regionens ID. Regioner som er slått sammen, delt eller fjernet på den nye versjonen, kan miste det som sto der, og det vises nedenfor før noe lagres. Partier som allerede er opprettet, beholder sin egen kartversjon og endres aldri." %}</p>
+{% if candidates %}
+<form method="get" class="setup-rebase-choice">
+    <label for="setup-rebase-version">{% translate "Ny kartversjon" %}</label>
+    <select id="setup-rebase-version" name="version" required>
+        <option value="">{% translate "Velg kartversjon" %}</option>
+        {% for row in candidates %}<option value="{{ row.key }}"{% if row.key == selected %} selected{% endif %}>{% if row.source %}{% blocktranslate with name=row.name version=row.version %}{{ name }} – versjon {{ version }} (samme kart){% endblocktranslate %}{% elif row.official %}{% blocktranslate with name=row.name version=row.version %}{{ name }} – versjon {{ version }} (offisielt){% endblocktranslate %}{% else %}{% blocktranslate with name=row.name version=row.version %}{{ name }} – versjon {{ version }}{% endblocktranslate %}{% endif %}</option>{% endfor %}
+    </select>
+    <button type="submit" class="button button-secondary">{% translate "Se hva som endres" %}</button>
+</form>
+{% else %}
+<p class="message">{% translate "Det finnes ingen annen ferdig kartversjon å bytte til. Rett kartet i kartverkstedet og fullfør det («Fullfør kart»), så dukker den nye versjonen opp her." %}</p>
+{% endif %}
+{% if preview %}
+<section class="setup-rebase-preview" aria-labelledby="setup-rebase-preview-title">
+    <h2 id="setup-rebase-preview-title">{% blocktranslate with name=preview.map_name version=preview.version %}Til «{{ name }}», versjon {{ version }}{% endblocktranslate %}</h2>
+    {% if preview.unfamiliar %}<p class="message message-warning">{% translate "Under halvparten av regionene oppsettet bruker, finnes på dette kartet. Det ser ut som et annet kart, og mye av oppsettet vil falle bort." %}</p>{% endif %}
+    <p>{% blocktranslate with territories=preview.kept.territories supply_centers=preview.kept.supply_centers homes=preview.kept.homes units=preview.kept.units %}Beholdes: {{ territories }} territorier, {{ supply_centers }} startsentre, {{ homes }} hjemmesentre og {{ units }} startenheter. Alle land beholdes.{% endblocktranslate %}</p>
+    {% if preview.dropped %}
+    <p class="message message-warning">{% translate "Dette faller bort:" %}</p>
+    <div class="party-table-wrap"><table class="party-table"><thead><tr><th scope="col">{% translate "Hva" %}</th><th scope="col">{% translate "Region" %}</th><th scope="col">{% translate "Land" %}</th><th scope="col">{% translate "Hvorfor" %}</th></tr></thead><tbody>
+    {% for item in preview.dropped %}<tr><td>{{ item.label }}</td><td>{{ item.region }}</td><td>{{ item.nation }}</td><td>{{ item.reason }}</td></tr>{% endfor %}
+    </tbody></table></div>
+    {% else %}
+    <p class="message message-success">{% translate "Ingenting faller bort." %}</p>
+    {% endif %}
+    {% if preview.changed %}
+    <p>{% translate "Dette flyttes til den nye kysten:" %}</p>
+    <ul>{% for item in preview.changed %}<li>{{ item.label }} · {{ item.region }} · {{ item.nation }}</li>{% endfor %}</ul>
+    {% endif %}
+    <form method="post">{% csrf_token %}
+        <input type="hidden" name="version" value="{{ preview.key }}">
+        <input type="hidden" name="revision" value="{{ setup.revision }}">
+        <label class="setup-rebase-confirm"><input type="checkbox" name="confirm" value="yes" required> {% translate "Jeg har sett hva som endres" %}</label>
+        <button type="submit" class="button button-primary">{% translate "Bytt kartversjon" %}</button>
+    </form>
+</section>
+{% endif %}
+{% endblock %}

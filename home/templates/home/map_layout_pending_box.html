@@ -1,0 +1,5 @@
+{% load i18n static %}{% comment %}Shown in place of a huge map the map worker is still drawing; map-layout-pending.js checks again (15 December 2026).{% endcomment %}
+<div class="map-layout-pending" data-map-layout-status="{{ pending.status_url }}"{% if pending.reload %} data-map-layout-reload{% endif %}{% if pending.failed %} data-map-layout-failed{% endif %} role="status" aria-live="polite">
+    <p data-map-layout-text>{% if pending.failed %}{% translate "Kartet kunne ikke tegnes akkurat nå. Prøv igjen litt senere." %}{% else %}{% translate "Kartet tegnes … Store kart tar litt tid første gang, og kartet kommer av seg selv." %}{% endif %}</p>
+</div>
+<script src="{% static 'home/map-layout-pending.js' %}" defer></script>

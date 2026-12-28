@@ -1,0 +1,3 @@
+{% extends 'home/party_base.html' %}{% load i18n %}
+{% block title %}{% translate "Rapport registrert" %}{% endblock %}
+{% block content %}<section class="party-card"><h1>{% translate "Rapporten er registrert" %}</h1><p>{% translate "Saksnummer:" %} <strong>{{ report.case_number }}</strong></p><p>{{ report.target_label }} · {{ report.get_category_display }} · {{ report.get_status_display }}</p><p>{% translate "Rapporten behandles fortrolig. Ingen automatisk reaksjon ilegges den rapporterte brukeren." %}</p><a class="button button-secondary" href="{% url 'party_find' %}">{% translate "Tilbake til nettsiden" %}</a></section>{% endblock %}

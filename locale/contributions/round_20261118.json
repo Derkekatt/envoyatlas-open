@@ -1,0 +1,20 @@
+{
+  "%(nation)s er markert på kartet.": "%(nation)s is highlighted on the map.",
+  "%(nation)s er opptatt. Velg et ledig land.": "%(nation)s is taken. Choose an available power.",
+  "For mange forsøk med partipassord. Vent ti minutter og prøv igjen.": "Too many attempts with the game password. Wait ten minutes and try again.",
+  "Hetzner Online (Tyskland) leier ut serveren der nettsiden og databasen ligger. Serveren står i Helsinki i Finland, innenfor EU/EØS.": "Hetzner Online (Germany) rents out the server that hosts the website and the database. The server is in Helsinki, Finland, within the EU/EEA.",
+  "Kart og land": "Map and powers",
+  "Kartet viser hvor landene starter. Hvem som spiller hvilket land, spillets gang og chatten er bare for deltakerne.": "The map shows where the powers start. Who plays which power, how the game goes and the chat are only for participants.",
+  "Kartet vises når du har skrevet riktig partipassord. Hvem som spiller hvilket land, spillets gang og chatten er bare for deltakerne.": "The map is shown once you have entered the correct game password. Who plays which power, how the game goes and the chat are only for participants.",
+  "Land i partiet": "Powers in the game",
+  "Landet ditt fordeles tilfeldig når partiet starter. Trykk på et land i listen eller på kartet for å se hvor det ligger.": "Your power is assigned at random when the game starts. Press a power in the list or on the map to see where it is.",
+  "Når passordet er riktig, ser du kartet og hvor landene starter. Deretter velger du land og melder deg på.": "When the password is correct, you see the map and where the powers start. Then you choose a power and join.",
+  "Opptatt": "Taken",
+  "Riktig passord. Nå ser du kartet og hvor landene starter.": "Correct password. You can now see the map and where the powers start.",
+  "Skriv partipassordet": "Enter the game password",
+  "Trykk på et land i listen eller på kartet for å se hvor det ligger. Et ledig land blir valgt i skjemaet.": "Press a power in the list or on the map to see where it is. An available power is chosen in the form.",
+  "Valgt: %(nation)s. Trykk «Meld meg på» for å bekrefte.": "Chosen: %(nation)s. Press “Join” to confirm.",
+  "Velg et ledig land": "Choose an available power",
+  "Velg land på kartet": "Choose a power on the map",
+  "Vis kart og land": "Show map and powers"
+}

@@ -1,0 +1,44 @@
+# Lokale Python-miljøer og mellomlagring
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Hemmeligheter og maskinspesifikke innstillinger
+.env
+.env.*
+config/local_settings.py
+config/local_email_settings.py
+secrets/
+backups/
+*.key
+*.pem
+*.p12
+*.pfx
+
+# Lokale databaser og opplastede bilder
+*.sqlite3
+*.sqlite3-*
+*.db
+*.db-*
+media/
+
+# Genererte filer, bygg og testresultater
+staticfiles/
+node_modules/
+build/
+dist/
+*.exe
+*.dll
+*.test
+*.log
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+*.mo
+.DS_Store
+Thumbs.db

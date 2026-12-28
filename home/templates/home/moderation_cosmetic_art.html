@@ -1,0 +1,15 @@
+{% extends 'home/party_base.html' %}{% load i18n %}
+{% block title %}{% translate "Tegnet kosmetikk | Administrasjon" %}{% endblock %}
+{% block content %}<section class="party-card">
+<p><a href="{% url 'moderation_cosmetics' %}">{% translate "Kosmetikk" %}</a></p>
+<p class="eyebrow">{% translate "ADMINISTRASJON" %}</p><h1>{% translate "Tegnet kosmetikk" %}</h1>
+<p>{% translate "Last opp en ramme, et merke-ikon, et landmønster eller tropper som er tegnet i en av tegnemalene i Krita og lagret som .ora. Siden sjekker filen og viser en forhåndsvisning. Ingen andre ser gjenstanden før du publiserer den, og først da kan den deles ut." %}</p>
+<p>{% translate "Malene og veiledningen ligger i prosjektet under art/maler og docs/cosmetic_art_templates.md." %}</p>
+<h2>{% translate "Last opp" %}</h2>
+<form method="post" enctype="multipart/form-data" class="party-form" data-cosmetic-art-upload>{% csrf_token %}{{ form.as_div }}<button class="button button-primary">{% translate "Last opp og vis forhåndsvisning" %}</button></form>
+<h2>{% translate "Opplastet" %}</h2>
+{% if arts %}<div class="party-table-wrap"><table class="party-table cosmetic-art-list"><caption class="sr-only">{% translate "Opplastet kosmetikk" %}</caption>
+<thead><tr><th scope="col">{% translate "Navn" %}</th><th scope="col">{% translate "Type" %}</th><th scope="col">{% translate "Slik ser det ut" %}</th><th scope="col">{% translate "Status" %}</th><th scope="col">{% translate "Eiere" %}</th></tr></thead>
+<tbody>{% for row in arts %}<tr data-cosmetic-art="{{ row.art.key }}"><td><a href="{% url 'moderation_cosmetic_art_detail' row.art.pk %}">{{ row.entry.name }}</a><br><small><code>{{ row.art.key }}</code></small></td><td>{{ row.kind_label }}</td><td>{% include 'home/cosmetic_preview.html' with entry=row.entry %}</td><td>{% if row.art.status == 'published' %}{% translate "Publisert" %}{% else %}{% translate "Utkast" %}{% endif %}</td><td>{{ row.owners }}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<p>{% translate "Ingenting er lastet opp ennå." %}</p>{% endif %}
+</section>{% endblock %}

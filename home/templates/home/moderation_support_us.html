@@ -1,0 +1,34 @@
+{% extends 'home/party_base.html' %}{% load i18n %}
+{% block title %}{% translate "Støtt oss | Administrasjon" %}{% endblock %}
+{% block content %}<section class="party-card support-us-admin">
+<p><a href="{% url 'moderation_dashboard' %}">{% translate "Moderering og support" %}</a></p>
+<p class="eyebrow">{% translate "ADMINISTRASJON" %}</p><h1>{% translate "Støtt oss" %}</h1>
+<p>{% translate "Givere betaler på Buy Me a Coffee, aldri på EnvoyAtlas. Som takk får de merket «Støttespiller» og støtterammen rundt profilbildet. Du gir dem her." %}</p>
+
+<h2>{% translate "Lenken" %}</h2>
+{% if current_url %}<p>{% translate "Lenken er satt, og «Støtt oss» vises i menyen:" %} <a href="{{ current_url }}" target="_blank" rel="noopener noreferrer" data-support-current>{{ current_url }}</a></p>
+{% else %}<p class="party-notice">{% translate "Ingen lenke er satt. «Støtt oss» er skjult i menyen, og støttesiden sier at støtte ikke er tilgjengelig ennå." %}</p>{% endif %}
+<form method="post" class="support-link-form" novalidate>{% csrf_token %}<input type="hidden" name="action" value="link">
+{% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+<p><label for="{{ form.url.id_for_label }}">{{ form.url.label }}</label>{{ form.url }}{% if form.url.errors %}<span class="field-error" role="alert">{{ form.url.errors|join:" " }}</span>{% endif %}<small>{{ form.url.help_text }}</small></p>
+<button class="button button-primary">{% translate "Lagre lenken" %}</button></form>
+
+<h2>{% translate "Gi merke og ramme" %}</h2>
+<ol class="support-admin-steps">
+<li>{% translate "Se meldingen fra giveren på Buy Me a Coffee. Der skal brukernavnet på EnvoyAtlas stå." %}</li>
+<li>{% translate "Søk opp brukeren nedenfor og trykk «Gi merke og ramme»." %}</li>
+<li>{% translate "Brukeren velger selv på kontosiden, under Kosmetikk, om merket og rammen skal vises." %}</li>
+</ol>
+<form method="get" class="social-search"><label for="support-user-search">{% translate "Finn bruker (brukernavn eller visningsnavn)" %}</label><input id="support-user-search" type="search" name="q" value="{{ q }}" minlength="2" maxlength="80"><button class="button button-secondary">{% translate "Søk" %}</button></form>
+{% if q %}{% if q|length < 2 %}<p>{% translate "Skriv minst to tegn." %}</p>{% endif %}
+<ul class="social-list" data-support-search>{% for row in found %}<li>{% include 'home/profile_avatar.html' with profile=row.profile %}<span><a href="{% url 'moderation_user_cosmetics' row.user.pk %}">{{ row.profile.display_name }}</a>{% include 'home/profile_badges.html' with profile=row.profile %} <small>({{ row.user.username }})</small></span>
+{% if row.supporter %}<span class="party-muted">{% translate "Har fått merket og rammen" %}</span>{% else %}<form method="post" class="support-thank-form">{% csrf_token %}<input type="hidden" name="action" value="thank"><input type="hidden" name="user_id" value="{{ row.user.pk }}"><input type="hidden" name="q" value="{{ q }}"><label class="sr-only" for="support-note-{{ row.user.pk }}">{% translate "Notat (valgfritt, bare synlig for administratorer)" %}</label><input id="support-note-{{ row.user.pk }}" name="note" maxlength="200" placeholder="{% translate "Notat, for eksempel dato" %}"><button class="button button-primary">{% translate "Gi merke og ramme" %}</button></form>{% endif %}</li>
+{% empty %}{% if q|length >= 2 %}<li>{% translate "Ingen brukere funnet." %}</li>{% endif %}{% endfor %}</ul>{% endif %}
+
+<h2>{% translate "Støttespillere" %}</h2>
+{% if supporters %}<div class="party-table-wrap"><table class="party-table" data-supporters><caption class="sr-only">{% translate "Brukere som har fått merket eller rammen" %}</caption>
+<thead><tr><th scope="col">{% translate "Bruker" %}</th><th scope="col">{% translate "Gitt" %}</th><th scope="col">{% translate "Notat" %}</th><th scope="col"><span class="sr-only">{% translate "Handling" %}</span></th></tr></thead>
+<tbody>{% for entry in supporters %}<tr><td>{% include 'home/profile_avatar.html' with profile=entry.profile %} <a href="{% url 'moderation_user_cosmetics' entry.user.pk %}">{{ entry.user.username }}</a></td><td>{{ entry.granted_at }}{% if entry.granted_by %}<br><small>{{ entry.granted_by.username }}</small>{% endif %}</td><td>{{ entry.note|default:"–" }}</td>
+<td><form method="post">{% csrf_token %}<input type="hidden" name="action" value="unthank"><input type="hidden" name="user_id" value="{{ entry.user.pk }}"><button class="button button-secondary">{% translate "Fjern" %}</button></form></td></tr>{% endfor %}</tbody></table></div>
+{% else %}<p>{% translate "Ingen har fått merket eller rammen ennå." %}</p>{% endif %}
+</section>{% endblock %}

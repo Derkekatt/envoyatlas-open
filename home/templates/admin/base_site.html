@@ -1,0 +1,12 @@
+{% extends 'admin/base_site.html' %}{% load static i18n %}
+{% block extrahead %}{{ block.super }}
+<link rel="stylesheet" href="{% static 'home/language-selector.css' %}">
+<script src="{% url 'javascript-catalog' %}"></script>
+<script src="{% static 'home/language-selector.js' %}" defer></script>
+{% endblock %}
+{% block userlinks %}{{ block.super }}{% include 'home/language_selector.html' %}{% endblock %}
+{% block dark-mode-vars %}
+<link rel="stylesheet" href="{% static 'admin/css/dark_mode.css' %}">
+<script src="{% static 'home/admin-theme.js' %}" data-theme="{{ site_theme|default:'light' }}"></script>
+{% endblock %}
+{% block messages %}{{ block.super }}{% include 'home/local_admin_2fa_notice.html' %}{% endblock %}

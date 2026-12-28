@@ -1,0 +1,11 @@
+{% load i18n %}
+{% if can_surrender %}
+<details id="play-surrender" class="party-card">
+    <summary>{% translate "Overgi deg uttrykkelig" %}</summary>
+    <form method="post" action="{% url 'party_surrender' party_id=party.id %}">
+        {% csrf_token %}
+        <label><input type="checkbox" name="confirm" value="yes" required> {% translate "Jeg overgir meg og mister retten til å gi ordre." %}</label>
+        <button class="button party-danger-button" type="submit">{% translate "Bekreft overgivelse" %}</button>
+    </form>
+</details>
+{% endif %}

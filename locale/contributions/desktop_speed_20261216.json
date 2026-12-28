@@ -1,0 +1,10 @@
+{
+  "Mal på kartet": "Paint on the map",
+  "Velg terreng og klikk eller dra over regionene på kartet. Hver region du treffer, får terrenget med en gang. Åpent hav og åpent land velges fortsatt én region om gangen.": "Choose a terrain and click or drag across the regions on the map. Every region you touch gets the terrain straight away. Open sea and open land are still chosen one region at a time.",
+  "Velg SC på eller av og klikk eller dra over regionene på kartet. Sjø, åpent land og blokkerte områder hoppes over når SC slås på.": "Choose SC on or off and click or drag across the regions on the map. Sea, open land and blocked areas are skipped when SC is turned on.",
+  "SC på": "SC on",
+  "SC av": "SC off",
+  "Escape går tilbake til «Velg region». Midtknappen eller «Flytt kartet» flytter fortsatt kartet.": "Escape goes back to “Select region”. The middle button or “Pan map” still moves the map.",
+  "Angre siste maling": "Undo last painting",
+  "Den siste malingen er angret.": "The last painting has been undone."
+}

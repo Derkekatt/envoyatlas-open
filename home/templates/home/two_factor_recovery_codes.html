@@ -1,0 +1,16 @@
+{% extends 'home/party_base.html' %}
+{% load static i18n %}
+{% block title %}{% translate "Ta vare på gjenopprettingskodene | EnvoyAtlas" %}{% endblock %}
+{% block extra_head %}<meta name="robots" content="noindex, nofollow, noarchive"><link rel="stylesheet" href="{% static 'home/two-factor.css' %}">{% endblock %}
+{% block content %}
+<section class="party-card party-account-card">
+    <p class="eyebrow">{% translate "ADMINISTRATORKONTO" %}</p>
+    <h1>{% if created %}{% translate "Tofaktorinnlogging er aktivert" %}{% else %}{% translate "Nye gjenopprettingskoder" %}{% endif %}</h1>
+    <p><strong>{% translate "Disse kodene vises bare nå." %}</strong> {% translate "Lagre dem i en passordbehandler eller skriv dem ut og oppbevar dem trygt. De vises ikke igjen når du åpner siden på nytt." %}</p>
+    <ul class="two-factor-recovery-codes" aria-label="{% translate "Gjenopprettingskoder" %}">
+        {% for code in recovery_codes %}<li><code>{{ code }}</code></li>{% endfor %}
+    </ul>
+    <p>{% translate "Hver kode erstatter engangskoden fra appen ved én innlogging. Passordet kreves fortsatt. Kodene sendes ikke med e-post." %}</p>
+    <a class="button button-primary" href="{{ continue_url }}">{% translate "Jeg har lagret kodene – fortsett" %}</a>
+</section>
+{% endblock %}

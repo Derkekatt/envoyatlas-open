@@ -1,0 +1,122 @@
+.info-subnav { display:flex; flex-wrap:wrap; gap:.5rem 1rem; margin:0 0 1.5rem; padding:1rem; border: 1px solid var(--line, var(--line)); border-radius:12px; background: var(--surface, var(--surface)); }
+.info-subnav a { color: var(--ink, var(--ink)); text-underline-offset:3px; }
+/* 9 Dec 2026: the guides are one menu, «Veiledninger». */
+.info-subnav { align-items: center; }
+.info-subnav a[aria-current="page"] { font-weight: 700; text-decoration-thickness: 2px; }
+.info-menu { position: relative; }
+.info-menu > summary { cursor: pointer; list-style: none; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.info-menu > summary::-webkit-details-marker { display: none; }
+.info-menu > summary::after { content: ""; display: inline-block; width: .42em; height: .42em; margin: 0 .15em .2em .45em; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); transition: transform .15s; }
+.info-menu[open] > summary::after { transform: translateY(.15em) rotate(-135deg); }
+.info-menu[data-section="guides"] > summary { font-weight: 700; text-decoration-thickness: 2px; }
+.info-menu > summary:focus-visible { outline: 2px solid var(--focus, var(--ink)); outline-offset: 3px; border-radius: 3px; }
+.info-menu-panel { position: absolute; z-index: 40; top: calc(100% + .55rem); left: -.75rem; display: grid; gap: .15rem; min-width: 15rem; max-width: calc(100vw - 2rem); padding: .45rem; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); box-shadow: 0 10px 28px rgb(0 0 0 / 18%); }
+.info-menu-panel a { display: block; padding: .45rem .65rem; border-radius: 6px; text-decoration: none; }
+.info-menu-panel a:hover, .info-menu-panel a:focus-visible { background: var(--surface-2); text-decoration: underline; }
+.info-home-section { margin: 1.75rem 0 .75rem; }
+.info-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap:1rem; }
+.info-card { text-decoration:none; color: var(--ink, var(--ink)); }
+.info-card h2 { text-decoration:underline; text-underline-offset:4px; }
+.info-card:hover, .info-card:focus-visible { outline: 2px solid var(--ink, var(--focus)); outline-offset:3px; }
+.info-prose { max-width:900px; line-height:1.65; }
+.info-prose h2 { margin-top:1.75rem; }
+.info-prose ul { padding-left:1.5rem; }
+.info-prose li { margin:.6rem 0; }
+.info-video video, .info-prose video { display:block; width:100%; max-height:70vh; margin-top:1rem; border-radius:8px; background: var(--primary); }
+.info-description { margin-bottom:1rem; white-space:normal; overflow-wrap:anywhere; }
+.info-filter { display:flex; flex-wrap:wrap; align-items:center; gap:.75rem; margin:0 0 1.25rem; }
+.info-filter select { width:auto; max-width:100%; }
+.info-video-admin-list { display:grid; gap:1rem; }
+.info-empty { grid-column:1/-1; }
+.info-error { color: var(--theme-error-text, var(--danger-ink)); background: var(--theme-error-bg, var(--danger-soft)); padding:.75rem; border-radius:6px; }
+/* The guide to playing (22 Nov 2026): contents, short rule sections and an
+   illustration of the buttons around a unit on the game map. */
+.info-lead { font-size: 1.08rem; color: var(--ink); }
+.info-toc { margin: 1.1rem 0 .4rem; padding: .8rem 1.1rem; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); }
+.info-toc ol { margin: 0; padding-left: 1.3rem; columns: 2 16rem; column-gap: 2rem; }
+.info-toc li { margin: .2rem 0; break-inside: avoid; }
+.info-prose h2[id] { scroll-margin-top: 1rem; }
+.info-with-mark { display: flex; align-items: flex-start; gap: .6rem; }
+.info-sc-mark { flex: none; width: 1.3rem; height: 1.3rem; margin-top: .2rem; overflow: visible; }
+.info-terms { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .45rem 1rem; margin: .8rem 0; }
+.info-terms dt { font-weight: 700; }
+.info-terms dd { margin: 0; }
+.info-steps li { margin: .45rem 0; }
+.info-tip { padding: .7rem .9rem; border-left: 4px solid var(--accent-strong); border-radius: 6px; background: var(--surface-2); }
+.guide-ring-demo { margin: 1.2rem 0; }
+.guide-ring-demo figcaption { margin-top: .5rem; text-align: center; color: var(--muted); font-size: .9rem; }
+.guide-ring-stage { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; justify-items: center; gap: .55rem .7rem; max-width: 32rem; margin: 0 auto; padding: 1.1rem .8rem; border-radius: 14px; background: color-mix(in srgb, #c0392b 16%, var(--surface)); }
+.guide-ring-unit { grid-area: 2 / 2; display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 50%; box-shadow: 0 0 0 3px #be2b74; }
+.guide-ring-unit svg { width: 1.7rem; height: 1.7rem; }
+.guide-ring-button { --ring-tone: var(--ink); display: inline-flex; align-items: center; gap: .35rem; padding: .25rem .8rem .25rem .45rem; border: 1.5px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--ink); font-size: .88rem; font-weight: 650; line-height: 1.2; white-space: nowrap; box-shadow: 0 2px 8px rgb(12 34 44 / 18%); }
+.guide-ring-button svg { flex: none; width: 1.2rem; height: 1.2rem; color: var(--ring-tone); overflow: visible; }
+.guide-ring-button[data-place=top] { grid-area: 1 / 2; }
+.guide-ring-button[data-place=right] { grid-area: 2 / 3; justify-self: start; }
+.guide-ring-button[data-place=bottom] { grid-area: 3 / 2; }
+.guide-ring-button[data-place=left] { grid-area: 2 / 1; justify-self: end; }
+.guide-ring-button[data-tone=move] { --ring-tone: #63304d; }
+.guide-ring-button[data-tone=support] { --ring-tone: #245d9b; }
+.guide-ring-button[data-tone=convoy] { --ring-tone: #74509b; }
+html[data-theme="dark"] .guide-ring-button[data-tone=move] { --ring-tone: #f0a6cf; }
+html[data-theme="dark"] .guide-ring-button[data-tone=support] { --ring-tone: #8fc1f2; }
+html[data-theme="dark"] .guide-ring-button[data-tone=convoy] { --ring-tone: #c9a9ee; }
+@media (max-width: 520px) {
+    .info-terms { grid-template-columns: 1fr; gap: .1rem; }
+    .info-terms dd { margin-bottom: .5rem; }
+    .guide-ring-button { font-size: .8rem; padding: .2rem .6rem .2rem .35rem; }
+}
+/* Getting started, situations and the map workshop (8 Dec 2026): a short
+   explanation in a box, pictures from the site and the detail below. */
+.guide-page { max-width: 1000px; }
+.guide-box { margin: 1rem 0; padding: .8rem 1.1rem; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); }
+.guide-box h2 { margin-top: 0; font-size: 1.1rem; }
+.guide-box p { margin: .3rem 0; }
+.guide-easy { border-left: 4px solid var(--accent-strong); }
+.guide-box-label { font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.guide-step { margin-top: 2.2rem; }
+.guide-step h2 { display: flex; align-items: center; gap: .6rem; }
+.guide-step-number { display: inline-grid; place-items: center; flex: none; width: 2rem; height: 2rem; border-radius: 50%; background: var(--accent); color: var(--accent-ink, #1b1b1b); font-size: 1rem; }
+.guide-shot { margin: 1rem 0; }
+.guide-shot img, .guide-figures img, .guide-card img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.guide-shot-narrow img { max-width: min(100%, 360px); }
+.guide-shot figcaption, .guide-figures figcaption { margin-top: .45rem; color: var(--muted); font-size: .92rem; }
+.guide-detail summary { cursor: pointer; font-weight: 700; }
+.guide-figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 1rem; margin: 1.2rem 0; }
+.guide-figures figure { margin: 0; }
+.guide-figures figcaption strong { display: block; color: var(--ink); }
+.guide-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 1rem; padding: 0 !important; list-style: none; }
+.guide-cards li { margin: 0 !important; }
+.guide-card { display: flex; flex-direction: column; gap: .35rem; height: 100%; padding: .6rem; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); text-decoration: none; line-height: 1.4; }
+.guide-card:hover, .guide-card:focus-visible { border-color: var(--accent); background: var(--accent-soft); }
+.guide-card img { aspect-ratio: 1043 / 917; object-fit: cover; }
+.guide-card span { color: var(--muted); font-size: .9rem; }
+.guide-pager { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.5rem; }
+.guide-next ul { margin: .3rem 0; }
+/* «Støtt oss» (12 Dec 2026): the thanks preview and the button to Buy Me a Coffee. */
+.support-us-preview { display:flex; flex-wrap:wrap; gap:.6rem 1.2rem; align-items:center; }
+.support-us-preview-item { display:inline-flex; align-items:center; gap:.5rem; }
+.support-us-preview-item .social-avatar { width:48px; height:48px; }
+.support-us-button { font-size:1.05rem; }
+.support-us-username { user-select:all; padding:.05rem .35rem; border-radius:4px; background:var(--accent-soft); color:var(--accent-ink); }
+/* «Kartverktøy» (21 Dec 2026): one page per map workshop tool, with the list of
+   all tools beside it on wide screens and below it on narrow ones. */
+.tool-layout { display: grid; gap: 1.2rem; align-items: start; }
+.tool-page { min-width: 0; }
+.tool-where { margin: .6rem 0; }
+.tool-steps li, .tool-tips li { margin: .35rem 0; }
+.tool-related { columns: 2 14rem; column-gap: 2rem; }
+.tool-related li { break-inside: avoid; }
+.tool-cards .guide-card { padding: .75rem .85rem; }
+.tool-menu { padding: .8rem 1rem; font-size: .93rem; line-height: 1.35; }
+.tool-menu-title { margin: 0 0 .4rem; font-weight: 700; }
+.tool-menu-group { margin: .9rem 0 .25rem; font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.tool-menu ul { margin: 0; padding: 0; list-style: none; }
+.tool-menu li { margin: 0; }
+.tool-menu li a { display: block; padding: .22rem .5rem; border-radius: 6px; color: var(--ink); text-decoration: none; }
+.tool-menu li a:hover, .tool-menu li a:focus-visible { background: var(--accent-soft); }
+.tool-menu li a[aria-current="page"] { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent-strong); font-weight: 700; }
+@media (min-width: 900px) {
+    .tool-layout { grid-template-columns: minmax(13rem, 17rem) minmax(0, 1fr); }
+    .tool-layout > .tool-menu { grid-column: 1; grid-row: 1; position: sticky; top: 1rem; max-height: calc(100vh - 2rem); overflow-y: auto; }
+    .tool-layout > .tool-page { grid-column: 2; grid-row: 1; }
+}

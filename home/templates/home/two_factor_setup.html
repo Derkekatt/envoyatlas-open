@@ -1,0 +1,42 @@
+{% extends 'home/party_base.html' %}
+{% load static i18n %}
+{% block title %}{% translate "Tofaktorinnlogging | EnvoyAtlas" %}{% endblock %}
+{% block extra_head %}<meta name="robots" content="noindex, nofollow, noarchive"><link rel="stylesheet" href="{% static 'home/two-factor.css' %}">{% endblock %}
+{% block content %}
+<section class="party-card party-account-card">
+    <p class="eyebrow">{% translate "ADMINISTRATORKONTO" %}</p>
+    <h1>{% translate "Tofaktorinnlogging (2FA)" %}</h1>
+    {% if error %}<p class="party-errors" role="alert">{{ error }}</p>{% endif %}
+    {% if factor.enabled_at %}
+        <p><strong>{% translate "Tofaktorinnlogging er aktiv." %}</strong> {% translate "Administratorer trenger både passordet og en kode fra autentiseringsappen ved innlogging." %}</p>
+        <p>{% blocktranslate with recovery_count=recovery_count %}Du har {{ recovery_count }} ubrukte gjenopprettingskoder. Hver kode kan brukes én gang hvis du mister tilgang til appen.{% endblocktranslate %}</p>
+        <div class="party-actions">
+            <a class="button button-secondary" href="{% url 'account_two_factor_recovery' %}">{% translate "Lag nye gjenopprettingskoder" %}</a>
+            <a class="button button-primary" href="{% url 'account' %}">{% translate "Til kontoen" %}</a>
+        </div>
+    {% else %}
+        <p><strong>{% translate "Administratorkontoer må aktivere tofaktorinnlogging før de fortsetter." %}</strong> {% translate "Vanlige spillere har ikke dette kravet." %}</p>
+        {% if setup_secret %}
+            <h2>{% translate "1. Legg kontoen til i autentiseringsappen" %}</h2>
+            <p>{% translate "Åpne en autentiseringsapp på telefonen, for eksempel Proton Authenticator, Microsoft Authenticator eller Google Authenticator. Velg å legge til en konto og skann denne QR-koden." %}</p>
+            <div class="two-factor-qr" aria-label="{% translate "QR-kode for å legge til EnvoyAtlas i autentiseringsappen" %}">{{ setup_qr }}</div>
+            <details><summary>{% translate "Legg inn oppsettnøkkelen manuelt" %}</summary><p>{% translate "Velg tidsbaserte koder (TOTP), seks sifre og 30 sekunder. Oppsettnøkkel:" %}</p><p><code class="two-factor-secret">{{ setup_secret }}</code></p></details>
+            <p>{% translate "Hold QR-koden og nøkkelen hemmelig. Oppsettet varer i ti minutter og er ikke aktivt før du bekrefter en kode." %}</p>
+            <h2>{% translate "2. Bekreft koden" %}</h2>
+            <form method="post" class="party-form">
+                {% csrf_token %}<input type="hidden" name="action" value="confirm">
+                {{ code_form.as_div }}
+                <button class="button button-primary" type="submit">{% translate "Aktiver tofaktorinnlogging" %}</button>
+            </form>
+        {% else %}
+            <p>{% translate "Du trenger en autentiseringsapp som lager tidsbaserte engangskoder på telefonen. Koden sendes ikke med e-post. Bekreft først passordet ditt; deretter får du en QR-kode og en oppsettnøkkel." %}</p>
+            <form method="post" class="party-form">
+                {% csrf_token %}<input type="hidden" name="action" value="begin">
+                {{ password_form.as_div }}
+                <button class="button button-primary" type="submit">{% translate "Begynn oppsett" %}</button>
+            </form>
+        {% endif %}
+    {% endif %}
+    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="button button-secondary" type="submit">{% translate "Logg ut" %}</button></form>
+</section>
+{% endblock %}

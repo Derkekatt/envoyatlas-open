@@ -1,0 +1,8 @@
+{
+  "Flåtekystene klargjøres før dette steget. Under «Plassering av navn, enheter og kyster» kan du flytte hvert kystmerke og åpne navngivingen. Uklare kystskiller må avklares manuelt.": "Fleet coasts are prepared before this step. Under ‘Name, unit and coast positions’, you can move each coast marker and open the naming controls. Ambiguous coast divisions need manual review.",
+  "Automatiske hærmerker ligger i den romslige delen av regionen. Flåtemerker ligger nær riktig kyst, et stykke innenfor kystlinjen. Manuelle plasseringer beholdes.": "Automatic army markers sit in the broad interior of the region. Fleet markers sit near the correct coast, a little inland from the shoreline. Your manual positions are preserved.",
+  "Kontroller kyster og navn": "Review coasts and names",
+  "Klargjør flåtekyster og plasseringer …": "Preparing fleet coasts and positions…",
+  "Kystene kunne ikke klargjøres. Kontroller lagringsmeldingen og prøv «Lagre utkast» igjen.": "The coasts could not be prepared. Check the save message and try ‘Save draft’ again.",
+  "Plasseringer og navn er lagret.": "Positions and names saved."
+}

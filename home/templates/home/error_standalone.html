@@ -1,0 +1,29 @@
+{% load static i18n %}<!doctype html>
+{% comment %}Rendered without a request (500) or for a request that may be broken (400), so it
+uses no context processors, no database and no links that need the request (9 December 2026).{% endcomment %}
+{% get_current_language as LANGUAGE_CODE %}
+<html lang="{{ LANGUAGE_CODE|default:'nb' }}" data-theme="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block error_heading %}{% endblock %} | EnvoyAtlas</title>
+    <link rel="stylesheet" href="{% static 'home/style.css' %}">
+    <link rel="stylesheet" href="{% static 'home/parties.css' %}">
+    <link rel="stylesheet" href="{% static 'home/theme.css' %}">
+    <script src="{% static 'home/pwa.js' %}" defer data-service-worker="/sw.js"></script>
+</head>
+<body class="app-shell party-shell">
+    <header class="topbar party-topbar"><a class="brand" href="/">EnvoyAtlas</a></header>
+    <main class="page-content party-page">
+        <section class="party-card error-page-card">
+            <p class="eyebrow">{% block error_code %}{% endblock %}</p>
+            <h1>{% block error_heading_again %}{% endblock %}</h1>
+            {% block error_text %}{% endblock %}
+            <div class="error-page-actions">
+                <a class="button button-primary" href="" data-reload-page>{% translate "Prøv igjen" %}</a>
+                <a class="button button-secondary" href="/">{% translate "Til forsiden" %}</a>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

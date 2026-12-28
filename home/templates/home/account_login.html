@@ -1,0 +1,17 @@
+{% extends 'home/party_base.html' %}{% load i18n %}
+{% block title %}{% translate "Logg inn | Diplomacy" %}{% endblock %}
+{% block content %}
+<section class="party-card party-account-card">
+    <p class="eyebrow">{% translate "KONTO" %}</p>
+    <h1>{% translate "Logg inn" %}</h1>
+    <form method="post" class="party-form">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        {{ form.as_div }}
+        <button class="button button-primary" type="submit">{% translate "Logg inn" %}</button>
+    </form>
+    {% if google_login_available %}<p class="google-login-choice"><a class="button button-secondary" href="{% url 'google_login_start' %}?next={{ next|urlencode }}">{% translate "Logg inn med Google" %}</a></p>{% endif %}
+    <p>{% translate "Ny her?" %} <a href="{% url 'register' %}?next={{ next|urlencode }}">{% translate "Opprett konto" %}</a>.</p>
+    <p><a href="{% url 'password_reset' %}">{% translate "Glemt passord?" %}</a></p>
+</section>
+{% endblock %}

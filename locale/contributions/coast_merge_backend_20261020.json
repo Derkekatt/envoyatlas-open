@@ -1,0 +1,21 @@
+{
+  "Den sammenslåtte kystens geometri har endret seg. Kontroller kystinndelingen på nytt før forbindelsene brukes.": "The merged coast's geometry has changed. Review the coast divisions before using its connections.",
+  "Sammenslåingen gir motstridende tilordninger i %(field)s. Avklar disse dataene før kystene kombineres.": "Merging the coasts creates conflicting assignments in %(field)s. Resolve these data before combining the coasts.",
+  "En lagret forbindelse har ugyldig format. Rett forbindelsen før kystene kombineres.": "A saved connection has an invalid format. Correct it before combining the coasts.",
+  "To forbindelser som blir slått sammen har ulike tilordnede data: %(source)s – %(target)s. Avklar konflikten først.": "Two connections being merged have different associated data: %(source)s – %(target)s. Resolve the conflict first.",
+  "En manuell forbindelseskorrigering er ugyldig. Rett korrigeringen før kystene kombineres.": "A manual connection override is invalid. Correct it before combining the coasts.",
+  "En forbindelse er både lagt til og fjernet manuelt etter sammenslåingen: %(source)s – %(target)s. Velg én korrigering før kystene kombineres.": "A connection would be both manually added and removed after merging: %(source)s – %(target)s. Choose one override before combining the coasts.",
+  "Manuelle forbindelseskorrigeringer har motstridende ekstra data. Avklar dem før kystene kombineres.": "Manual connection overrides have conflicting additional data. Resolve them before combining the coasts.",
+  "Velg en kystregion før du kombinerer flåtekyster.": "Select a coastal province before combining fleet coasts.",
+  "Velg minst to forskjellige flåtekyster og hvilken av dem som skal beholdes.": "Select at least two different fleet coasts and choose which one to retain.",
+  "Kystdelene passer ikke til de lagrede kystvalgene. Kontroller kystinndelingen og geometrien før kystene kombineres.": "The physical shore sections do not match the saved fleet coasts. Review the coast divisions and geometry before combining them.",
+  "Ekstra kartdata viser til en kyst som fjernes: %(field)s. Avklar tilordningen før sammenslåing.": "Additional map data refer to a coast being removed: %(field)s. Resolve the assignment before merging.",
+  "Regionen mangler lagret geometri. Kystene kan ikke kombineres.": "The province has no saved geometry. Its coasts cannot be combined.",
+  "Det tidligere flåtemerket ved (%(old_x)s, %(old_y)s) erstattes med merket fra valgt kyst ved (%(new_x)s, %(new_y)s) når du godtar sammenslåingen. Andre plasseringer beholdes.": "The previous fleet marker at (%(old_x)s, %(old_y)s) will be replaced by the chosen coast's marker at (%(new_x)s, %(new_y)s) when you accept the merger. Other positions are retained.",
+  "En flåte på den kombinerte kysten kan bruke forbindelsene fra alle kystdelene. Kontroller at dette er riktig kartregel; geometrien endres ikke.": "A fleet on the combined coast can use the connections of all its shore sections. Check that this is the intended map rule; the geometry is unchanged.",
+  "Regionen får ett vanlig flåtemerke og trenger ikke eget kystnavn. Kystnavnene og plasseringene for kyster som fjernes tas ut av dette utkastet.": "The province will have one standard fleet marker and will not need a separate coast name. Names and positions for removed coasts are removed from this draft.",
+  "Navnet og flåtemerket til valgt målkyst beholdes. Navn og merker for kyst-ID-er som fjernes tas ut av dette utkastet.": "The chosen target coast's name and fleet marker are retained. Names and markers for removed coast IDs are removed from this draft.",
+  "Lagrede startoppsett, ferdige kartversjoner og pågående partier beholder de opprinnelige kystene.": "Saved setups, completed map versions and ongoing games retain their original coasts.",
+  "Forhåndsvis kystsammenslåingen og bekreft det samme forslaget før du lagrer.": "Preview the coast merger and confirm the same proposal before saving.",
+  "Kystene har datakonflikter. Rett problemene i forhåndsvisningen før sammenslåing.": "The coasts have data conflicts. Resolve the problems shown in the preview before merging."
+}

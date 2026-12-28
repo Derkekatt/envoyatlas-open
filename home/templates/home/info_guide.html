@@ -1,0 +1,111 @@
+{% extends 'home/info_base.html' %}{% load i18n %}
+{% block info_section %} data-section="guides"{% endblock %}
+{% block title %}{% blocktranslate with site_name=site_name %}Slik fungerer EnvoyAtlas · {{ site_name }}{% endblocktranslate %}{% endblock %}
+{% block info_content %}
+{% comment %}22 Nov 2026: rewritten as a guide to playing: the rules in short sections, then how to give orders with the buttons around a unit on the map.{% endcomment %}
+<article class="party-card info-prose"><p class="eyebrow">{% translate "KORT VEILEDNING" %}</p><h1>{% translate "Slik fungerer EnvoyAtlas" %}</h1>
+<p class="info-lead">{% translate "Diplomacy er et strategispill uten terninger. Alle land gir ordre i hemmelighet, og så behandles alle ordrene samtidig. Hvordan det går, avhenger av planene dine og avtalene du gjør med de andre spillerne." %}</p>
+<nav class="info-toc" aria-label="{% translate "Innhold" %}"><ol>
+    <li><a href="#maal">{% translate "Målet med spillet" %}</a></li>
+    <li><a href="#brettet">{% translate "Kartet og enhetene" %}</a></li>
+    <li><a href="#runden">{% translate "Slik går en runde" %}</a></li>
+    <li><a href="#ordrene">{% translate "De fire ordrene" %}</a></li>
+    <li><a href="#gi-ordre">{% translate "Slik gir du ordre på kartet" %}</a></li>
+    <li><a href="#konflikter">{% translate "Hvem vinner en konflikt?" %}</a></li>
+    <li><a href="#retrett-bygging">{% translate "Retrett, bygging og SC" %}</a></li>
+    <li><a href="#resultat">{% translate "Etter behandlingen" %}</a></li>
+    <li><a href="#diplomati">{% translate "Diplomati og chat" %}</a></li>
+    <li><a href="#kart-partier">{% translate "Kart, startoppsett og partier" %}</a></li>
+    <li><a href="#varsler-app">{% translate "Varsler og app på mobilen" %}</a></li>
+</ol></nav>
+
+<h2 id="maal">{% translate "Målet med spillet" %}</h2>
+<p>{% translate "Hvert land starter med noen enheter og noen forsyningssentre (SC). Jo flere SC du eier, jo flere enheter kan du ha. Du vinner ved å oppfylle et av partiets seierskrav, som oftest å eie et bestemt antall SC. Kravene står i partiinformasjonen og i lederbordet ved siden av kartet." %}</p>
+
+<h2 id="brettet">{% translate "Kartet og enhetene" %}</h2>
+<p>{% translate "Kartet er delt i områder: land, kyst og hav. Hærer går på land og kyst. Flåter seiler på hav og langs kyster. Det kan bare stå én enhet i hvert område." %}</p>
+<p class="info-with-mark"><svg class="info-sc-mark" viewBox="-14 -14 28 28" aria-hidden="true" style="--sc-fill: #c0392b">{% include 'home/map_sc_star.html' %}</svg><span>{% translate "Et SC er merket med en liten hvit ring rundt en prikk i eierlandets farge. En hvit prikk betyr at senteret ikke har noen eier ennå. Hold musen over merket for å se hvem som eier det." %}</span></p>
+<p>{% translate "Noen kystområder har flere separate kyster, for eksempel en nordkyst og en sørkyst. En flåte står ved én av dem og kan bare seile videre langs den kysten." %}</p>
+
+<h2 id="runden">{% translate "Slik går en runde" %}</h2>
+<p>{% translate "Et helt parti kan vare gjennom mange spillår. Hvert år har to bevegelsesfaser, vår og høst. Etter en bevegelse kommer en retrettfase hvis noen enheter ble jaget ut. Etter høsten kommer vinteren, da landene bygger eller fjerner enheter. Faser der ingen trenger å gjøre noe, hoppes over." %}</p>
+<p>{% translate "Alle gir ordre i hemmelighet før fristen. Ordrene behandles samtidig når fristen går ut, eller tidligere hvis alle har trykket «Jeg er klar» og partiet tillater det. Ingen ser de andres ordre før de er behandlet." %}</p>
+
+<h2 id="ordrene">{% translate "De fire ordrene" %}</h2>
+<dl class="info-terms">
+    <dt>{% translate "Hold" %}</dt><dd>{% translate "Enheten blir stående og forsvarer området sitt." %}</dd>
+    <dt>{% translate "Flytt" %}</dt><dd>{% translate "Enheten prøver å flytte til et naboområde." %}</dd>
+    <dt>{% translate "Støtt" %}</dt><dd>{% translate "Enheten hjelper en annen enhet, din egen eller et annet lands, med å holde eller med å flytte. Den kan bare støtte inn i et område den selv kunne ha flyttet til. Enheten som støtter, blir stående." %}</dd>
+    <dt>{% translate "Konvoi" %}</dt><dd>{% translate "En flåte på havet kan frakte en hær over sjøen. Hæren får ordren «Flytt med konvoi», og hver flåte på veien får ordren «Konvoier hær». Flere flåter etter hverandre kan frakte hæren lenger." %}</dd>
+</dl>
+
+<h2 id="gi-ordre">{% translate "Slik gir du ordre på kartet" %}</h2>
+<p>{% translate "Klikk en av enhetene dine. Knapper med det enheten kan gjøre, dukker opp rundt den. Velg en handling, og klikk så på kartet." %}</p>
+<figure class="guide-ring-demo">
+    <div class="guide-ring-stage" role="img" aria-label="{% translate "En hær med knappene Hold, Flytt, Støtt og Flytt med konvoi rundt seg" %}">
+        <span class="guide-ring-unit"><svg viewBox="-10 -10 20 20" aria-hidden="true"><path d="M -7 -8 L 7 -8 L 7 1 Q 6 6 0 9 Q -6 6 -7 1 Z" fill="#c0392b" stroke="#172d2b" stroke-width="1.1" stroke-linejoin="round"/><path d="M -3 -3 L 3 3 M 3 -3 L -3 3" fill="none" stroke="#fff" stroke-width="1.5"/></svg></span>
+        <span class="guide-ring-button" data-place="top" data-tone="move"><svg viewBox="-10 -10 20 20" aria-hidden="true"><circle r="5.6" fill="none" stroke="currentColor" stroke-width="2.3"/></svg>{% translate "Hold" %}</span>
+        <span class="guide-ring-button" data-place="right" data-tone="move"><svg viewBox="-10 -10 20 20" aria-hidden="true"><path d="M-7 0H5M1-4.5 5.5 0 1 4.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>{% translate "Flytt" %}</span>
+        <span class="guide-ring-button" data-place="bottom" data-tone="support"><svg viewBox="-10 -10 20 20" aria-hidden="true"><path d="M-7 0H3.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-dasharray="2.6 2.2" stroke-linecap="round"/><path d="M1-4.5 5.5 0 1 4.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>{% translate "Støtt" %}</span>
+        <span class="guide-ring-button" data-place="left" data-tone="convoy"><svg viewBox="-10 -10 20 20" aria-hidden="true"><path d="M-7-2.5H5M1-7 5.5-2.5 1 2" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M-8 5.5q2-2.4 4 0t4 0 4 0 4 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>{% translate "Flytt med konvoi" %}</span>
+    </div>
+    <figcaption>{% translate "Slik ser valgene ut rundt en hær ved kysten." %}</figcaption>
+</figure>
+<ol class="info-steps">
+    <li><strong>{% translate "Hold" %}:</strong> {% translate "ordren lagres med en gang." %}</li>
+    <li><strong>{% translate "Flytt" %}:</strong> {% translate "områdene enheten kan flytte til, blir markert. Klikk området den skal til." %}</li>
+    <li><strong>{% translate "Støtt" %}:</strong> {% translate "klikk enheten du vil hjelpe. Klikk så området den skal flytte til, eller klikk den samme enheten igjen for å støtte at den holder." %}</li>
+    <li><strong>{% translate "Konvoi" %}:</strong> {% translate "velg flåten, trykk «Konvoier hær», klikk hæren og deretter kysten den skal til. Hæren selv må få ordren «Flytt med konvoi»." %}</li>
+    <li>{% translate "Har et område flere kyster, kommer det en knapp for hver kyst." %}</li>
+</ol>
+<p>{% translate "En linje nederst på kartet sier hva du skal klikke. «Tilbake» angrer det siste valget, og «Avbryt» eller Esc avbryter handlingen. Klikker du et annet sted på kartet, lukkes knappene." %}</p>
+<p>{% translate "Ordren lagres med en gang og vises som en pil på kartet og i listen «Dine lagrede ordre». Du kan endre den så ofte du vil før fristen: klikk enheten igjen og velg en ny handling, eller trykk «Slett ordren». En enhet uten ordre holder." %}</p>
+<p>{% translate "Når du er ferdig, trykker du «Jeg er klar». Du kan angre så lenge fasen ikke er behandlet." %}</p>
+<p class="info-tip">{% translate "Listen ved siden av kartet har de samme valgene. Den er nyttig når enheter er små eller står tett, og med tastaturet: Tab og Enter velger en enhet, og Esc går tilbake. Du kan også bruke «Ordre uten kart»." %}</p>
+
+<h2 id="konflikter">{% translate "Hvem vinner en konflikt?" %}</h2>
+<ul>
+    <li>{% translate "Hver enhet har styrke én. Hver støtte som gjelder, gir én ekstra." %}</li>
+    <li>{% translate "Den sterkeste flyttingen inn i et område vinner. Er de sterkeste like sterke, står alle stille. Det kalles stand-off." %}</li>
+    <li>{% translate "En flytting som er sterkere enn enheten som står i området, jager den ut. Enheten som blir jaget ut, må trekke seg tilbake." %}</li>
+    <li>{% translate "En støtte brytes hvis enheten som støtter, blir angrepet. Unntaket er et angrep fra området støtten er rettet mot: det bryter bare støtten hvis det jager ut enheten som støtter." %}</li>
+    <li>{% translate "Et land kan aldri jage ut sin egen enhet. Støtte fra deg teller heller ikke når den ville jaget ut en av dine egne enheter." %}</li>
+</ul>
+
+<h2 id="retrett-bygging">{% translate "Retrett, bygging og SC" %}</h2>
+<p>{% translate "Retrett: en enhet som er jaget ut, kan flytte til et ledig naboområde, men ikke dit angrepet kom fra og ikke til et område der det ble stand-off. Får den ingen gyldig retrett, eller ingen ordre, fjernes den. Trekker to enheter seg tilbake til samme område, fjernes begge." %}</p>
+<p>{% translate "SC skifter eier først etter høsten, etter retrettene. Da eier landet som står i senteret, det. Et stripete senter på kartet er besatt av et annet land, men ikke erobret ennå." %}</p>
+<p>{% translate "Om vinteren sammenlignes antall SC med antall enheter. Har du flere SC enn enheter, kan du bygge nye enheter i egne, ledige hjemområder som er SC: klikk området og velg «Bygg hær» eller «Bygg flåte». Har du færre SC enn enheter, må du fjerne enheter." %}</p>
+<p>{% translate "Noen partier bruker coring, som lar deg gjøre et erobret SC til et sted der du kan bygge. Reglene står i partiinformasjonen." %}</p>
+
+<h2 id="resultat">{% translate "Etter behandlingen" %}</h2>
+<p>{% translate "Når en fase er behandlet, viser kartet hva som skjedde: «Før», «Vis ordre» og «Etter». Klikk en pil eller en enhet for å lese utfallet. Under «Tidligere faser» finner du alle tidligere faser og ordrene i dem." %}</p>
+
+<h2 id="diplomati">{% translate "Diplomati og chat" %}</h2>
+<p>{% translate "Diplomati er halve spillet. Bruk partichatten og private samtaler til å lage avtaler. Avtaler er ikke bindende, og ordrene er hemmelige til de behandles." %}</p>
+<p>{% translate "Partichat er for deltakerne. Private samtaler og kontaktforespørsler brukes til diskusjon og planlegging. Tilskuere får ikke automatisk innsyn i hemmelige ordre eller private samtaler. Vær saklig mot andre spillere, og bruk rapportering ved misbruk." %}</p>
+
+<h2 id="kart-partier">{% translate "Kart, startoppsett og partier" %}</h2>
+<p>{% translate "I" %} <a href="{% url 'workshop' %}">{% translate "kartverkstedet" %}</a> {% translate "importerer du et bilde og redigerer regioner, navn, terreng, forsyningssentre (SC) og forbindelser. Et grunnkart sier hvor hærer og flåter kan bevege seg. Det har ikke spillere eller startenheter. «Fullfør kart» kontrollerer kartet og lagrer en godkjent versjon." %}</p>
+<p>{% translate "Et" %} <a href="{% url 'setup_list' %}">{% translate "startoppsett" %}</a> {% translate "bruker en godkjent kartversjon og definerer land, hjemområder, eierskap og tillatte startplasser. Flere oppsett kan bruke samme kart, og samme startoppsett kan brukes i flere partier. Tidsfrister, tilgang og seiersvilkår velges separat når hvert parti opprettes." %}</p>
+<p>{% translate "Opprett et parti med" %} <a href="{% url 'party_menu' %}">{% translate "Partioppretter" %}</a>{% translate ", eller finn en ledig plass under" %} <a href="{% url 'party_find' %}">{% translate "Finn parti" %}</a>{% translate ". Der velger spillere land og eventuelle startplasseringer etter partiets innstillinger. Passordbeskyttelse, tidsfrister og seier avgjøres av partiinnstillingene. Et parti bruker låste kopier av kart og oppsett; senere redigering i verkstedet endrer ikke brettet midt i spillet." %}</p>
+<h2 id="varsler-app">{% translate "Varsler og app på mobilen" %}</h2>
+<p>{% translate "På" %} <a href="{% url 'account_notifications' %}">{% translate "Konto → Varsler" %}</a> {% translate "velger du hva du vil få beskjed om: når partiet starter, når det er din tur, før fristen går ut, når partiet er ferdig, uleste meldinger i chatten og forespørsler. Varslene kan komme på e-post, på telefonen og i nettleseren." %}</p>
+<p>{% translate "Påminnelsen om fristen kommer når en sjettedel av fasen gjenstår, høyst 3 timer før, og bare hvis du mangler ordre. Varslene sier bare hvilket parti og hvilken fase det gjelder, aldri hva noen skriver eller hvilke ordre de gir." %}</p>
+<h3>{% translate "Android og PC" %}</h3>
+<ol>
+    <li>{% translate "Åpne envoyatlas.site i Chrome eller Edge." %}</li>
+    <li>{% translate "Trykk «Installer» i banneret på forsiden, eller åpne nettleserens meny og velg «Installer app» eller «Legg til på startskjermen»." %}</li>
+    <li>{% translate "Åpne EnvoyAtlas, gå til Konto → Varsler og trykk «Slå på varsler på denne enheten». Svar «Tillat» når telefonen spør." %}</li>
+</ol>
+<h3>{% translate "iPhone og iPad" %}</h3>
+<ol>
+    <li>{% translate "Åpne envoyatlas.site i Safari." %}</li>
+    <li>{% translate "Trykk Del-knappen og velg «Legg til på Hjem-skjerm»." %}</li>
+    <li>{% translate "Åpne EnvoyAtlas fra Hjem-skjermen, gå til Konto → Varsler og slå på varsler. Det krever iOS 16.4 eller nyere." %}</li>
+</ol>
+<p>{% translate "Vil du ikke lenger ha varsler på en enhet, trykker du «Slå av på denne enheten» eller fjerner enheten på Konto → Varsler. Appen er den samme nettsiden, så alt du gjør der, gjelder også på PC-en." %}</p>
+
+<p>{% translate "Trenger du hjelp med noe konkret?" %} <a href="{% url 'support_home' %}">{% translate "Kontakt support" %}</a> {% translate "og oppgi hvilket kart eller parti det gjelder, uten å dele passord eller hemmelige ordre." %}</p>
+</article>
+{% endblock %}

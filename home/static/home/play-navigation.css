@@ -1,0 +1,25 @@
+.play-page-navigation {
+    align-items: center;
+    justify-content: flex-end;
+    max-width: 39rem;
+}
+.play-page-navigation .button {
+    text-align: center;
+}
+.play-simple-orders .party-form {
+    max-width: 38rem;
+}
+.play-simple-orders > ul {
+    display: grid;
+    gap: .75rem;
+    padding-left: 1.25rem;
+}
+@media (max-width: 700px) {
+    .play-page-navigation {
+        justify-content: flex-start;
+        max-width: none;
+    }
+    .play-page-navigation .button {
+        flex: 1 1 auto;
+    }
+}

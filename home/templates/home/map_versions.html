@@ -1,0 +1,53 @@
+{% extends 'home/party_base.html' %}{% load i18n %}
+{% comment %}Saved versions of one map in the map workshop on the PC (16 December 2026, home/desktop_version_views.py).{% endcomment %}
+{% block title %}{% blocktranslate with name=map_template.name %}Tidligere versjoner av {{ name }}{% endblocktranslate %} {% translate "· Diplomacy" %}{% endblock %}
+{% block main_class %} map-versions-page{% endblock %}
+
+{% block content %}
+<section class="page-intro">
+    <div>
+        <p class="eyebrow">{% translate "KARTVERKSTEDET PÅ PC-EN" %}</p>
+        <h1>{% blocktranslate with name=map_template.name %}Tidligere versjoner av {{ name }}{% endblocktranslate %}</h1>
+        <p>{% blocktranslate %}Programmet tar vare på kartet mens du jobber: før den første endringen, før bildeimport og regionredigering, og ellers høyst hvert {{ interval_minutes }}. minutt mens du lagrer. De {{ keep_automatic }} nyeste automatiske versjonene beholdes. Versjoner du lagrer selv, slettes aldri.{% endblocktranslate %}</p>
+        <p>{% translate "Når du gjenoppretter en versjon, tas kartet slik det er nå, vare på først. Navnet på kartet og startoppsettene endres ikke." %}</p>
+    </div>
+    <div class="editor-intro-actions">
+        <a class="button button-secondary" href="{% url 'map_editor' map_id=map_template.id %}">{% translate "Tilbake til kartet" %}</a>
+    </div>
+</section>
+
+<section class="create-section map-versions-new">
+    <h2>{% translate "Lagre kartet slik det er nå" %}</h2>
+    <p class="field-note">{% blocktranslate %}Nå: versjon {{ current_version }}, antall regioner: {{ current_regions }}.{% endblocktranslate %}</p>
+    <form class="map-versions-form" method="post" action="{% url 'map_version_create' map_id=map_template.id %}">{% csrf_token %}
+        <label for="map-version-label">{% translate "Navn på versjonen (valgfritt)" %}</label>
+        <div class="map-versions-row">
+            <input id="map-version-label" name="label" maxlength="{{ label_length }}" autocomplete="off" placeholder="{% translate "For eksempel «Før jeg slo sammen øyene»" %}">
+            <button class="button button-primary" type="submit">{% translate "Lagre versjon" %}</button>
+        </div>
+    </form>
+</section>
+
+<section class="create-section map-versions-list" aria-labelledby="map-versions-heading">
+    <h2 id="map-versions-heading">{% translate "Versjoner" %}</h2>
+    {% if versions %}
+    <div class="map-versions-scroll">
+        <table class="map-versions-table">
+            <thead><tr><th scope="col">{% translate "Lagret" %}</th><th scope="col">{% translate "Type" %}</th><th scope="col">{% translate "Regioner" %}</th><th scope="col"><span class="sr-only">{% translate "Gjenopprett" %}</span></th></tr></thead>
+            <tbody>
+            {% for item in versions %}
+                <tr data-version-id="{{ item.id }}" data-version-kind="{{ item.kind }}"{% if item.current %} data-version-current{% endif %}>
+                    <td><time datetime="{{ item.saved_at|date:'c' }}">{{ item.saved_at }}</time><br><small class="field-note">{% if item.recent %}{% translate "nå nettopp" %}{% else %}{% blocktranslate with ago=item.saved_at|timesince %}for {{ ago }} siden{% endblocktranslate %}{% endif %}</small></td>
+                    <td>{% if item.label %}{% blocktranslate with kind=item.kind_name label=item.label %}{{ kind }}: «{{ label }}»{% endblocktranslate %}{% else %}{{ item.kind_name }}{% endif %}{% if item.current %}<br><small class="field-note">{% translate "Slik kartet er nå." %}</small>{% endif %}{% if item.name and item.name != map_template.name %}<br><small class="field-note">{% blocktranslate with name=item.name %}Kartet het da «{{ name }}».{% endblocktranslate %}</small>{% endif %}</td>
+                    <td>{{ item.regions }}</td>
+                    <td>{% if not item.current %}<form method="post" action="{% url 'map_version_restore' map_id=map_template.id version_id=item.id %}">{% csrf_token %}<button class="button button-secondary" type="submit">{% translate "Gjenopprett" %}</button></form>{% endif %}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="empty-state">{% translate "Ingen versjoner ennå. Den første lagres når du endrer kartet, eller nå med knappen ovenfor." %}</p>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,18 @@
+[
+  {
+    "msgid": "%(count)s region endret.",
+    "msgid_plural": "%(count)s regioner endret.",
+    "msgstr": [
+      "%(count)s region changed.",
+      "%(count)s regions changed."
+    ]
+  },
+  {
+    "msgid": "%(count)s region kan ikke ha SC og ble hoppet over.",
+    "msgid_plural": "%(count)s regioner kan ikke ha SC og ble hoppet over.",
+    "msgstr": [
+      "%(count)s region cannot have an SC and was skipped.",
+      "%(count)s regions cannot have an SC and were skipped."
+    ]
+  }
+]

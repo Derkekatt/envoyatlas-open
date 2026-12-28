@@ -1,0 +1,7 @@
+{% extends 'home/error_page.html' %}{% load i18n %}
+{% block error_title %}{% translate "Siden var for gammel" %}{% endblock %}
+{% block error_code %}403{% endblock %}
+{% block error_heading %}{% translate "Siden var for gammel" %}{% endblock %}
+{% block error_text %}<p>{% translate "Siden hadde ligget åpen lenge, eller du har logget inn eller ut i et annet vindu. Derfor ble ingenting sendt. Trykk «Prøv igjen» for å hente siden på nytt." %}</p>
+{% if cookie_missing %}<p>{% translate "Skjer det igjen, må nettleseren tillate informasjonskapsler (cookies) for EnvoyAtlas." %}</p>{% endif %}{% endblock %}
+{% block error_actions %}<a class="button button-primary" href="{{ retry_url }}">{% translate "Prøv igjen" %}</a>{% endblock %}

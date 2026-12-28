@@ -1,0 +1,28 @@
+{% extends 'home/info_base.html' %}{% load i18n %}
+{% block title %}{% blocktranslate with site_name=site_name %}Om EnvoyAtlas · {{ site_name }}{% endblocktranslate %}{% endblock %}
+{% block info_content %}
+<article class="party-card info-prose legal-page">
+<p class="eyebrow">{% translate "OM OSS" %}</p>
+<h1>{% translate "Om EnvoyAtlas" %}</h1>
+<p>{% translate "EnvoyAtlas er en gratis nettside for å spille strategispill i Diplomacy-stil på nett. Du kan lage egne kart og startoppsett, spille partier med venner og se offentlige partier." %}</p>
+<p>{% translate "Siden er et ikke-kommersielt hobbyprosjekt fra Norge og er fortsatt i beta. Den har ingen reklame, og vi selger ikke data." %}</p>
+
+{% if community_links %}<h2>{% translate "Følg oss" %}</h2>
+<p>{% translate "Nyheter, videoer og andre spillere finner du her:" %}</p>
+<ul class="community-links-list" data-community-about>{% for link in community_links %}<li><a href="{{ link.url }}" target="_blank" rel="noopener noreferrer">{% include 'home/community_icon.html' %}{{ link.name }}</a> – {{ link.about }}</li>{% endfor %}</ul>
+{% endif %}<h2>{% translate "Kontakt" %}</h2>
+<ul>
+<li>{% translate "Spørsmål og hjelp:" %} <a href="{% url 'support_home' %}">{% translate "supportskjemaet" %}</a> {% translate "eller" %} <a href="mailto:{{ contact_email }}">{{ contact_email }}</a></li>
+<li>{% translate "Misbruk og upassende innhold:" %} <a href="{% url 'info_reporting' %}">{% translate "slik rapporterer du" %}</a></li>
+<li>{% translate "Sikkerhetsfeil: send en beskrivelse til e-postadressen over, så svarer vi så raskt vi kan. Kontaktinformasjonen står også i" %} <a href="{% url 'security_txt' %}">security.txt</a></li>
+</ul>
+
+<h2>{% translate "Teknikk og rettigheter" %}</h2>
+<ul>
+{% if source_code_url %}<li data-source-code>{% translate "Koden til EnvoyAtlas er åpen. Du kan lese den, bruke den og foreslå endringer på" %} <a href="{{ source_code_url }}" target="_blank" rel="noopener noreferrer">GitHub</a>.</li>
+{% endif %}<li>{% translate "Spillreglene beregnes med godip, et bibliotek med åpen kildekode." %}</li>
+<li>{% translate "Diplomacy er et varemerke som tilhører Hasbro. EnvoyAtlas er ikke tilknyttet, sponset eller godkjent av Hasbro eller Avalon Hill." %}</li>
+</ul>
+<div class="party-actions"><a class="button button-secondary" href="{% url 'info_privacy' %}">{% translate "Personvernerklæring" %}</a><a class="button button-secondary" href="{% url 'info_terms' %}">{% translate "Brukervilkår" %}</a><a class="button button-primary" href="{% url 'info_guide' %}">{% translate "Slik fungerer EnvoyAtlas" %}</a></div>
+</article>
+{% endblock %}

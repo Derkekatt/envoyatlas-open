@@ -1,0 +1,3 @@
+[
+  {"msgid": "Linjen har %(count)s punkt. Trykk «Oppdater kartkopien» når den går tvers over regionen.", "msgid_plural": "Linjen har %(count)s punkter. Trykk «Oppdater kartkopien» når den går tvers over regionen.", "msgstr": ["The line has %(count)s point. Press ‘Update map copy’ when it goes right across the region.", "The line has %(count)s points. Press ‘Update map copy’ when it goes right across the region."]}
+]

@@ -1,0 +1,19 @@
+{
+  "Eksporter ett valgt kart med ferdige versjoner og ett startoppsett, uten kontoer eller partier.": "Export one selected map, its approved versions and one starting setup, without accounts or games.",
+  "Importer en innholdspakke til en eksisterende eier. Eksisterende innhold overskrives aldri.": "Import a content package for an existing owner. Existing content is never overwritten.",
+  "Eksisterende brukernavn som skal eie det importerte innholdet.": "Existing username that will own the imported content.",
+  "Ta også med det private originalbildet. Bildet blir ikke en offentlig nettadresse.": "Also include the private source image. This does not create a public image URL.",
+  "Fjern bare det uendrede Øyriket-eksemplet fra migrering 0002 dersom ingen data viser til det.": "Remove only the unchanged Øyriket example from migration 0002 if no data refers to it.",
+  "Innholdspakken er skrevet. Ingen kontoer, partier eller innloggingsdata er tatt med.": "The content package has been written. It contains no accounts, games or sign-in data.",
+  "Innholdspakken kunne ikke skrives. Velg en ny fil i en eksisterende mappe.": "The content package could not be written. Choose a new file in an existing folder.",
+  "Innholdspakken kunne ikke leses. Ingen data er importert.": "The content package could not be read. No data has been imported.",
+  "Importen ble avbrutt fordi data er endret. Ingen eksisterende data er overskrevet.": "The import was cancelled because data has changed. No existing data has been overwritten.",
+  "Importert: ett kart, %(versions)s ferdige kartversjoner og ett startoppsett. Eier: %(owner)s.": "Imported: one map, %(versions)s approved map versions and one starting setup. Owner: %(owner)s.",
+  "Velg en eksisterende, aktiv brukerkonto som eier. Ingen konto opprettes av importen.": "Choose an existing, active account as owner. The import does not create an account.",
+  "Innholdspakken er ugyldig eller ufullstendig. Ingen data er importert.": "The content package is invalid or incomplete. No data has been imported.",
+  "Velg et eksisterende kart og startoppsettet som hører til akkurat dette kartet.": "Choose an existing map and the starting setup that belongs to that exact map.",
+  "Originalbildet må være PNG eller JPG for å tas med i innholdspakken.": "The source image must be PNG or JPG to include it in the content package.",
+  "Originalbildet kunne ikke leses. Ingen innholdspakke er skrevet.": "The source image could not be read. No content package has been written.",
+  "Øyriket-eksemplet er endret eller har referanser. Det blir ikke slettet.": "The Øyriket example has been changed or is referenced by other data. It will not be deleted.",
+  "En ID i innholdspakken finnes allerede. Eksisterende kart, versjoner og startoppsett overskrives ikke.": "An ID in the content package already exists. Existing maps, versions and starting setups are not overwritten."
+}

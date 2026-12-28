@@ -1,0 +1,21 @@
+{% extends 'home/party_base.html' %}{% load i18n %}
+{% block title %}{% translate "Administrasjon og moderering" %}{% endblock %}
+{% block content %}<section class="party-card">
+<p class="eyebrow">{% translate "ADMINISTRASJON" %}</p><h1>{% translate "Moderering og support" %}</h1>
+<p>{% translate "Rapporter er påstander som skal vurderes. Bløffing og brutte allianser er vanlige deler av Diplomacy og skal ikke automatisk behandles som juks." %}</p>
+<div class="party-actions">
+{% if may_review_reports %}<a class="button button-primary" href="{% url 'moderation_reports' %}">{% translate "Rapporter" %}</a>{% endif %}
+{% if may_handle_support %}<a class="button button-secondary" href="{% url 'support_admin' %}">{% translate "Supporthenvendelser" %}</a>{% endif %}
+{% if may_administer %}
+<a class="button button-secondary" href="{% url 'moderation_sanctions' %}">{% translate "Tiltak og historikk" %}</a>
+<a class="button button-secondary" href="{% url 'moderation_parties' %}">{% translate "Administratorverktøy for partier" %}</a>
+<a class="button button-secondary" href="{% url 'moderation_cosmetics' %}">{% translate "Kosmetikk" %}</a>
+<a class="button button-secondary" href="{% url 'moderation_support_us' %}">{% translate "Støtt oss" %}</a>
+<a class="button button-secondary" href="{% url 'moderation_community_links' %}">{% translate "Lenker til fellesskapet" %}</a>
+<a class="button button-secondary" href="{% url 'moderation_statistics' %}">{% translate "Statistikk" %}</a>
+<a class="button button-secondary" href="{% url 'site_email_settings' %}">{% translate "E-postinnstillinger" %}</a>
+<a class="button button-secondary" href="{% url 'info_videos_manage' %}">{% translate "Instruksjonsvideoer" %}</a>
+<a class="button button-secondary" href="{% url 'admin:index' %}">{% translate "Avansert administrasjon" %}</a>
+{% endif %}</div>
+<p>{% translate "Partiverktøyene gir ikke tilgang til hemmelige ordre. Chatbevis åpnes bare gjennom en konkret rapport med avgrenset dokumentasjon og tilgangslogg." %}</p>
+</section>{% endblock %}

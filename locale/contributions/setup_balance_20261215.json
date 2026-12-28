@@ -1,0 +1,23 @@
+{
+  "%(first)s og %(second)s har farger som er vanskelige å skille.": "%(first)s and %(second)s have colours that are hard to tell apart.",
+  "%(nation)s har bare ett nøytralt SC innen to trekk.": "%(nation)s has only one neutral supply centre within two moves.",
+  "%(nation)s har en farge som ligner nøytralt land eller hav.": "%(nation)s has a colour that looks like neutral land or sea.",
+  "%(nation)s har ingen nøytrale SC innen to trekk.": "%(nation)s has no neutral supply centres within two moves.",
+  "Balanse og farger": "Balance and colours",
+  "Flere par med farger som er vanskelige å skille: %(count)s.": "More pairs with colours that are hard to tell apart: %(count)s.",
+  "Foreslå farger": "Suggest colours",
+  "Gi alle landene nye farger? Land i nærheten av hverandre får farger som er lette å skille. Ingenting lagres før du trykker Lagre utkast.": "Give all the powers new colours? Powers near each other get colours that are easy to tell apart. Nothing is saved until you press Save draft.",
+  "Gi landene hjemmesentre for å se balansen.": "Give the powers home centres to see the balance.",
+  "Gir hvert land en farge som skiller seg tydelig fra landene i nærheten. Du kan endre fargene etterpå.": "Gives each power a colour that stands out clearly from the powers nearby. You can change the colours afterwards.",
+  "Hjemmesentre": "Home centres",
+  "Hjemmesentre som grenser til": "Home centres bordering",
+  "Legg til minst to land først.": "Add at least two powers first.",
+  "Nye farger er valgt. Trykk Lagre utkast for å beholde dem.": "New colours have been chosen. Press Save draft to keep them.",
+  "Nøytrale SC innen to trekk": "Neutral supply centres within two moves",
+  "Nøytrale SC nærmest landet": "Neutral supply centres nearest the power",
+  "Nøytrale SC: %(neutral)s. Land: %(nations)s. Nøytrale SC nærmest hvert land, i snitt: %(share)s.": "Neutral supply centres: %(neutral)s. Powers: %(nations)s. Neutral supply centres nearest each power, on average: %(share)s.",
+  "Par av land med hjemmesentre som grenser til hverandre: %(count)s. De møtes i første trekk (se tabellen).": "Pairs of powers whose home centres border each other: %(count)s. They meet on the first move (see the table).",
+  "Råd, ikke krav: hvert land bør ha minst to nøytrale SC innen to trekk, og hjemmesentrene til to land bør helst ikke grense til hverandre. Land som møtes tidlig, bør ha farger som er lette å skille.": "Advice, not rules: every power should have at least two neutral supply centres within two moves, and the home centres of two powers should preferably not border each other. Powers that meet early should have colours that are easy to tell apart.",
+  "Spillbart land": "Power",
+  "Vis tallene for hvert land": "Show the figures for each power"
+}

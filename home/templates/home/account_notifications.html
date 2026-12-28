@@ -1,0 +1,62 @@
+{% extends 'home/party_base.html' %}{% load i18n static %}
+{% block title %}{% translate "Varsler | EnvoyAtlas" %}{% endblock %}
+{% block content %}
+<section class="party-card party-account-card notification-settings">
+    <p class="eyebrow">{% translate "KONTO" %}</p>
+    <h1>{% translate "Varsler" %}</h1>
+    <p>{% translate "Velg hva du vil få beskjed om. Varslene sier bare hvilket parti og hvilken fase det gjelder, aldri hva noen skriver i chatten eller hvilke ordre de gir." %}</p>
+
+    <form method="post" action="{% url 'account_notifications' %}">
+        {% csrf_token %}
+        <table class="notification-choices">
+            <thead><tr><th scope="col">{% translate "Hendelse" %}</th><th scope="col">{% translate "E-post" %}</th><th scope="col">{% translate "Telefon og nettleser" %}</th>{% if discord %}<th scope="col">{% translate "Discord" %}</th>{% endif %}</tr></thead>
+            <tbody>
+            {% for row in rows %}
+                <tr>
+                    <th scope="row">{{ row.label }}</th>
+                    <td><input type="checkbox" name="{{ row.kind }}-email" aria-label="{% blocktranslate with label=row.label %}E-post: {{ label }}{% endblocktranslate %}"{% if row.email %} checked{% endif %}{% if not has_email %} disabled{% endif %}></td>
+                    <td><input type="checkbox" name="{{ row.kind }}-push" aria-label="{% blocktranslate with label=row.label %}Telefon og nettleser: {{ label }}{% endblocktranslate %}"{% if row.push %} checked{% endif %}></td>
+                    {% if discord %}<td><input type="checkbox" name="{{ row.kind }}-discord" aria-label="{% blocktranslate with label=row.label %}Discord: {{ label }}{% endblocktranslate %}"{% if row.discord %} checked{% endif %}></td>{% endif %}
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        {% if discord %}<p class="field-note">{% translate "Discord-varsler kommer som direktemelding fra EnvoyAtlas-boten. I partier som spilles på Discord, kommer nye faser og frister i ordrekanalen din på serveren." %}</p>{% endif %}
+        {% if not has_email %}<p class="field-note">{% translate "Kontoen har ingen e-postadresse, så bare varsler på telefonen og i nettleseren kan brukes." %}</p>{% endif %}
+        <p class="field-note">{% translate "Påminnelsen om fristen kommer når en sjettedel av fasen gjenstår, minst 10 minutter og høyst 3 timer før. Med 24 timer per fase kommer den 3 timer før. Meldinger i chatten varsles bare hvis du ikke har lest dem etter et par minutter." %}</p>
+        <button class="button button-primary" type="submit">{% translate "Lagre varsler" %}</button>
+    </form>
+
+    <section class="notification-devices" aria-labelledby="devices-heading" data-push
+             data-public-key="{{ vapid_public_key }}" data-subscribe-url="{% url 'push_subscribe' %}"
+             data-remove-url="{% url 'push_remove' %}" data-test-url="{% url 'push_test' %}">
+        <h2 id="devices-heading">{% translate "Varsler på denne enheten" %}</h2>
+        {% if push_available %}
+            <p data-push-status role="status">{% translate "Trykk knappen, og svar «Tillat» når nettleseren spør." %}</p>
+            <p class="field-note" data-push-ios hidden>{% translate "På iPhone og iPad: legg først EnvoyAtlas på Hjem-skjermen (Del-knappen → «Legg til på Hjem-skjerm»), åpne den derfra og slå på varsler her." %}</p>
+            <p class="field-note" data-push-unsupported hidden>{% translate "Denne nettleseren kan ikke vise varsler fra nettsider. Prøv en annen nettleser, eller bruk e-post." %}</p>
+            <div class="party-actions">
+                <button type="button" class="button button-primary" data-push-enable>{% translate "Slå på varsler på denne enheten" %}</button>
+                <button type="button" class="button button-secondary" data-push-test hidden>{% translate "Send en prøve" %}</button>
+                <button type="button" class="button button-secondary" data-push-disable hidden>{% translate "Slå av på denne enheten" %}</button>
+                <button type="button" class="button button-secondary" data-install-app hidden>{% translate "Installer EnvoyAtlas som app" %}</button>
+            </div>
+        {% else %}
+            <p>{% translate "Varsler på telefonen og i nettleseren er ikke slått på for nettstedet ennå. E-post virker." %}</p>
+        {% endif %}
+        {% if devices %}
+            <h3>{% translate "Enheter som får varsler" %}</h3>
+            <ul class="notification-device-list">
+            {% for device in devices %}
+                <li>
+                    <span>{{ device.label|default:_("Ukjent enhet") }} · {% blocktranslate with date=device.created_at|date:"d.m.Y" %}slått på {{ date }}{% endblocktranslate %}</span>
+                    <form method="post" action="{% url 'push_remove' %}">{% csrf_token %}<input type="hidden" name="device" value="{{ device.pk }}"><button type="submit" class="button button-secondary">{% translate "Fjern" %}</button></form>
+                </li>
+            {% endfor %}
+            </ul>
+        {% endif %}
+    </section>
+    <p><a href="{% url 'account' %}">{% translate "Tilbake til kontoen" %}</a></p>
+</section>
+{% endblock %}
+{% block party_scripts %}<script src="{% static 'home/notifications.js' %}" defer></script>{% endblock %}

@@ -1,0 +1,144 @@
+/* The box is an editing overlay; it must never become a selectable map part. */
+#geometry-preview-svg.geometry-box-selection-enabled {
+    cursor: crosshair;
+}
+
+#geometry-preview-svg.geometry-box-selection-enabled [data-candidate-id],
+#geometry-preview-svg.geometry-box-selection-enabled [data-region-id] {
+    cursor: crosshair;
+}
+
+#geometry-preview-svg.is-box-selecting {
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.geometry-selection-box {
+    fill: rgb(38 110 189 / 14%);
+    stroke: #246abd;
+    stroke-width: 1.5;
+    stroke-dasharray: 5 3;
+    vector-effect: non-scaling-stroke;
+    pointer-events: none;
+}
+
+.geometry-drag-controls {
+    padding: .65rem;
+    border: 1px solid var(--line, var(--line));
+    border-radius: .5rem;
+}
+
+.geometry-drag-controls[hidden] {
+    display: none;
+}
+
+.geometry-drag-controls .field-note {
+    margin: .4rem 0 0;
+}
+
+.part-select[aria-pressed="true"] {
+    background: var(--selected-bg);
+    border-color: var(--danger);
+    box-shadow: inset 3px 0 var(--accent, #78302f);
+    font-weight: 700;
+}
+
+html[data-theme="dark"] .part-select[aria-pressed="true"] {
+    color: var(--on-primary);
+    background: var(--danger);
+    border-color: var(--danger-line);
+}
+
+#geometry-select-part {
+    margin: .35rem 0 .8rem;
+    white-space: normal;
+}
+
+#geometry-selection-warning:focus-visible {
+    outline: 2px solid var(--accent, var(--focus));
+    outline-offset: 4px;
+}
+
+@media (min-width: 761px) {
+    .geometry-review-page .geometry-operation-panel {
+        position: sticky;
+        top: 16px;
+        max-height: calc(100vh - 32px);
+        max-height: calc(100dvh - 32px);
+        overflow-y: auto;
+        scrollbar-gutter: stable;
+        scroll-padding: 16px;
+    }
+}
+
+/* «Del i to»: the drawn split line stays the same width at every zoom. */
+#geometry-preview-svg.is-drawing-split,
+#geometry-preview-svg.is-drawing-split [data-region-id],
+#geometry-preview-svg.is-drawing-split [data-candidate-id] {
+    cursor: crosshair;
+}
+
+.geometry-split-layer path {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+    pointer-events: none;
+}
+
+.geometry-split-halo {
+    stroke: #fff;
+    stroke-width: 7;
+    opacity: .9;
+}
+
+.geometry-split-line,
+.geometry-split-next,
+.geometry-split-dots {
+    stroke: #b3261e;
+}
+
+.geometry-split-line {
+    stroke-width: 3;
+}
+
+.geometry-split-next {
+    stroke-width: 2;
+    stroke-dasharray: 6 4;
+}
+
+.geometry-split-dots {
+    stroke-width: 11;
+}
+
+html[data-theme="dark"] .geometry-split-halo {
+    stroke: #111;
+}
+
+html[data-theme="dark"] .geometry-split-line,
+html[data-theme="dark"] .geometry-split-next,
+html[data-theme="dark"] .geometry-split-dots {
+    stroke: #ff8a80;
+}
+
+.geometry-split-fields {
+    margin: .6rem 0;
+    padding: .65rem;
+    border: 1px solid var(--line);
+    border-radius: .5rem;
+}
+
+.geometry-split-fields[hidden] {
+    display: none;
+}
+
+.geometry-split-howto {
+    margin: 0 0 .4rem;
+}
+
+.geometry-split-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin: .4rem 0;
+}

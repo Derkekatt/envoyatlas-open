@@ -1,0 +1,85 @@
+{% extends 'home/party_base.html' %}
+{% load tz i18n %}
+{% block title %}{% blocktranslate with step=display_step %}Opprett parti – steg {{ step }} | Diplomacy{% endblocktranslate %}{% endblock %}
+{% block content %}
+<section class="page-intro">
+    <div><p class="eyebrow">{% translate "PARTIUTKAST" %}</p><h1>{% translate "Opprett parti" %}</h1><p class="intro-copy">{% translate "Velg et startoppsett. Kartet og landfordelingen følger med." %}</p></div>
+    <a class="button button-secondary" href="{% url 'party_menu' %}">{% translate "Lagrede partiutkast" %}</a>
+</section>
+<ol class="party-wizard-steps" aria-label="{% translate "Steg i partiopprettelsen" %}">
+    {% for step_id, step_label in steps %}<li {% if step == step_id %}aria-current="step"{% endif %}><span>{{ forloop.counter }}</span> {{ step_label }}</li>{% endfor %}
+</ol>
+{% if errors %}<ul class="party-errors" role="alert">{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+{% if error %}<p class="party-errors" role="alert">{{ error }}</p>{% endif %}
+{% if step == 2 %}{% include 'home/catalog_filters.html' %}{% endif %}
+<form method="post" class="party-form party-card" id="party-wizard-form">
+    {% csrf_token %}
+    <input type="hidden" name="step" value="{{ step }}">
+    <input type="hidden" name="next" value="{% url 'party_wizard' draft_id=draft.id %}">
+    {% if step != 3 %}{{ form.non_field_errors }}{% endif %}
+    {% if step == 2 %}
+        <h2>{% translate "Velg eller lag startoppsett" %}</h2>
+        {% if selected_setup %}<p>{% translate "Valgt kart:" %} <strong>{{ selected_setup.map_name }}</strong> {% blocktranslate with selected_map_version=selected_map_version %}· kartversjon {{ selected_map_version }}{% endblocktranslate %}</p>{% endif %}
+        {{ form.setup.errors }}
+        {% if selected_setup %}<p class="party-notice">{% translate "Valgt:" %} <strong>{{ selected_setup.name }}</strong> {% blocktranslate with selected_setup_revision=selected_setup.revision selected_setup_map_rules_version=selected_setup.map_rules.version %}· oppsettrevisjon {{ selected_setup_revision }} · kartversjon {{ selected_setup_map_rules_version }}.{% endblocktranslate %}</p><input type="hidden" name="setup" value="{{ selected_setup.id }}">{% endif %}
+        <p class="party-muted">{% translate "Velg et startoppsett med kartet og landene du vil bruke. Publiserte og offisielle oppsett gir deg en egen kopi. Andre partiinnstillinger beholdes når du bytter oppsett." %}</p>
+        {% include 'home/catalog_sections.html' %}
+        {% if selected_setup.start_units_mode == 'players' %}<p>{% translate "Uten forhåndsplasserte enheter: velg «Spillerne velger hær eller flåte» i partiinnstillingene. Startstedene hentes fra oppsettet." %}</p>{% endif %}
+        <div class="party-actions">
+            {% if setup_create_url %}<a class="button button-secondary" href="{{ setup_create_url }}">{% translate "Lag startoppsett" %}</a>{% endif %}
+            {% if setup_editor_url %}<a class="button button-secondary" href="{{ setup_editor_url }}">{% blocktranslate with selected_setup_name=selected_setup.name %}Rediger {{ selected_setup_name }}{% endblocktranslate %}</a>{% endif %}
+            {% if setup_copy_url %}<button class="button button-secondary" type="submit" formaction="{{ setup_copy_url }}" formnovalidate>{% blocktranslate with selected_setup_name=selected_setup.name %}Kopier {{ selected_setup_name }} og tilpass{% endblocktranslate %}</button>{% endif %}
+        </div>
+        <p class="party-muted">{% translate "Hvert spillbart land gir én spillerplass. Endre antallet ved å tilpasse startoppsettet." %}</p>
+    {% elif step == 3 %}
+        <h2>{% translate "Partiinnstillinger" %}</h2>
+        <p>{% blocktranslate with selected_setup_name=selected_setup.name %}{{ selected_setup_name }} gir{% endblocktranslate %} <strong>{{ summary.player_count }}</strong> {% translate "spillerplasser. Klassiske Diplomacy-regler brukes som utgangspunkt." %}</p>
+        {% include 'home/party_settings_fields.html' %}
+        <div class="party-notice">
+            <p>{% translate "Fasefristene begynner når fasen starter. Alle tider vises i norsk tid (Europe/Oslo)." %}</p>
+            <p>{% translate "Territorier skifter eier ved vellykket okkupasjon og beholder eieren når enheten drar. Territoriekrav vurderes etter bevegelse og eventuell retrett. SC-krav vurderes etter høstens oppdatering og retrett. Bevegelsesgrensen teller bare bevegelsesfaser." %}</p>
+        </div>
+    {% elif step == 4 %}
+        <h2>{% translate "Kontroller og opprett" %}</h2>
+        <div class="party-summary">
+            <div>{% include 'home/party_map_preview.html' %}</div>
+            <div>
+                <dl>
+                    <dt>{% translate "Partinavn" %}</dt><dd>{{ summary.name }}</dd>
+                    <dt>{% translate "Kart" %}</dt><dd>{{ selected_setup.map_name }}</dd>
+                    <dt>{% translate "Startoppsett" %}</dt><dd>{{ selected_setup.name }}</dd>
+                    <dt>{% translate "Spillerplasser" %}</dt><dd>{{ summary.player_count }}</dd>
+                    <dt>{% translate "Adgang" %}</dt><dd>{{ summary.access_label }}</dd>
+                    <dt>{% translate "Landtildeling" %}</dt><dd>{{ summary.assignment_label }}</dd>
+                    <dt>{% translate "Vist startår" %}</dt><dd>{% blocktranslate with summary_start_year=summary.start_year %}{{ summary_start_year }} (bare visning){% endblocktranslate %}</dd>
+                    <dt>{% translate "Offentlige tilskuere" %}</dt><dd>{% if summary.public_spectators %}{% translate "Tillatt" %}{% else %}{% translate "Stengt" %}{% endif %}</dd>
+                    <dt>{% translate "Bevegelsesfase" %}</dt><dd>{{ summary.movement_duration_label }}</dd>
+                    <dt>{% translate "Retrett / bygging" %}</dt><dd>{{ summary.retreat_duration_label }} / {{ summary.build_duration_label }}</dd>
+                    <dt>{% translate "Påmeldingsfrist" %}</dt><dd>{% blocktranslate with summary_registration_deadline=summary.registration_deadline|localtime|date:"d.m.Y H:i" %}{{ summary_registration_deadline }} (Europe/Oslo){% endblocktranslate %}</dd>
+                    <dt>{% translate "Start" %}</dt><dd>{{ summary.start_label }}</dd>
+                    <dt>{% translate "Startenheter" %}</dt><dd>{{ summary.units_label }}</dd>
+                    {% if summary.player_start_units %}<dt>{% translate "Tid til valg av startenheter" %}</dt><dd>{{ summary.start_units_duration_label }}</dd>{% endif %}
+                    <dt>{% translate "Regelsett" %}</dt><dd data-ruleset="{{ summary.ruleset.key }}"><strong>{{ summary.ruleset.label }}</strong><small class="party-rule-help">{{ summary.ruleset.description }}</small></dd>
+                    <dt>{% translate "Tåke i krigen" %}</dt><dd data-fog-rule="{{ summary.fog.key }}"><strong>{{ summary.fog.label }}</strong><small class="party-rule-help">{{ summary.fog.description }}</small></dd>
+                    <dt>{% translate "Chat" %}</dt><dd data-chat-press="{{ summary.press.key }}"><strong>{{ summary.press.label }}</strong>{% if summary.press.key != 'none' %} · <span data-chat-rule="{{ summary.chat.key }}">{{ summary.chat.label }}</span>{% endif %}<small class="party-rule-help">{{ summary.press.description }}</small></dd>
+                    <dt>{% translate "Tidlig faseavslutning" %}</dt><dd>{% if summary.early_finish %}{% translate "På" %}{% else %}{% translate "Av" %}{% endif %}</dd>
+                    <dt>{% translate "Inaktive spillere" %}</dt><dd data-inactivity-rule>{{ summary.inactivity_label }}</dd>
+                    <dt>{% translate "Innbyttere" %}</dt><dd data-substitutes-rule="{{ summary.substitutes.key }}"><strong>{{ summary.substitutes.label }}</strong><small class="party-rule-help">{{ summary.substitutes.description }}</small></dd>
+                    <dt>{% translate "Datamaskinen" %}</dt><dd data-computer-rule="{{ summary.computer.key }}"><strong>{{ summary.computer.label }}</strong><small class="party-rule-help">{{ summary.computer.description }}</small></dd>
+                    <dt>{% translate "Spilleder" %}</dt><dd data-game-master-rule>{% if summary.game_master %}{% translate "Ja – du spiller ikke selv" %}{% else %}{% translate "Nei" %}{% endif %}</dd>
+                    {% if summary.battles.on %}<dt>{% translate "Slag" %}</dt><dd data-battles-rule>{{ summary.battles.label }}</dd>{% endif %}
+                    <dt>{% translate "Krav om engasjement" %}</dt><dd data-commitment-rule>{{ summary.commitment_label }}</dd>
+                    <dt>{% translate "Seierskrav – ett er nok" %}</dt><dd><ul>{% for item in summary.victory_rules %}<li>{{ item }}</li>{% endfor %}</ul></dd>
+                </dl>
+                {% if summary.description %}<p>{{ summary.description|linebreaksbr }}</p>{% endif %}
+            </div>
+        </div>
+        <p class="party-notice">{% translate "Påmeldingen åpnes når du oppretter partiet. Partiet beholder det valgte kartet og startoppsettet. Spillreglene låses når partiet starter." %}</p>
+    {% endif %}
+    <div class="party-actions party-step-footer">
+        {% if previous_available %}<button class="button button-secondary" type="submit" name="action" value="previous" formnovalidate>{% translate "Forrige" %}</button>{% endif %}
+        {% if step < 4 %}{% if step != 2 or selected_setup %}<button class="button button-primary" type="submit" name="action" value="next">{% translate "Neste" %}</button>{% endif %}{% else %}<button class="button button-primary" type="submit" name="action" value="create">{% translate "Opprett parti og åpne påmelding" %}</button>{% endif %}
+        <button class="button button-secondary party-save" type="submit" name="action" value="save" formnovalidate>{% translate "Lagre utkast" %}</button>
+    </div>
+</form>
+{% endblock %}

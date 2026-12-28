@@ -1,0 +1,17 @@
+{% extends 'home/party_base.html' %}
+{% load static i18n %}
+{% block title %}{% translate "Nye gjenopprettingskoder | EnvoyAtlas" %}{% endblock %}
+{% block extra_head %}<meta name="robots" content="noindex, nofollow, noarchive"><link rel="stylesheet" href="{% static 'home/two-factor.css' %}">{% endblock %}
+{% block content %}
+<section class="party-card party-account-card">
+    <p class="eyebrow">{% translate "ADMINISTRATORKONTO" %}</p>
+    <h1>{% translate "Lag nye gjenopprettingskoder" %}</h1>
+    <p>{% translate "Alle de gamle gjenopprettingskodene slutter å virke når du lager nye. Autentiseringsappen fortsetter å virke." %}</p>
+    <p>{% translate "Bekreft passordet og en ny kode fra appen, eller bruk en ubenyttet gjenopprettingskode. De nye kodene vises bare én gang." %}</p>
+    <form method="post" class="party-form">
+        {% csrf_token %}{{ form.as_div }}
+        <button class="button button-primary" type="submit">{% translate "Erstatt gjenopprettingskodene" %}</button>
+    </form>
+    <p><a href="{% url 'account_two_factor' %}">{% translate "Avbryt og gå tilbake" %}</a></p>
+</section>
+{% endblock %}

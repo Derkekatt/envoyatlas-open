@@ -1,0 +1,31 @@
+{
+  "map": {
+    "schema_version": 1,
+    "id": "example",
+    "version": 1,
+    "regions": [
+      {"id": "a", "name": "Alpha", "terrain": "land", "supply_center": true},
+      {"id": "b", "name": "Bravo", "terrain": "land", "supply_center": true},
+      {"id": "c", "name": "Charlie", "terrain": "land", "supply_center": true}
+    ],
+    "connections": [
+      {"from": "a", "to": "b", "modes": ["army"]},
+      {"from": "b", "to": "c", "modes": ["army"]}
+    ]
+  },
+  "setup": {
+    "id": "example-start",
+    "map_id": "example",
+    "map_version": 1,
+    "nations": ["Red", "Blue"],
+    "homes": {"Red": ["a"], "Blue": ["c"]},
+    "units": []
+  },
+  "position": {
+    "phase": {"year": 1901, "season": "Spring", "type": "Movement"},
+    "units": {"a": {"nation": "Red", "type": "Army"}}
+  },
+  "orders": [
+    {"kind": "move", "from": "a", "to": "b"}
+  ]
+}

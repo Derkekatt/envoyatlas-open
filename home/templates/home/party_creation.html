@@ -1,0 +1,18 @@
+{% extends 'home/party_base.html' %}{% load i18n %}
+{% block title %}{% translate "Partioppretter · Diplomacy" %}{% endblock %}
+{% block content %}
+<section class="page-intro">
+    <div><p class="eyebrow">{% translate "3 · PARTIOPPRETTER" %}</p><h1>{% translate "Opprett parti" %}</h1><p>{% translate "Velg et startoppsett, og bestem innstillingene for dette partiet." %}</p></div>
+    <a href="{% url 'party_new' %}" class="button button-primary">{% translate "Opprett parti" %}</a>
+</section>
+<section class="party-card">
+    <p>{% translate "Startoppsettet bestemmer kart og spillbare land. Du velger innstillingene for partiet." %}</p>
+    <div class="party-actions"><a class="button button-secondary" href="{% url 'setup_list' %}">{% translate "Startoppsett" %}</a><a class="button button-secondary" href="{% url 'party_mine' %}">{% translate "Mine partier" %}</a><a class="button button-secondary" href="{% url 'party_find' %}">{% translate "Finn parti" %}</a></div>
+</section>
+{% if drafts %}<section class="party-card" id="party-drafts">
+    <h2>{% translate "Lagrede partiutkast" %}</h2>
+    <p>{% translate "Fortsett der du slapp ved å åpne et lagret utkast." %}</p>
+    <ul>{% for draft in drafts %}<li><a href="{% url 'party_wizard' draft_id=draft.id %}">{{ draft.settings_data.name|default:_('Uten partinavn') }}</a> {% blocktranslate with draft_step=draft.display_step %}· steg {{ draft_step }} av 3{% endblocktranslate %}</li>{% endfor %}</ul>
+    {% if drafts_previous or drafts_next %}<nav class="catalog-pagination" aria-label="{% translate "Flere partiutkast" %}">{% if drafts_previous %}<a href="{{ drafts_previous }}#party-drafts">{% translate "Forrige utkast" %}</a>{% endif %}{% if drafts_next %}<a href="{{ drafts_next }}#party-drafts">{% translate "Vis flere utkast" %}</a>{% endif %}</nav>{% endif %}
+</section>{% endif %}
+{% endblock %}

@@ -1,0 +1,19 @@
+{
+  "Lagringsoversikten må kontrolleres av administrator før nye filer kan lastes opp.": "An administrator needs to check storage records before more files can be uploaded.",
+  "Nettstedets lagringsgrense er nådd. Kontakt support før du laster opp flere filer.": "The site's storage limit has been reached. Contact support before uploading more files.",
+  "Du har nådd lagringsgrensen for opplastinger. Fjern ubrukte utkast eller kontakt support.": "You have reached your upload storage allowance. Remove unused drafts or contact support.",
+  "Filen kunne ikke registreres trygt. Prøv opplastingen på nytt.": "The file could not be recorded safely. Please try uploading it again.",
+  "Mange oppretter konto akkurat nå. Prøv igjen senere.": "Many people are registering at the moment. Please try again later.",
+  "E-postgrensen er nådd. Vent litt før du ber om en ny melding.": "The email limit has been reached. Please wait before requesting another message.",
+  "Dette er en betaversjon. Meld gjerne fra til support hvis noe ikke fungerer som forventet.": "This is a beta version. Please contact support if something does not work as expected.",
+  "Beta": "Beta",
+  "Kartberegning": "Map processing",
+  "Plass i køen: %(position)s.": "Queue position: %(position)s.",
+  "Du kan forlate denne siden og komme tilbake. Kartet endres først når du godkjenner forhåndsvisningen.": "You can leave this page and return later. The map changes only when you approve the preview.",
+  "Serveren utfører én tung kartberegning om gangen. Hvis køen er full, kan du prøve igjen senere.": "The server runs one intensive map job at a time. If the queue is full, please try again later.",
+  "Åpne forhåndsvisning": "Open preview",
+  "Avbestill beregning": "Cancel processing",
+  "Oppdater status": "Refresh status",
+  "Status kunne ikke hentes. Prøv «Oppdater status».": "The status could not be retrieved. Try ‘Refresh status’.",
+  "Du sender endringer for raskt. Vent ett minutt og prøv igjen; lagret arbeid er beholdt.": "You are submitting changes too quickly. Wait a minute and try again; your saved work has been kept."
+}

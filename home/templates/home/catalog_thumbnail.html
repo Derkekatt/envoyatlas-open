@@ -1,0 +1,9 @@
+{% load l10n i18n %}<svg viewBox="0 0 {{ thumbnail.width|unlocalize }} {{ thumbnail.height|unlocalize }}" role="img" aria-label="{% blocktranslate with thumbnail_name=thumbnail_name %}Kartforhåndsvisning: {{ thumbnail_name }}{% endblocktranslate %}" preserveAspectRatio="xMidYMid meet">
+    <title>{% blocktranslate with thumbnail_name=thumbnail_name %}{{ thumbnail_name }} · regionfarger og forsyningssentre{% endblocktranslate %}</title>
+    {% for region in thumbnail.regions %}<path d="{{ region.path }}" fill="{{ region.fill|default:'#c5d7ba' }}" fill-rule="evenodd" class="catalog-preview-region terrain-{{ region.terrain }}"/>{% endfor %}
+    {% for region in thumbnail.regions %}{% for water in region.water %}<path d="{{ water }}" fill="#a7d5ea" fill-rule="evenodd" class="catalog-preview-water"/>{% endfor %}{% endfor %}
+    <path d="{{ thumbnail.border_path }}" class="catalog-preview-borders" fill="none"/>
+    {% for region in thumbnail.regions %}{% for canal in region.canals %}<path d="{{ canal }}" class="map-canal-edge"/><path d="{{ canal }}" class="map-canal-water"/>{% endfor %}{% endfor %}
+    {% for slot in thumbnail.open_sea_slots %}<circle cx="{{ slot.x|unlocalize }}" cy="{{ slot.y|unlocalize }}" r="{{ slot.r|unlocalize }}" class="open-sea-slot{% if slot.kind == 'land' %} open-land-slot{% endif %}"/>{% endfor %}
+    {% for region in thumbnail.regions %}{% if region.supply_center and region.sc_x != None %}<circle cx="{{ region.sc_x|unlocalize }}" cy="{{ region.sc_y|unlocalize }}" r="{{ thumbnail.sc_radius|unlocalize }}" fill="{{ region.sc_fill|default:'#fff' }}" class="catalog-preview-sc"/>{% endif %}{% endfor %}
+</svg>

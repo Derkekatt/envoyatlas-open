@@ -1,0 +1,5 @@
+[
+  {"msgid": "%(count)s SC", "msgid_plural": "%(count)s SC", "msgstr": ["%(count)s SC", "%(count)s SCs"]},
+  {"msgid": "%(count)s enhet", "msgid_plural": "%(count)s enheter", "msgstr": ["%(count)s unit", "%(count)s units"]},
+  {"msgid": "Chat, %(count)s ulest melding", "msgid_plural": "Chat, %(count)s uleste meldinger", "msgstr": ["Chat, %(count)s unread message", "Chat, %(count)s unread messages"]}
+]

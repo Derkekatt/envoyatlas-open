@@ -1,0 +1,22 @@
+{% extends 'home/party_base.html' %}{% load i18n %}
+{% block title %}{% translate "Kosmetikk | Administrasjon" %}{% endblock %}
+{% block content %}<section class="party-card">
+<p><a href="{% url 'moderation_dashboard' %}">{% translate "Moderering og support" %}</a></p>
+<p class="eyebrow">{% translate "ADMINISTRASJON" %}</p><h1>{% translate "Kosmetikk" %}</h1>
+<p>{% translate "Gi brukere profilrammer, merker og landmønstre. Brukeren velger selv på kontosiden hva som skal vises. Det finnes ennå ingen måte å kjøpe eller tjene kosmetikk på." %}</p>
+<form method="get" class="social-search"><label for="cosmetics-user-search">{% translate "Finn bruker (brukernavn eller visningsnavn)" %}</label><input id="cosmetics-user-search" type="search" name="q" value="{{ q }}" minlength="2" maxlength="80"><button class="button button-secondary">{% translate "Søk" %}</button></form>
+{% if q %}<h2>{% translate "Søkeresultat" %}</h2>{% if q|length < 2 %}<p>{% translate "Skriv minst to tegn." %}</p>{% endif %}
+<ul class="social-list" data-cosmetics-search>{% for row in found %}<li>{% include 'home/profile_avatar.html' with profile=row.profile %}<span><a href="{% url 'moderation_user_cosmetics' row.user.pk %}">{{ row.profile.display_name }}</a>{% include 'home/profile_badges.html' with profile=row.profile %} <small>({{ row.user.username }})</small></span></li>{% empty %}{% if q|length >= 2 %}<li>{% translate "Ingen brukere funnet." %}</li>{% endif %}{% endfor %}</ul>{% endif %}
+<h2>{% translate "Tegnet kosmetikk" %}</h2>
+<p>{% translate "Rammer, merke-ikoner, landmønstre og tropper som er tegnet i Krita, lastes opp og publiseres her:" %} <a href="{% url 'moderation_cosmetic_art' %}" data-cosmetic-art-link>{% translate "Last opp og se tegnet kosmetikk" %}</a></p>
+<h2>{% translate "Katalog" %}</h2>
+<p>{% translate "Gjenstandene er definert i koden (home/cosmetics.py). Nye rammer og merker trenger også en stilregel i cosmetics.css." %}</p>
+<div class="party-table-wrap"><table class="party-table cosmetic-catalogue"><caption class="sr-only">{% translate "Alle gjenstander" %}</caption>
+<thead><tr><th scope="col">{% translate "Type" %}</th><th scope="col">{% translate "Navn" %}</th><th scope="col">{% translate "Slik ser det ut" %}</th><th scope="col">{% translate "Eiere" %}</th></tr></thead>
+<tbody>{% for entry in catalogue %}<tr data-cosmetic-key="{{ entry.key }}"><td>{{ entry.kind_label }}</td><td>{{ entry.name }}<br><small><code>{{ entry.key }}</code></small></td><td>{% include 'home/cosmetic_preview.html' %}</td><td>{{ entry.owners }}</td></tr>{% endfor %}</tbody></table></div>
+<h2>{% translate "Sist utdelt" %}</h2>
+{% if latest %}<div class="party-table-wrap"><table class="party-table"><caption class="sr-only">{% translate "Sist utdelte gjenstander" %}</caption>
+<thead><tr><th scope="col">{% translate "Bruker" %}</th><th scope="col">{% translate "Gjenstand" %}</th><th scope="col">{% translate "Gitt" %}</th><th scope="col">{% translate "Gitt av" %}</th></tr></thead>
+<tbody>{% for entry in latest %}<tr><td><a href="{% url 'moderation_user_cosmetics' entry.row.user_id %}">{{ entry.row.user.username }}</a></td><td>{% if entry.item %}{{ entry.item.name }}{% else %}<code>{{ entry.row.key }}</code> {% translate "(ikke lenger i katalogen)" %}{% endif %}</td><td>{{ entry.row.granted_at }}</td><td>{{ entry.row.granted_by.username|default:"–" }}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<p>{% translate "Ingen kosmetikk er delt ut ennå." %}</p>{% endif %}
+</section>{% endblock %}

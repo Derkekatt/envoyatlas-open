@@ -1,0 +1,29 @@
+{% extends 'home/party_base.html' %}{% load i18n %}
+{% block title %}{% translate "E-postbekreftelse | Diplomacy" %}{% endblock %}
+{% block content %}
+<section class="party-card party-account-card">
+    <h1>{% translate "E-post og bekreftelse" %}</h1>
+    {% if verification_required %}<p><strong>{% translate "Bekreft e-postadressen før du oppretter eller deltar i partier." %}</strong></p>{% endif %}
+    {% if security.email_verified_at %}<p>{% translate "Bekreftet adresse:" %} <strong>{{ user.email }}</strong>.</p>
+    {% elif local_admin_2fa_bypass %}<p>{% translate "Administratorens e-postadresse er ikke bekreftet." %}</p>
+    {% elif email_second_factor %}<p>{% translate "Administratorens e-postadresse er ikke bekreftet. Bekreft adressen før du kan motta innloggingskoder og fortsette." %}</p>
+    {% else %}<p>{% translate "Bekreft e-postadressen for å kunne tilbakestille passordet hvis du glemmer det." %}</p>{% endif %}
+    {% if security.pending_email %}<p>{% translate "Venter på bekreftelse:" %} <strong>{{ security.pending_email }}</strong>{% translate ". Den aktive adressen endres først etter bekreftelse." %}</p>{% endif %}
+    {% if local_admin_2fa_bypass %}
+        <p>{% translate "E-postinnstillingene kan ikke endres mens det lokale testunntaket er aktivt." %}</p>
+        <p><a href="{% url 'account_email_two_factor' %}">{% translate "Se status for det lokale 2FA-unntaket" %}</a></p>
+    {% else %}
+    <p>{% translate "Lenken varer i 24 timer og kan bare brukes én gang. Du kan sende på nytt etter ett minutt, høyst fem forsøk per 15 minutter. Den nyeste lenken erstatter eldre lenker." %}</p>
+    {% if admin_email_bootstrap %}<p><strong>{% translate "Første oppsett for administrator:" %}</strong> {% translate "Bekreft gjeldende passord og send en lenke til din egen adresse. Adressen blir aktiv først når lenken bekreftes. Deretter må du bekrefte en separat innloggingskode på e-post." %}</p>{% endif %}
+    {% if email_second_factor and not admin_delivery_ready %}<p role="alert"><strong>{% translate "E-postutsending er ikke tilgjengelig." %}</strong> {% translate "Bekreftelseslenker og innloggingskoder kan ikke sendes nå. Kontakt nettstedsansvarlig hvis du trenger hjelp." %}</p>{% elif console_email %}<p role="note"><strong>{% translate "Lokal testing:" %}</strong> {% translate "E-post sendes ikke til innboksen din i dette testmiljøet." %}</p>{% endif %}
+    <form method="post" class="party-form">{% csrf_token %}
+        {{ form.as_div }}
+        {% if user.email or email_second_factor %}<label for="current-password">{% translate "Gjeldende passord" %}</label><input id="current-password" name="current_password" type="password" autocomplete="current-password" required>{% endif %}
+        {% if email_second_factor and not admin_email_bootstrap %}<p>{% translate "Adressebytte krever en nylig e-postkode i tillegg til passordet." %} <a href="{% url 'account_email_two_factor_verify' %}?purpose=reauth">{% translate "Bekreft identiteten med en ny kode" %}</a>{% translate ". Den gamle adressen brukes til 2FA inntil den nye er bekreftet." %}</p>{% endif %}
+        <button class="button button-primary" type="submit"{% if email_second_factor and not admin_delivery_ready %} disabled{% endif %}>{% translate "Send bekreftelseslenke" %}</button>
+    </form>
+    {% endif %}
+    <p><a href="{% url 'account' %}">{% translate "Tilbake til profilen" %}</a></p>
+    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="button button-secondary" type="submit">{% translate "Logg ut" %}</button></form>
+</section>
+{% endblock %}

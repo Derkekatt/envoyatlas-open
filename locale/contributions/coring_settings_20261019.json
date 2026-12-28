@@ -1,0 +1,9 @@
+{
+  "Coring må være slått av eller på.": "Coring must be either enabled or disabled.",
+  "Tillat coring – opprett nye byggesentre": "Enable coring – establish new build sites",
+  "En egen hær eller flåte må utføre coring på et eid SC i to påfølgende bevegelsesfaser. Angrep avbryter også når angriperen spretter tilbake. Enheten kan ikke få forsvarsstøtte mens den corer. Fullført coring gir landet en ekstra byggeplass; bygging krever fortsatt et eid, ledig SC og flere eide SC enn enheter. Retrett og bygging teller ikke som coringrunder. Slått av som standard og låst når partiet starter.": "One of your armies or fleets must core a supply centre you own in two consecutive movement phases. An attack interrupts coring even if the attacker bounces. The unit cannot receive defensive support while coring. Once completed, coring grants your power an additional build site; building still requires an owned, vacant supply centre and an available build. Retreats and adjustments do not count as coring turns. Disabled by default and locked when the game starts.",
+  "Valgfrie variantregler": "Optional variant rules",
+  "Coring": "Coring",
+  "På – nye byggesentre etter to uforstyrrede bevegelsesfaser": "Enabled – new build sites after two uninterrupted movement phases",
+  "Av – vanlige hjemmesentre": "Disabled – normal home supply centres"
+}

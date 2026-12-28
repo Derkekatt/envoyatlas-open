@@ -1,0 +1,9 @@
+{
+  "%(count)s startoppsett fulgte med kartet. Du finner det under Startoppsett.": "%(count)s starting setup came with the map. You will find it under Starting setups.",
+  "%(count)s startoppsett fulgte med kartet. Du finner dem under Startoppsett.": "%(count)s starting setups came with the map. You will find them under Starting setups.",
+  "Disse startoppsettene i pakken passet ikke til kartet slik det ble godkjent her, og ble ikke lagt til: %(names)s.": "These starting setups in the package did not fit the map as it was approved here and were not added: %(names)s.",
+  "En kartpakke fra kartverkstedet på PC-en blir et privat kart i kontoen din, og startoppsettene i pakken følger med. Det kontrolleres på samme måte som kart laget her.": "A map package from the map workshop on the PC becomes a private map in your account, and the starting setups in the package come with it. It is checked in the same way as maps made here.",
+  "Hent et kart fra envoyatlas.site eller fra en annen PC. Det blir et eget kart her, og startoppsettene i pakken følger med.": "Bring in a map from envoyatlas.site or from another PC. It becomes a separate map here, and the starting setups in the package come with it.",
+  "Kartet, med startoppsettene du har laget for det": "The map, with the starting setups you have made for it",
+  "Startoppsettene i kartpakken har feil form.": "The starting setups in the map package are in the wrong format."
+}

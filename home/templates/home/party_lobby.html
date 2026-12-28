@@ -1,0 +1,217 @@
+{% extends 'home/party_base.html' %}
+{% load tz static i18n %}
+{% block title %}{% blocktranslate with party_name=party.name %}{{ party_name }} | Diplomacy{% endblocktranslate %}{% endblock %}
+{% block content %}
+<section class="page-intro">
+    <div><p class="eyebrow">{% if party.status == 'waiting' %}{% translate "VENTEROM" %}{% elif party.status == 'running' %}{% translate "STARTET PARTI" %}{% else %}{% translate "PARTI" %}{% endif %}</p><h1>{{ party.name }}</h1><p class="intro-copy">{% blocktranslate with owner_profile_display_name=owner_profile.display_name party_filled_count=party.filled_count party_player_count=party.player_count %}Arrangør: {{ owner_profile_display_name }} · {{ party_filled_count }} av {{ party_player_count }} spillerplasser fylt{% endblocktranslate %}</p></div>
+    <a class="button button-secondary" href="{% url 'party_mine' %}">{% translate "Mine partier" %}</a>
+</section>
+{% if errors %}<ul class="party-errors" role="alert">{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+{% if party.status == 'cancelled' %}<p class="party-notice">{% translate "Partiet er avlyst. Påmelding og start er stengt." %}</p>{% endif %}
+{% if party.status == 'waiting' or party.status == 'running' %}{% include 'home/party_computer_notice.html' %}{% include 'home/party_battles_notice.html' %}{% endif %}
+{% if party.status == 'finished' %}<section class="party-card" data-party-result><h2>{% translate "Partiet er avsluttet" %}</h2><p><strong data-party-winners>{{ result_summary }}</strong> {% blocktranslate with party_result_condition=party.result_condition_label party_result_finished_at=result_finished_at|localtime|date:"d.m.Y H:i" %}Betingelse: {{ party_result_condition }}. Avsluttet {{ party_result_finished_at }}.{% endblocktranslate %}</p><p>{% translate "Ingen flere faser behandles." %}</p></section>{% endif %}
+{% if party.status == 'running' %}
+<section class="party-card">
+    <h2>{{ phase_label|default:_('Vår 1901 – bevegelse') }}</h2>
+    {% if battles_waiting %}<p class="party-notice" role="status" data-battles-waiting>{% translate "Ordrene er låst. Partiet venter på at spillederen avgjør slagene." %}</p>
+    {% else %}<p>{% translate "Fasefrist:" %} <strong>{{ party.phase_deadline|localtime|date:"d.m.Y H:i" }}</strong> {% blocktranslate with party_movement_count=party.movement_count %}(Europe/Oslo). Behandlede bevegelsesfaser: {{ party_movement_count }}.{% endblocktranslate %}</p>{% endif %}
+    {% if party.position_data.phase.type == 'StartUnits' %}
+    <p class="party-notice">{% translate "Velg hær eller flåte på startstedene fra startoppsettet. Hvert land har et fast antall enheter. Første bevegelsesfase starter når valgene behandles. Manglende valg fylles med hærer på de tillatte stedene." %}</p>
+    <p>{% blocktranslate with duration=phase_durations.start_units %}Du har {{ duration }} fra partistart til å velge startenheter. Dette er en egen frist, uavhengig av bevegelsesfasen.{% endblocktranslate %}</p>
+    {% if can_choose_start_units %}<a id="start-units-open-map" class="button button-primary" href="{% url 'party_play' party_id=party.id %}">{% translate "Åpne kartet og plasser startenheter" %}</a>{% endif %}
+    {% else %}<a class="button button-primary" href="{% url 'party_play' party_id=party.id %}">{% if battles_waiting %}{% translate "Åpne spillet og se slagene" %}{% else %}{% translate "Åpne spillet og legg inn ordre" %}{% endif %}</a>{% endif %}
+    {% if inactivity_warning %}<p class="party-notice" role="status" data-inactivity-warning>{{ inactivity_warning }}</p>{% endif %}
+    {% if participant.nation and not participant.surrendered_at %}{% include 'home/party_surrender.html' with can_surrender=True %}{% endif %}
+</section>
+{% endif %}
+{% if start_units_saved and start_units_preselection or start_units_saved and party.position_data.phase.type == 'StartUnits' %}
+<section class="party-card party-selection-saved" id="party-start-selection-saved" role="status">
+    <h2>{% translate "Startenhetene dine er lagret" %}</h2>
+    <p>{% translate "Du trenger ikke bekrefte de samme valgene igjen når du kommer tilbake." %}</p>
+    <ul>{% for unit in saved_start_unit_rows %}<li>{{ unit.kind }} — {{ unit.location }}</li>{% endfor %}</ul>
+    {% if start_units_editable %}<a id="party-edit-start-units" class="button button-secondary" href="{% url 'party_lobby' party_id=party.id %}?info=1&amp;edit_start=1">{% translate "Endre startenheter" %}</a>{% endif %}
+</section>
+{% endif %}
+{% if start_units_editable and start_units_problem %}<p class="party-errors" role="alert">{{ start_units_problem }}</p>{% endif %}
+{% if can_choose_start_units %}
+<section class="party-card">
+    <h2>{% if start_units_preselection %}{% translate "Velg startenheter før partiet starter" %}{% else %}{% translate "Velg startenheter" %}{% endif %}</h2>
+    {% if start_units_preselection %}<p>{% blocktranslate with participant_nation_display=participant.nation_display phase_durations_start_units=phase_durations.start_units %}Du har valgt {{ participant_nation_display }} og kan nå velge hær eller flåte på stedene fra startoppsettet. Valget lagres og kan endres. Fristen på {{ phase_durations_start_units }} begynner først når partiet starter.{% endblocktranslate %}</p>{% endif %}
+    <form method="post" action="{% url 'party_start_units' party_id=party.id %}" class="party-form">
+        {% csrf_token %}<h3>{% blocktranslate with start_unit_count=start_unit_count participant_nation_display=participant.nation_display %}Velg nøyaktig {{ start_unit_count }} enheter for {{ participant_nation_display }}{% endblocktranslate %}</h3>
+        <p class="party-muted">{% translate "Antall og steder er fastsatt i startoppsettet. Velg hær eller flåte for hvert startsted. Flåte kan bare velges på en gyldig kyst." %}</p>
+        {% for row in start_unit_rows %}<div class="party-form-row"><label for="start-unit-{{ row.id }}">{{ row.name }}</label><select id="start-unit-{{ row.id }}" name="start_unit_{{ row.id }}">{% for value,label in row.choices %}<option value="{{ value }}" {% if value == row.selected %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>{% endfor %}
+        <button class="button button-primary" type="submit">{% translate "Lagre startenheter" %}</button>
+    </form>
+</section>
+{% elif start_units_waiting_assignment %}
+<p class="party-notice">{% blocktranslate with phase_durations_start_units=phase_durations.start_units %}Landet ditt tildeles tilfeldig ved partistart. Da får du velge hær eller flåte på landets tillatte startsteder. Fristen for valget er {{ phase_durations_start_units }}.{% endblocktranslate %}</p>
+{% endif %}
+{% if party.status == 'waiting' and deadline_expired %}<p class="party-notice"><strong>{% translate "Påmeldingsfristen/starttidspunktet er nådd." %}</strong> {% if start_at_deadline %}{% translate "Partiet starter når minste deltakerantall og valgt regel for ubesatte land er oppfylt. Påmelding er fortsatt mulig mens partiet venter." %}{% elif organizer_can_start %}{% translate "Arrangøren kan starte partiet, forlenge fristen, tilpasse startoppsettet med bekreftelse eller avlyse." %}{% else %}{% translate "Arrangøren kan forlenge fristen, endre innstillingene eller avlyse." %}{% endif %}</p>{% endif %}
+<div class="party-lobby-layout">
+    <div>
+        <section class="party-card"{% if can_join and not adapt_preview %} data-join-map{% endif %} data-lobby-map="{% if party.status == 'finished' %}final{% elif party.status == 'running' %}current{% else %}start{% endif %}">
+            <h2>{% if adapt_preview %}{% translate "Forhåndsvisning av nytt startoppsett" %}{% elif party.status == 'finished' %}{% translate "Kartet da partiet ble avsluttet" %}{% elif party.status == 'running' and not lobby_fog %}{% translate "Kartet nå" %}{% else %}{% translate "Låst kart og startposisjoner" %}{% endif %}</h2>
+            {% include 'home/party_map_preview.html' %}
+            {% if party.status == 'finished' and not adapt_preview %}<p class="party-muted">{% translate "Slik så kartet ut etter den siste behandlede fasen, da partiet ble avsluttet." %}</p>{% elif party.status == 'running' and lobby_fog %}<p class="party-muted" data-lobby-fog>{% translate "Partiet spilles med tåke i krigen. Hvert land ser sin del av kartet i spillet, og hele stillingen vises når partiet er ferdig." %}</p>{% elif party.status == 'running' %}<p class="party-muted">{% translate "Stillingen etter den siste behandlede fasen. Åpne spillet for ordre og historikk." %}</p>{% endif %}
+            <p class="party-muted">{% blocktranslate with party_map_name=party.map_name party_setup_name=party.setup_name %}{{ party_map_name }} · {{ party_setup_name }}. Redigering av kartmalen endrer ikke dette partiet.{% endblocktranslate %}</p>
+        </section>
+        <section class="party-card">
+            <h2>{% translate "Land og deltakere" %}</h2>
+            <div class="party-table-wrap"><table class="party-table">
+                <thead><tr><th scope="col">{% translate "Spillerland" %}</th><th scope="col">{% translate "Spiller" %}</th></tr></thead>
+                <tbody>{% for nation in nations %}<tr><td><span class="party-country-swatch" style="background-color: {{ nation.color }}" aria-hidden="true"></span>{{ nation.name }}</td><td>{% if nation.participant %}{% include 'home/profile_avatar.html' with profile=nation.participant.public_profile size=28 %} {{ nation.participant.public_profile.display_name }}{% include 'home/profile_badges.html' with profile=nation.participant.public_profile %}{% if nation.surrender_label %} <span class="party-surrender-badge" data-surrendered>{{ nation.surrender_label }}</span>{% endif %}{% if nation.open_for_substitute %} <span class="party-surrender-badge party-substitute-badge" data-open-for-substitute>{% translate "Venter på innbytter" %}</span>{% endif %}{% if participant and nation.participant.user_id != user.pk %}{% with pid=nation.participant.pk|stringformat:'s' %}{% with alias='p'|add:pid %}<a href="{% url 'report_create' 'player' alias %}?party={{ party.pk }}" data-report-player>{% translate "Rapporter spiller" %}</a>{% endwith %}{% endwith %}{% endif %}{% elif nation.computer %}<span data-computer-nation>{% translate "Datamaskinen" %} · {{ computer_rule.level }}</span>{% elif party.assignment == 'random' and party.status == 'waiting' %}{% translate "Fordeles tilfeldig ved start" %}{% elif party.status == 'waiting' and computer_rule.key == 'on' %}{% translate "Ledig – datamaskinen spiller landet hvis ingen tar det" %}{% else %}{% translate "Ledig" %}{% endif %}</td></tr>{% endfor %}</tbody>
+            </table></div>
+            {% if party.assignment == 'random' and party.status == 'waiting' %}
+            <h3>{% translate "Påmeldte spillere" %}</h3><ul>{% for member in participants %}<li>{{ member.public_profile.display_name }}</li>{% empty %}<li>{% translate "Ingen påmeldte ennå." %}</li>{% endfor %}</ul>
+            {% endif %}
+        </section>
+    </div>
+    <div>
+        <section class="party-card">
+            <h2>{% translate "Partiinnstillinger" %}</h2>
+            {% if party.description %}<p>{{ party.description|linebreaksbr }}</p>{% endif %}
+            {% include 'home/party_rules_summary.html' %}
+        </section>
+        {% if is_owner and party.status != 'waiting' and party.status != 'cancelled' %}
+        <section class="party-card">
+            <h2>{% translate "Offentlig tilskuertilgang" %}</h2>
+            <p>{% translate "Dette er adskilt fra innmelding. Tilskuere ser kart og ferdigbehandlede resultater; nåværende ordre og chatter er private." %}</p>
+            <form method="post" action="{% url 'party_spectators' party_id=party.id %}" class="party-form">{% csrf_token %}
+                <label><input type="checkbox" name="public_spectators" value="yes" {% if party.public_spectators %}checked{% endif %} {% if party.access != 'open' %}disabled{% endif %}> {% translate "Tillat anonyme tilskuere" %}</label>
+                {% if party.access != 'open' %}<p>{% translate "Passordbeskyttede partier kan ikke vises offentlig." %}</p>{% endif %}
+                <button class="button button-secondary" type="submit">{% translate "Lagre tilskuertilgang" %}</button>
+            </form>
+        </section>
+        {% endif %}
+        {% if is_game_master and party.status == 'running' %}
+        <section class="party-card party-owner-tools" id="game-master-tools" data-game-master-tools>
+            <h2>{% translate "Spillederens verktøy" %}</h2>
+            <p>{% translate "Du er spilleder og spiller ikke selv. Alle i partiet får beskjed i felles partichat når du bruker verktøyene." %}</p>
+            {% if battles_waiting %}<div data-game-master-battles><h3>{% translate "Avgjør slagene" %}</h3>
+                <p>{% if battles_undecided %}{% blocktranslate count battles_undecided=battles_undecided %}Ordrene er låst, og {{ battles_undecided }} slag er ikke avgjort ennå.{% plural %}Ordrene er låst, og {{ battles_undecided }} slag er ikke avgjort ennå.{% endblocktranslate %}{% else %}{% translate "Alle slagene er avgjort. Fullfør runden når du vil at kartet skal flyttes." %}{% endif %}</p>
+                <a class="button button-primary" href="{% url 'party_play' party_id=party.id %}">{% translate "Avgjør slagene på spillkartet" %}</a></div>
+            {% else %}
+            <form method="post" action="{% url 'party_game_master' party_id=party.id action='extend' %}" class="party-form" data-game-master-extend>
+                {% csrf_token %}<input type="hidden" name="phase_key" value="{{ game_master_phase_key }}">
+                <h3>{% translate "Forleng fristen" %}</h3>
+                <p class="party-muted">{% blocktranslate with deadline=party.phase_deadline|localtime|date:"d.m.Y H:i" %}Fristen nå: {{ deadline }} (Europe/Oslo). Du kan forlenge med fra ett minutt til sju dager om gangen.{% endblocktranslate %}</p>
+                <div class="party-duration"><label class="sr-only" for="game-master-amount">{% translate "Hvor mye" %}</label><input id="game-master-amount" name="amount" type="number" min="1" max="10080" value="1" required><label class="sr-only" for="game-master-unit">{% translate "Tidsenhet" %}</label><select id="game-master-unit" name="unit"><option value="minutes">{% translate "minutter" %}</option><option value="hours">{% translate "timer" %}</option><option value="days" selected>{% translate "dager" %}</option></select></div>
+                <button class="button button-secondary" type="submit">{% translate "Forleng fristen" %}</button>
+            </form>
+            <form method="post" action="{% url 'party_game_master' party_id=party.id action='advance' %}" class="party-form" data-game-master-advance>
+                {% csrf_token %}<input type="hidden" name="phase_key" value="{{ game_master_phase_key }}">
+                <h3>{% translate "Behandle fasen nå" %}</h3>
+                <p class="party-muted">{% translate "Fasen avsluttes før fristen og behandles med ordrene som er lagret. Enheter uten ordre holder, og manglende retretter, bygg og fjerninger får vanlige standardvalg." %}</p>
+                <label><input type="checkbox" name="confirm" value="yes" required> {% translate "Jeg vil behandle fasen nå." %}</label>
+                <button class="button button-primary" type="submit">{% translate "Behandle fasen nå" %}</button>
+            </form>
+            {% endif %}
+            {% if game_master_players %}
+            <form method="post" action="{% url 'party_game_master' party_id=party.id action='remove' %}" class="party-form" data-game-master-remove>
+                {% csrf_token %}<input type="hidden" name="phase_key" value="{{ game_master_phase_key }}">
+                <h3>{% translate "Ta en spiller ut av partiet" %}</h3>
+                <p class="party-muted">{% translate "Spilleren overgir seg og mister retten til å gi ordre. Enhetene blir stående. Dette kan ikke angres." %}</p>
+                <div><label for="game-master-player">{% translate "Spiller" %}</label><select id="game-master-player" name="participant" required><option value="">{% translate "Velg en spiller" %}</option>{% for item in game_master_players %}<option value="{{ item.id }}">{{ item.label }}</option>{% endfor %}</select></div>
+                <div><label for="game-master-reason">{% translate "Begrunnelse (vises for alle i partiet)" %}</label><textarea id="game-master-reason" name="reason" rows="2" maxlength="500" required></textarea></div>
+                <label><input type="checkbox" name="confirm" value="yes" required> {% translate "Jeg vil ta denne spilleren ut av partiet." %}</label>
+                <button class="button party-danger-button" type="submit">{% translate "Ta spilleren ut" %}</button>
+            </form>
+            {% endif %}
+        </section>
+        {% endif %}
+        {% if user.is_superuser and party.status == 'running' and not party.is_test %}
+        <section class="party-card" data-admin-party-tools>
+            <h2>{% translate "Administrator" %}</h2>
+            <p>{% translate "Du kan ta en spiller ut av partiet. Spilleren overgir seg på samme måte som ved egen overgivelse, og alle i partiet ser begrunnelsen." %}</p>
+            <a class="button button-secondary" href="{% url 'moderation_party' party_id=party.id action='surrender' %}">{% translate "Tving en spiller til å overgi seg" %}</a>
+        </section>
+        {% endif %}
+        {% if party.status == 'waiting' %}
+        <section class="party-card">
+            {% if participant %}
+                <h2>{% translate "Du er påmeldt" %}</h2>
+                <p>{% if participant.nation %}{% translate "Landet ditt er" %} <strong>{{ participant.nation_display|default:participant.nation }}</strong>.{% else %}{% translate "Landet tildeles tilfeldig når partiet starter." %}{% endif %}</p>
+                <details><summary>{% translate "Endre eller avslutt påmeldingen" %}</summary>
+                    <p>{% translate "Hvis du forlater partiet, frigjøres spillerplassen og de lagrede startenhetene." %}{% if party.assignment == 'choose' %} {% translate "Du kan melde deg på igjen og velge et annet ledig land før start." %}{% endif %}</p>
+                    <form method="post" action="{% url 'party_leave' party_id=party.id %}">{% csrf_token %}<button class="button button-secondary" type="submit">{% translate "Forlat partiet" %}</button></form>
+                </details>
+            {% elif is_game_master %}
+                <h2>{% translate "Du er spilleder" %}</h2>
+                <p data-game-master-role>{% translate "Du spiller ikke selv i dette partiet. Når det er i gang, kan du forlenge fristen, behandle en fase før fristen og ta en spiller ut av partiet. Verktøyene finner du her i partiinformasjonen." %}</p>
+            {% elif can_join %}
+                <h2>{% translate "Meld deg på" %}</h2>
+                <form method="post" action="{% url 'party_join' party_id=party.id %}" class="party-form">{% csrf_token %}{{ join_form.as_div }}<button class="button button-primary" type="submit">{% translate "Meld meg på" %}</button></form>
+                {% if party.access == 'password' %}<p class="party-muted">{% translate "Partipassordet gir adgang til påmelding. Bare arrangøren kan endre innstillingene." %}</p>{% endif %}
+            {% else %}<h2>{% translate "Påmelding er stengt" %}</h2><p>{% if deadline_expired %}{% translate "Påmeldingsfristen må forlenges av arrangøren." %}{% else %}{% translate "Alle spillerplassene er fylt." %}{% endif %}</p>{% endif %}
+        </section>
+        {% endif %}
+        {% if is_owner and party.status == 'waiting' %}
+        <section class="party-card party-owner-tools">
+            <h2>{% translate "Arrangørens verktøy" %}</h2>
+            {% if organizer_can_start %}<p>{% translate "Du kan starte partiet nå, også før påmeldingsfristen og uansett valgt automatisk startregel. Minst to spillere må være påmeldt." %}</p>{% endif %}
+            {% if can_start %}
+                <form method="post" action="{% url 'party_start' party_id=party.id %}" class="party-form" id="party-start-form">
+                    {% csrf_token %}<input type="hidden" name="start_revision" value="{{ manual_start_revision }}">
+                    {% if manual_start_needs_neutralization %}
+                        <div class="party-notice">
+                            <p>{% blocktranslate with unfilled_count=manual_start_unfilled_count %}Ledige spillerplasser: {{ unfilled_count }}. Påmeldingen stenges når partiet starter.{% endblocktranslate %}</p>
+                            {% if manual_start_computer %}
+                                <p><strong>{% blocktranslate with level=computer_rule.level %}Datamaskinen er slått på og spiller landene uten spiller. Nivå: {{ level }}.{% endblocktranslate %}</strong> {% if manual_start_random_assignment %}{% translate "Landene fordeles tilfeldig til de påmeldte spillerne først, så det er ikke bestemt ennå hvilke land datamaskinen får." %}{% else %}{% translate "Dette gjelder:" %}{% endif %}</p>
+                                {% if not manual_start_random_assignment %}<ul>{% for nation in manual_start_removed_nations %}<li><strong>{{ nation.name }}</strong></li>{% endfor %}</ul>{% endif %}
+                                <p>{% translate "Vil du heller at de ubesatte landene blir nøytrale, slår du av datamaskinen i innstillingene først." %}</p>
+                            {% elif manual_start_random_assignment %}
+                                <p>{% translate "Land fordeles tilfeldig til de påmeldte spillerne først. Landene som blir til overs, blir deretter nøytrale. Hvilke land dette gjelder, er derfor ikke bestemt ennå." %}</p>
+                            {% else %}
+                                <p>{% translate "Disse ubesatte landene blir nøytrale:" %}</p>
+                                <ul>{% for nation in manual_start_removed_nations %}<li><strong>{{ nation.name }}</strong> — {% translate "Startenheter:" %} {{ nation.units }} · {% translate "Hjemområder:" %} {{ nation.homes }} · {% translate "Eide SC:" %} {{ nation.supply_centres }}</li>{% endfor %}</ul>
+                            {% endif %}
+                            {% if not manual_start_computer %}<p>{% translate "Startenhetene til ubesatte land fjernes, hjemmetilknytningene oppheves og eierskapet blir nøytralt. Regioner og forsyningssentre beholdes. Bare dette partiets kopi endres; originalkartet og startoppsettet beholdes." %}</p>{% endif %}
+                        </div>
+                        <label><input type="checkbox" name="neutralize_unfilled" value="yes" required> {% if manual_start_computer %}{% translate "Jeg vil starte med ledige plasser og la datamaskinen spille de ubesatte landene." %}{% else %}{% translate "Jeg vil starte med ledige plasser og gjøre de ubesatte landene nøytrale i dette partiet." %}{% endif %}</label>
+                    {% endif %}
+                    <p class="party-errors" data-start-unsaved role="alert" hidden>{% translate "Du har endret innstillingene uten å lagre dem, så partiet er ikke startet. Trykk «Lagre innstillinger» nederst i innstillingene først, eller last siden på nytt for å forkaste endringene." %}</p>
+                    <button class="button button-primary" type="submit">{% translate "Start parti nå" %}</button>
+                </form>
+                <p class="party-muted">{% translate "Fristen for første fase begynner når du starter partiet." %}</p>
+            {% else %}<p class="party-notice">{{ start_unavailable_reason }}</p>{% endif %}
+            <p class="party-muted" data-start-timers>{% blocktranslate with movement=phase_durations.movement retreat=phase_durations.retreat build=phase_durations.build %}Lagrede frister: {{ movement }} til bevegelsesordrer, {{ retreat }} til retrett og {{ build }} til bygging og fjerning.{% endblocktranslate %}</p>
+            <details {% if settings_form.errors %}open{% endif %}>
+                <summary>{% translate "Endre innstillinger eller forleng påmeldingsfrist" %}</summary>
+                <form method="post" action="{% url 'party_settings' party_id=party.id %}" class="party-form" data-party-settings-form{% if settings_form.errors %} data-settings-rejected{% endif %}>{% csrf_token %}{% include 'home/party_settings_fields.html' with form=settings_form %}<p class="party-notice" data-settings-unsaved role="status" hidden>{% translate "Endringene er ikke lagret ennå. Trykk «Lagre innstillinger»." %}</p><button class="button button-primary" type="submit">{% translate "Lagre innstillinger" %}</button></form>
+                <p class="party-muted">{% translate "Landtildeling kan ikke endres etter innmelding. Lagret passord vises aldri; et tomt passordfelt beholder gjeldende passord." %}</p>
+            </details>
+            {% if adapt_form %}
+            <details {% if adapt_preview or adapt_form.errors %}open{% endif %}>
+                <summary>{% translate "Tilpass startoppsett før start" %}</summary>
+                <p>{% translate "Velg et oppsett som bruker samme låste kartversjon. Land med påmeldte spillere kan ikke fjernes." %}</p>
+                {% if adapt_preview %}
+                    <div class="party-notice">
+                        <p>{% translate "Nytt oppsett har" %} <strong>{{ adapt_summary.player_count }}</strong> {% blocktranslate with adapt_summary_participant_count=adapt_summary.participant_count %}spillerplasser. {{ adapt_summary_participant_count }} påmeldte deltakere beholdes.{% endblocktranslate %}</p>
+                        <p>{% blocktranslate with adapt_summary_removed=adapt_summary.removed|join:', '|default:_('ingen') %}Land som fjernes: {{ adapt_summary_removed }}.{% endblocktranslate %}</p>
+                        <p>{% blocktranslate with adapt_summary_added=adapt_summary.added|join:', '|default:_('ingen') %}Land som legges til: {{ adapt_summary_added }}.{% endblocktranslate %}</p>
+                        <p>{% translate "Kontroller landfarger og startposisjoner i kartforhåndsvisningen før du godtar." %}</p>
+                    </div>
+                    <form method="post" action="{% url 'party_adapt' party_id=party.id %}" class="party-form">
+                        {% csrf_token %}<input type="hidden" name="action" value="confirm"><input type="hidden" name="adapt_token" value="{{ adapt_token }}">
+                        <label><input type="checkbox" name="confirm" value="yes" required> {% translate "Jeg bekrefter endringen av startoppsett og har kontrollert berørte spillerplasser." %}</label>
+                        <div class="party-actions"><button class="button button-primary" type="submit">{% translate "Godta nytt startoppsett" %}</button><a class="button button-secondary" href="{% url 'party_lobby' party_id=party.id %}">{% translate "Avbryt" %}</a></div>
+                    </form>
+                {% else %}
+                    <form method="post" action="{% url 'party_adapt' party_id=party.id %}" class="party-form">{% csrf_token %}<input type="hidden" name="action" value="preview">{{ adapt_form.as_div }}<button class="button button-secondary" type="submit">{% translate "Forhåndsvis endring" %}</button></form>
+                {% endif %}
+            </details>
+            {% endif %}
+            <details>
+                <summary>{% translate "Avlys parti" %}</summary>
+                <form method="post" action="{% url 'party_cancel' party_id=party.id %}" class="party-form">{% csrf_token %}<label><input type="checkbox" name="confirm" value="yes" required> {% translate "Jeg vil avlyse dette partiet og stenge påmeldingen." %}</label><button class="button party-danger-button" type="submit">{% translate "Avlys parti" %}</button></form>
+            </details>
+        </section>
+        {% endif %}
+    </div>
+</div>
+{% if party.status == 'waiting' %}{% include 'home/party_invite_link.html' %}{% endif %}
+{% if chat_config %}{% include 'home/party_chat.html' %}{% endif %}
+{% if user.is_authenticated and not party.is_test and party.access == 'open' and party.owner_id != user.pk %}{% if party.public_spectators or party.status == 'waiting' %}<p><a class="button button-secondary" href="{% url 'report_create' 'party' party.pk %}">{% translate "Rapporter publisert parti" %}</a></p>{% endif %}{% endif %}
+{% endblock %}
+{% block party_scripts %}{% if invite_link %}<script src="{% static 'home/party-invite-link.js' %}" defer></script>{% endif %}{% if can_choose_start_units %}{{ start_unit_coasts|json_script:'start-unit-coasts' }}<script src="{% static 'home/party-start-units.js' %}" defer></script>{% endif %}{% if can_join and not adapt_preview %}<script src="{% static 'home/party-join-map.js' %}" defer></script>{% endif %}{% if is_owner and party.status == 'waiting' %}<script src="{% static 'home/party-unsaved-settings.js' %}" defer></script>{% endif %}{% endblock %}

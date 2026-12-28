@@ -1,0 +1,9 @@
+{% extends 'home/setup_base.html' %}{% load static i18n %}
+{% block title %}{% translate "Startoppsett · Diplomacy" %}{% endblock %}
+
+{% block content %}
+<section class="page-intro"><div><p class="eyebrow">{% translate "2 · STARTOPPSETT" %}</p><h1>{% translate "Startoppsett" %}</h1><p>{% translate "Land, hjemområder og startposisjoner på en låst kartversjon. Samme kart kan ha flere ulike oppsett." %}</p></div>{% if user.is_authenticated %}<a id="setup-create-new" class="button button-primary button-create-new" href="{% url 'setup_create' %}{% if next_url %}?next={{ next_url|urlencode }}{% endif %}"><span aria-hidden="true">+</span> {% translate "Nytt startoppsett" %}</a>{% endif %}</section>
+<p class="party-actions"><a class="button button-secondary" href="{% url 'workshop' %}">{% translate "← 1 · Kart" %}</a><a class="button button-secondary" href="{% url 'party_menu' %}">{% translate "3 · Partioppretter →" %}</a>{% if next_url %}<a class="button button-secondary" href="{{ next_url }}">{% translate "Tilbake til partiutkastet" %}</a>{% endif %}</p>
+{% include 'home/catalog_filters.html' %}
+{% include 'home/catalog_sections.html' %}
+{% endblock %}

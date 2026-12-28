@@ -1,0 +1,31 @@
+{% extends 'home/party_base.html' %}{% load i18n %}
+{% block title %}{% translate "Bekreft administratorens e-postkode | EnvoyAtlas" %}{% endblock %}
+{% block content %}
+<section class="party-card party-account-card">
+    <h1>{% if purpose == 'reauth' %}{% translate "Bekreft identiteten på nytt" %}{% else %}{% translate "Bekreft administratorinnloggingen" %}{% endif %}</h1>
+    <p>{% translate "Administratorkontoen krever passord og en engangskode som sendes til" %} <strong>{{ user.email }}</strong>{% translate ". En autentiseringsapp er ikke nødvendig." %}</p>
+    {% if error %}<p role="alert" class="party-errors">{{ error }}</p>{% endif %}
+    {% if notice %}<p role="status" class="party-notice">{{ notice }}</p>{% endif %}
+    {% if not delivery_ready %}
+        <p role="alert"><strong>{% translate "E-postutsending er ikke tilgjengelig." %}</strong> {% translate "Du må bekrefte en e-postkode før du kan åpne administrasjonen. Prøv igjen når e-postutsending er tilgjengelig." %}</p>
+        <p>{% translate "Kontakt nettstedsansvarlig hvis du trenger hjelp med innloggingen." %}</p>
+    {% else %}
+        <form method="post" class="party-form">{% csrf_token %}
+            <input type="hidden" name="action" value="send">
+            {% if require_password %}<label for="email-code-password">{% translate "Gjeldende passord" %}</label><input id="email-code-password" name="current_password" type="password" autocomplete="current-password" required>{% endif %}
+            <button class="button button-primary" type="submit">{% if has_challenge %}{% translate "Send ny kode" %}{% else %}{% translate "Send kode" %}{% endif %}</button>
+        </form>
+        <p>{% translate "Fem minutters gyldighet, høyst fem kodeforsøk og minst ett minutt mellom utsendinger. En ny kode erstatter den forrige i dette forsøket." %}</p>
+        {% if has_challenge %}
+            <form method="post" class="party-form">{% csrf_token %}
+                <input type="hidden" name="action" value="confirm">
+                {{ form.as_div }}
+                <button class="button button-primary" type="submit">{% translate "Bekreft kode" %}</button>
+            </form>
+        {% endif %}
+    {% endif %}
+    <p><a href="{% url 'account_email_two_factor' %}">{% translate "Se e-postoppsettet" %}</a> · <a href="{% url 'info_home' %}">{% translate "Offentlig hjelp og kontaktinformasjon" %}</a></p>
+    <p>{% translate "For å kontakte support uten å fullføre innloggingen: logg ut først. Private supportsaker krever begge innloggingstrinn." %}</p>
+    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="button button-secondary" type="submit">{% translate "Logg ut" %}</button></form>
+</section>
+{% endblock %}

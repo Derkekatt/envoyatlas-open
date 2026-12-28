@@ -1,0 +1,17 @@
+{
+  "Versjon %(version)s av kartet er publisert for kopiering. Originalbildet forblir privat. Nye redigeringer deles først når du publiserer på nytt.": "Version %(version)s of the map has been published for copying. The original image remains private. New edits are shared only when you publish again.",
+  "Du har endret kartet etter versjon %(version)s. Endringene er ikke med. Trykk «Fullfør kart» i steg 6, og publiser på nytt.": "You have changed the map since version %(version)s. Those changes are not included. Select “Complete map” in step 6, then publish again.",
+  "Disse startoppsettene bruker fortsatt en eldre versjon av kartet: %(names)s. Åpne oppsettet, velg «Bytt kartversjon», og publiser det på nytt.": "These starting setups still use an older version of the map: %(names)s. Open the setup, select “Change map version”, then publish it again.",
+  "Er oppsettet offisielt, må du velge «Fjern offisiellstatus» før du kan endre det.": "If the setup is official, select “Remove official status” before you change it.",
+  "Det finnes ingen nyere ferdig versjon å publisere. Kontroller versjonen og bekreft på nytt.": "There is no newer finished version to publish. Check the version and confirm again.",
+  "Alle ser versjon %(version)s.": "Everyone sees version %(version)s.",
+  "Hvilken versjon skal alle se?": "Which version should everyone see?",
+  "Versjon %(version)s – din nyeste ferdige versjon. Den publiseres samtidig.": "Version %(version)s – your newest finished version. It is published at the same time.",
+  "Versjon %(version)s – slik oppsettet ditt er nå. Den publiseres samtidig.": "Version %(version)s – your setup as it is now. It is published at the same time.",
+  "Versjon %(version)s – den som er publisert nå. De nye endringene dine vises ikke.": "Version %(version)s – the one that is published now. Your new changes are not shown.",
+  "Andre ser fortsatt versjon %(public)s. Versjon %(newer)s er ferdig, men ikke publisert.": "Other people still see version %(public)s. Version %(newer)s is finished but not published.",
+  "Andre ser fortsatt versjon %(public)s av oppsettet. Versjon %(newer)s er ikke publisert.": "Other people still see version %(public)s of the setup. Version %(newer)s is not published.",
+  "Publiser versjon %(newer)s": "Publish version %(newer)s",
+  "Oppsettet bruker kartversjon %(used)s. Kartet ditt har en nyere ferdig versjon (%(newer)s).": "The setup uses map version %(used)s. Your map has a newer finished version (%(newer)s).",
+  "Du har endret kartet etter versjon %(version)s. Trykk «Fullfør kart» i steg 6 først, ellers er det versjon %(version)s som publiseres.": "You have changed the map since version %(version)s. Select “Complete map” in step 6 first, otherwise version %(version)s is what gets published."
+}

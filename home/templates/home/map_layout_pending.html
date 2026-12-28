@@ -1,0 +1,5 @@
+{% extends 'home/error_page.html' %}{% load i18n %}
+{% comment %}A page whose huge map the map worker is still drawing (15 December 2026, stored_layout_queue.py).{% endcomment %}
+{% block error_title %}{% translate "Kartet tegnes" %}{% endblock %}
+{% block error_heading %}{% translate "Kartet tegnes" %}{% endblock %}
+{% block error_text %}{% include 'home/map_layout_pending_box.html' with pending=map_pending %}{% endblock %}

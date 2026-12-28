@@ -1,0 +1,14 @@
+{% extends 'home/party_base.html' %}{% load i18n %}
+{% comment %}Error pages with the site's top bar and a way on (9 December 2026).{% endcomment %}
+{% block title %}{% block error_title %}{% endblock %} | EnvoyAtlas{% endblock %}
+{% block content %}
+<section class="party-card error-page-card">
+    <p class="eyebrow">{% block error_code %}{% endblock %}</p>
+    <h1>{% block error_heading %}{% endblock %}</h1>
+    {% block error_text %}{% endblock %}
+    <div class="error-page-actions">
+        {% block error_actions %}{% endblock %}
+        <a class="button button-secondary" href="{% url 'home' %}">{% translate "Til forsiden" %}</a>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends 'home/info_base.html' %}{% load i18n %}
+{% block info_section %} data-section="guides"{% endblock %}
+{% block title %}{% translate "Kom i gang" %} · {{ site_name }}{% endblock %}
+{% block info_content %}
+<article class="party-card info-prose guide-page">
+<p class="eyebrow">{% translate "KOM I GANG" %}</p>
+<h1>{% translate "Slik spiller du Diplomacy på EnvoyAtlas" %}</h1>
+<p class="info-lead">{% translate "Fra konto til første ordre, steg for steg. Hvert steg har en kort forklaring, et bilde fra nettsiden og en mer detaljert forklaring under." %}</p>
+{% include 'home/guide_steps.html' %}
+<section class="guide-box guide-next" aria-labelledby="next-heading">
+    <h2 id="next-heading">{% translate "Hva nå?" %}</h2>
+    <ul>
+        <li><a href="{% url 'practice_home' %}">{% translate "Øv mot datamaskinen" %}</a>: {% translate "spill et helt parti alene, uten frist." %}</li>
+        <li><a href="{% url 'info_situations' %}">{% translate "Situasjoner" %}</a>: {% translate "se hvordan flytting, støtte, konvoi og retrett avgjøres, med bilder." %}</li>
+        <li><a href="{% url 'info_guide' %}">{% translate "Slik fungerer EnvoyAtlas" %}</a>: {% translate "alle reglene samlet på én side." %}</li>
+        <li><a href="{% url 'info_guide' %}#varsler-app">{% translate "Varsler og app på mobilen" %}</a></li>
+        <li><a href="{% url 'party_find' %}">{% translate "Finn parti" %}</a></li>
+    </ul>
+</section>
+</article>
+{% endblock %}

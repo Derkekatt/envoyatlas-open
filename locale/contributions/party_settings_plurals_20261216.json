@@ -1,0 +1,10 @@
+[
+  {
+    "msgid": "%(free)s av %(count)s plass ledig",
+    "msgid_plural": "%(free)s av %(count)s plasser ledige",
+    "msgstr": [
+      "%(free)s of %(count)s place free",
+      "%(free)s of %(count)s places free"
+    ]
+  }
+]

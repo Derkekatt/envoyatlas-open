@@ -1,0 +1,18 @@
+{% extends 'home/party_base.html' %}{% load i18n %}
+{% block title %}{% translate "Kosmetikk for bruker | Administrasjon" %}{% endblock %}
+{% block content %}<section class="party-card">
+<p><a href="{% url 'moderation_cosmetics' %}">{% translate "Kosmetikk" %}</a> · <a href="{% url 'moderation_user' target_user.pk %}">{% translate "Moderering av brukeren" %}</a></p>
+<h1>{% blocktranslate with target_user_username=target_user.username %}Kosmetikk: {{ target_user_username }}{% endblocktranslate %}</h1>
+<h2>{% translate "Vises nå" %}</h2>
+<ul data-cosmetics-showing>{% for slot in showing %}<li>{{ slot.kind }}: {% if slot.item %}{{ slot.item.name }}{% else %}{% translate "ingen" %}{% endif %}</li>{% endfor %}</ul>
+<h2>{% translate "Brukerens samling" %}</h2>
+{% if rows %}<div class="party-table-wrap"><table class="party-table cosmetic-catalogue"><caption class="sr-only">{% translate "Gjenstander brukeren eier" %}</caption>
+<thead><tr><th scope="col">{% translate "Gjenstand" %}</th><th scope="col">{% translate "Gitt" %}</th><th scope="col">{% translate "Kilde" %}</th><th scope="col">{% translate "Notat" %}</th><th scope="col">{% translate "Handling" %}</th></tr></thead>
+<tbody>{% for entry in rows %}<tr data-owned-cosmetic="{{ entry.row.key }}"><td>{% if entry.item %}{{ entry.item.name }}{% else %}<code>{{ entry.row.key }}</code> {% translate "(ikke lenger i katalogen)" %}{% endif %}</td><td>{{ entry.row.granted_at }}{% if entry.row.granted_by %} · {{ entry.row.granted_by.username }}{% endif %}</td><td>{{ entry.source }}</td><td>{{ entry.row.note|default:"–" }}</td>
+<td><form method="post">{% csrf_token %}<input type="hidden" name="action" value="revoke"><input type="hidden" name="key" value="{{ entry.row.key }}"><button class="button button-secondary">{% translate "Fjern" %}</button></form></td></tr>{% endfor %}</tbody></table></div>
+{% else %}<p>{% translate "Brukeren eier ingen kosmetikk." %}</p>{% endif %}
+<h2>{% translate "Gi kosmetikk" %}</h2>
+{% if available %}<p>{% translate "Brukeren får gjenstanden i samlingen sin og velger selv på kontosiden om den skal vises." %}</p>
+<form method="post" class="party-form" data-cosmetics-grant>{% csrf_token %}<input type="hidden" name="action" value="grant">{{ form.as_div }}<button class="button button-primary">{% translate "Gi kosmetikk" %}</button></form>
+{% else %}<p>{% translate "Brukeren eier allerede alt i katalogen." %}</p>{% endif %}
+</section>{% endblock %}

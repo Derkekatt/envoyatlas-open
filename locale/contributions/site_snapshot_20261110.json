@@ -1,0 +1,19 @@
+{
+  "Eksporter en privat fullkopi av nettstedets data og brukte mediefiler. Stopp nettsiden og arbeidere først.": "Export a private full snapshot of the site's data and referenced media. Stop the website and workers first.",
+  "Importer en privat fullkopi til en tom, migrert database. Eksisterende brukerdata overskrives aldri.": "Import a private full snapshot into an empty, migrated database. Existing user data is never overwritten.",
+  "Bekreft at alle nettsideprosesser og arbeidere som bruker databasen, er stoppet.": "Confirm that all website processes and workers using the database have stopped.",
+  "Kontroller hele importen i en transaksjon som rulles tilbake, uten å skrive mediefiler.": "Validate the entire import in a transaction that is rolled back, without writing media files.",
+  "Fullkopien er ugyldig, ufullstendig eller for stor. Ingen data er importert.": "The snapshot is invalid, incomplete or too large. No data has been imported.",
+  "Stopp nettsiden og alle arbeidere, og bruk --maintenance-confirmed før fullkopiering eller import.": "Stop the website and all workers, then use --maintenance-confirmed before exporting or importing a full snapshot.",
+  "Administratorens app og gjenopprettingskoder krever samme private DJANGO_SECRET_KEY som på kildemaskinen. Nøkkelen følger ikke med fullkopien.": "The administrator's authenticator app and recovery codes require the same private DJANGO_SECRET_KEY as the source machine. The key is not included in the snapshot.",
+  "En lagret 2FA-app kunne ikke kontrolleres. Kontroller den private nøkkelen og bruker-ID-ene før import.": "A saved authenticator app could not be verified. Check the private key and user IDs before importing.",
+  "Fullkopien må lagres privat utenfor mediemappen. Bruk en ny fil; eksisterende filer overskrives ikke.": "Store the snapshot privately outside the media directory. Choose a new file; existing files are not overwritten.",
+  "Fullkopien kunne ikke skrives eller en brukt mediefil mangler. Ingen eksisterende fil er overskrevet.": "The snapshot could not be written or a referenced media file is missing. No existing file has been overwritten.",
+  "Fullkopien og målserveren har ulike modeller eller migreringer. Bruk samme prosjektversjon og kjør migrate først.": "The snapshot and target server have different models or migrations. Use the same project version and run migrate first.",
+  "Måldatabasen inneholder allerede brukerdata. Import krever en tom, migrert database; ingen eksisterende data overskrives.": "The target database already contains user data. Import requires an empty, migrated database; existing data is not overwritten.",
+  "Målserverens mediemappe må være tom før import. Eksisterende filer overskrives aldri.": "The target server's media directory must be empty before importing. Existing files are never overwritten.",
+  "Importkontrollen mislyktes. Databasen er rullet tilbake, og ingen eksisterende data er overskrevet.": "Import validation failed. The database has been rolled back and no existing data has been overwritten.",
+  "Privat fullkopi skrevet: %(records)s poster og %(assets)s mediefiler. Flytt filen via en privat, kryptert forbindelse; den inneholder kontodata.": "Private snapshot written: %(records)s records and %(assets)s media files. Transfer it over a private, encrypted connection; it contains account data.",
+  "Fullkopien er kontrollert uten varige endringer: %(records)s poster og %(assets)s mediefiler.": "Snapshot validated without permanent changes: %(records)s records and %(assets)s media files.",
+  "Fullkopien er importert: %(records)s poster og %(assets)s mediefiler. Kontroller innlogging, e-post og partier før serveren åpnes.": "Snapshot imported: %(records)s records and %(assets)s media files. Check login, email and games before opening the server."
+}

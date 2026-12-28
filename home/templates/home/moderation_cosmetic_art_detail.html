@@ -1,0 +1,34 @@
+{% extends 'home/party_base.html' %}{% load i18n static %}
+{% block title %}{% translate "Tegnet kosmetikk | Administrasjon" %}{% endblock %}
+{% block content %}<section class="party-card" data-cosmetic-art-detail="{{ art.key }}" data-status="{{ art.status }}">
+<p><a href="{% url 'moderation_cosmetic_art' %}">{% translate "Tegnet kosmetikk" %}</a> · <a href="{% url 'moderation_cosmetics' %}">{% translate "Kosmetikk" %}</a></p>
+<p class="eyebrow">{{ kind_label }}</p><h1>{% get_current_language as language %}{% if language|slice:":2" == "en" %}{{ art.name_en }}{% else %}{{ art.name_nb }}{% endif %}</h1>
+<p><code>{{ art.key }}</code> · {% if published %}{% translate "Publisert" %} · {% blocktranslate count owners=owners %}{{ owners }} eier{% plural %}{{ owners }} eiere{% endblocktranslate %}{% else %}{% translate "Utkast: bare administratorer ser det." %}{% endif %}</p>
+{% if art.warnings %}<div class="message message-warning cosmetic-art-warnings" data-cosmetic-art-warnings><strong>{% translate "Se over dette:" %}</strong><ul>{% for warning in art.warnings %}<li>{{ warning }}</li>{% endfor %}</ul></div>{% endif %}
+<h2>{% translate "Forhåndsvisning" %}</h2>
+{% if preview.frame %}<p>{% translate "Rammen rundt standardbildet i størrelsene i chatten, i lister og større, på lys og mørk bakgrunn." %}</p>
+<div class="cosmetic-art-panels">
+<div class="cosmetic-art-panel cosmetic-art-light" data-preview-panel="light">{% for size in preview.sizes %}<div class="cosmetic-art-size"><span class="avatar-frame has-art" data-frame="{{ art.key }}"><img class="social-avatar" src="{% static 'home/default-avatar.svg' %}" alt="" width="{{ size }}" height="{{ size }}" style="width:{{ size }}px;height:{{ size }}px"><img class="avatar-frame-art" src="{{ preview.frame }}" alt=""></span><span>{{ size }} px</span></div>{% endfor %}</div>
+<div class="cosmetic-art-panel cosmetic-art-dark" data-preview-panel="dark">{% for size in preview.sizes %}<div class="cosmetic-art-size"><span class="avatar-frame has-art" data-frame="{{ art.key }}"><img class="social-avatar" src="{% static 'home/default-avatar.svg' %}" alt="" width="{{ size }}" height="{{ size }}" style="width:{{ size }}px;height:{{ size }}px"><img class="avatar-frame-art" src="{{ preview.frame }}" alt=""></span><span>{{ size }} px</span></div>{% endfor %}</div>
+</div>{% endif %}
+{% if preview.icon %}<p>{% translate "Merket på norsk og engelsk, på lys og mørk bakgrunn." %}</p>
+<div class="cosmetic-art-panels">
+<div class="cosmetic-art-panel cosmetic-art-light" data-preview-panel="light">{% for label in preview.labels %}<span class="role-badge cosmetic-tag has-icon" data-tag="{{ preview.key }}" data-tag-style="{{ preview.style }}"><img class="cosmetic-tag-icon" src="{{ preview.icon }}" alt="">{{ label }}</span>{% endfor %}</div>
+<div class="cosmetic-art-panel cosmetic-art-dark" data-preview-panel="dark">{% for label in preview.labels %}<span class="role-badge cosmetic-tag has-icon" data-tag="{{ preview.key }}" data-tag-style="{{ preview.style }}"><img class="cosmetic-tag-icon" src="{{ preview.icon }}" alt="">{{ label }}</span>{% endfor %}</div>
+</div>{% endif %}
+{% if preview.patterns %}<p>{% translate "Mønsteret over noen landfarger. På kartet blir det litt lysere eller mørkere enn landet, slik som her." %}</p>
+<div class="cosmetic-art-colours">{% for pattern in preview.patterns %}<div class="cosmetic-art-colour" data-preview-colour="{{ pattern.base }}">{% include 'home/cosmetic_pattern_preview.html' %}<code>{{ pattern.base }}</code></div>{% endfor %}</div>{% endif %}
+{% if preview.units %}<p>{% translate "Hæren og flåten i noen landfarger, i 16, 24 og 40 px (minste, vanlige og største størrelse på kartet)." %}</p>
+<div class="cosmetic-art-colours">{% for row in preview.units %}<div class="cosmetic-art-colour" data-preview-colour="{{ row.colour }}"><div class="cosmetic-art-units">{% for units in row.sizes %}{% include 'home/cosmetic_unit_preview.html' %}{% endfor %}</div><code>{{ row.colour }}</code></div>{% endfor %}</div>{% endif %}
+{% if not published %}<h2>{% translate "Publiser" %}</h2>
+<p>{% translate "Etter publisering kan gjenstanden deles ut. Den kan ikke slettes etterpå, men du kan laste opp en ny fil." %}</p>
+<form method="post" data-cosmetic-art-publish>{% csrf_token %}<input type="hidden" name="action" value="publish"><button class="button button-primary">{% translate "Publiser" %}</button></form>
+{% else %}<p><a class="button button-secondary" href="{% url 'moderation_cosmetics' %}">{% translate "Gi til en bruker" %}</a></p>{% endif %}
+<h2>{% translate "Last opp en ny fil" %}</h2>
+<p>{% translate "Bytter bildene. Har noen gjenstanden, ser de det nye med en gang." %}</p>
+<form method="post" enctype="multipart/form-data" class="party-form" data-cosmetic-art-replace>{% csrf_token %}<input type="hidden" name="action" value="replace">{{ file_form.as_div }}<button class="button button-secondary">{% translate "Last opp ny fil" %}</button></form>
+<h2>{% translate "Navn og tekst" %}</h2>
+<form method="post" class="party-form" data-cosmetic-art-texts>{% csrf_token %}<input type="hidden" name="action" value="texts">{{ texts_form.as_div }}<button class="button button-secondary">{% translate "Lagre" %}</button></form>
+{% if not published %}<h2>{% translate "Slett utkastet" %}</h2>
+<form method="post" data-cosmetic-art-delete>{% csrf_token %}<input type="hidden" name="action" value="delete"><button class="button button-quiet">{% translate "Slett utkastet" %}</button></form>{% endif %}
+</section>{% endblock %}

@@ -1,0 +1,23 @@
+{
+  "Navn og beskrivelse": "Name and description",
+  "Adgang og landvalg": "Access and power selection",
+  "Påmelding og partistart": "Registration and game start",
+  "Tid per fase": "Phase durations",
+  "Startenheter": "Starting units",
+  "Visning og tilskuere": "Display and spectators",
+  "Grunnleggende innstillinger": "Basic settings",
+  "Velg navn, adgang, oppstart og frister. Resten kan stå med standardverdiene.": "Choose a name, access rules, start conditions and deadlines. You can leave the remaining settings at their defaults.",
+  "Avanserte innstillinger": "Advanced settings",
+  "Tilpass seierskrav, tilskuertilgang, vist årstall og valgfrie variantregler.": "Customise victory conditions, spectator access, the displayed year and optional variant rules.",
+  "MINE PARTIER": "MY GAMES",
+  "Partiene du har opprettet eller blitt med i. Åpne et pågående parti for å fortsette direkte på spillkartet.": "Games you have created or joined. Open a game in progress to return straight to the game map.",
+  "Finn ledige plasser og se tilgjengelige partier. Dine egne partier finner du under": "Find available places and browse games. You can find your own games under",
+  "Alle statuser": "All statuses",
+  "Startenhetene dine er lagret": "Your starting units are saved",
+  "Du trenger ikke bekrefte de samme valgene igjen når du kommer tilbake.": "You will not need to confirm these choices again when you return.",
+  "Endre startenheter": "Change starting units",
+  "Endre eller avslutt påmeldingen": "Change or cancel your registration",
+  "Hvis du forlater partiet, frigjøres spillerplassen og de lagrede startenhetene.": "Leaving the game releases your place and clears your saved starting units.",
+  "Du kan melde deg på igjen og velge et annet ledig land før start.": "You can join again and choose another available power before the game starts.",
+  "Tillatte steder og antall enheter kommer fra startoppsettet. Velg om enhetene skal brukes som de er, eller om spillerne velger hær og flåte.": "The allowed locations and number of units come from the starting setup. Choose whether to use the preset units or let players choose armies and fleets."
+}

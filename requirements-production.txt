@@ -1,0 +1,8 @@
+-r requirements.txt
+
+# Runtime PostgreSQL driver; binary wheels work on supported Linux/Windows.
+psycopg[binary]>=3.3.8,<4
+# Gunicorn is a UNIX WSGI server; local Windows development keeps runserver.
+gunicorn>=26.2,<27; sys_platform != "win32"
+# Build standard Django translation catalogues before the release starts.
+polib>=1.2,<2

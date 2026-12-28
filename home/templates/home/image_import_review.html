@@ -1,0 +1,204 @@
+{% load l10n static i18n %}
+<!doctype html>
+{% get_current_language as LANGUAGE_CODE %}
+<html lang="{{ LANGUAGE_CODE }}" data-theme="{{ site_theme|default:'light' }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {% include 'home/pwa_head.html' %}
+    <title>{% blocktranslate with map_template_name=map_template.name %}Forhåndsvis bildeimport | {{ map_template_name }}{% endblocktranslate %}</title>
+    <link rel="stylesheet" href="{% static 'home/style.css' %}">
+    <link rel="stylesheet" href="{% static 'home/theme.css' %}">
+    <link rel="stylesheet" href="{% static 'home/language-selector.css' %}">
+    <script src="{% url 'javascript-catalog' %}"></script>
+    <script src="{% static 'home/language-selector.js' %}" defer></script>
+    <script src="{% static 'home/server-progress.js' %}" defer></script>
+    <script src="{% static 'home/image-import.js' %}" defer></script>
+</head>
+<body class="app-shell">
+    <header class="topbar">
+        <a class="brand" href="{% url 'home' %}">{{ site_name|default:'EnvoyAtlas' }}</a>
+        {% include 'home/app_controls.html' %}
+        <a class="topbar-link" href="{% url 'map_editor' map_id=map_template.id %}">{% translate "Tilbake til kartet" %}</a>
+        <span class="topbar-note">{% translate "BILDEIMPORT · UTKAST" %}</span>
+        {% include 'home/language_selector.html' %}
+        {% include 'home/beta_badge.html' %}
+    </header>
+    <main class="editor-page import-review-page">
+        {% include 'home/local_admin_2fa_notice.html' %}
+        <section class="editor-intro">
+            <div>
+                <p class="eyebrow">{% blocktranslate with preview_data_width=preview_data.width preview_data_height=preview_data.height %}ANALYSE I ORIGINALOPPLØSNING · {{ preview_data_width }} × {{ preview_data_height }} PX{% endblocktranslate %}</p>
+                <h1>{% translate "Kontroller regionene" %}</h1>
+                <p class="intro-copy">{% blocktranslate with preview_data_regions=preview_data.regions|length preview_data_threshold=preview_data.threshold preview_data_minimum_area=preview_data.minimum_area %}{{ preview_data_regions }} foreslåtte områder · terskel {{ preview_data_threshold }} · minste størrelse {{ preview_data_minimum_area }} px{% endblocktranslate %}</p>
+            </div>
+            <form method="post" action="{% url 'cancel_image_import' map_id=map_template.id draft_id=draft.id %}">
+                {% csrf_token %}
+                <button class="button button-secondary" type="submit">{% translate "Avbryt import" %}</button>
+            </form>
+        </section>
+
+        {% if messages %}
+            <ul class="messages" aria-live="polite">
+                {% for message in messages %}
+                    <li class="message message-{{ message.tags }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        {% if confirmation_error %}
+            <p class="message message-error" role="alert">{% translate "Dette kartet har allerede regioner. Kryss av for å bekrefte at importen skal erstatte dem." %}</p>
+        {% endif %}
+        {% if import_draft_stale %}<p class="message message-error" role="alert">{% translate "Kartet er endret siden denne importen ble opprettet. Du kan undersøke forslaget, men det kan ikke overskrive nyere navn, terreng eller geometri. Avbryt og lag en ny forhåndsvisning fra kartet." %}</p>{% endif %}
+
+        <p class="import-warning"><strong>{% translate "Kontroller forslaget:" %}</strong> {% translate "Åpne grensestreker kan slå sammen områder. Små lyse flater og tvetydige mørke felt vises for kontroll; bildet avgjør ikke om de er land eller sjø. Utelating gjør en flate ufordelt innenfor kartområdet. Bruk avgrensningen for å holde områdene utenfor kartet." %}</p>
+
+        <form class="reanalyze-form" method="post" action="{% url 'image_import_reanalyze' map_id=map_template.id draft_id=draft.id %}" data-progress-title="{% translate "Analyserer bildet på nytt" %}" data-progress-expected="12">
+            {% csrf_token %}
+            <div>
+                <label for="line-threshold">{% translate "Mørkhetsgrense" %} <output id="line-threshold-value" for="line-threshold">{{ preview_data.threshold }}</output></label>
+                <input id="line-threshold" name="line_threshold" type="range" min="1" max="254" step="1" value="{{ preview_data.threshold }}">
+            </div>
+            <div>
+                <label for="minimum-area">{% translate "Minste regionstørrelse (piksler)" %}</label>
+                <input id="minimum-area" name="minimum_area" type="number" min="1" max="16000000" step="1" value="{{ preview_data.minimum_area }}" required>
+            </div>
+            <div>
+                <label for="import-detail">{% translate "Grenseforenkling (kartpiksler)" %}</label>
+                <input id="import-detail" name="detail_tolerance" type="number" min="0" max="2" step="0.05" value="{% if preview_data.detail_tolerance == 0 %}0{% else %}{{ preview_data.detail_tolerance|default:0.75|unlocalize }}{% endif %}" required>
+            </div>
+            <button class="button button-secondary" type="submit">{% translate "Oppdater forhåndsvisning" %}</button>
+            <p class="field-note import-detail-note">{% translate "Lav verdi bevarer flere detaljer; høyere verdi gir glattere grenser. Velg 0 for å beholde kantene fra bildet. Sammenlign resultatet før godkjenning." %}</p>
+            <details class="import-boundary-settings">
+                <summary>{% translate "Spillbart område og bredde på grensestreker" %}</summary>
+                <p class="field-note">{% translate "Koordinater i originalbildet fra øvre venstre hjørne. Bare dette rektangelet er spillbart; utsiden er markert grått i sammenligningen." %}</p>
+                <div class="import-boundary-fields">
+                    <div><label for="import-boundary-x">{% translate "Venstre (x)" %}</label><input id="import-boundary-x" name="boundary_x" type="number" min="0" step="1" value="{{ preview_data.playable_boundary.x|default:0 }}" required></div>
+                    <div><label for="import-boundary-y">{% translate "Topp (y)" %}</label><input id="import-boundary-y" name="boundary_y" type="number" min="0" step="1" value="{{ preview_data.playable_boundary.y|default:0 }}" required></div>
+                    <div><label for="import-boundary-width">{% translate "Bredde" %}</label><input id="import-boundary-width" name="boundary_width" type="number" min="1" step="1" value="{{ preview_data.playable_boundary.width|default:preview_data.width }}" required></div>
+                    <div><label for="import-boundary-height">{% translate "Høyde" %}</label><input id="import-boundary-height" name="boundary_height" type="number" min="1" step="1" value="{{ preview_data.playable_boundary.height|default:preview_data.height }}" required></div>
+                </div>
+                <label for="import-border-limit">{% translate "Største avstand inn i mørke streker (piksler)" %}</label>
+                <input id="import-border-limit" name="border_limit" type="number" min="1" max="128" step="1" value="{{ preview_data.border_limit|default:32 }}" required>
+                <p class="field-note">{% translate "Kun mørke piksler nær en region fordeles. Store mørke felt og tvetydige konturer vises for kontroll." %}</p>
+            </details>
+        </form>
+
+        {% if preview_data.diagnostics %}
+        <section class="import-diagnostics" aria-label="{% translate "Målt dekning og kvalitet" %}">
+            <dl>
+                <div><dt>{% translate "Flater uten region" %}</dt><dd>{% blocktranslate with preview_data_diagnostics_unassigned_area=preview_data.diagnostics.unassigned_area|floatformat:3 preview_data_diagnostics_unassigned_count=preview_data.diagnostics.unassigned_count %}{{ preview_data_diagnostics_unassigned_area }} px² · {{ preview_data_diagnostics_unassigned_count }} flater{% endblocktranslate %}</dd></div>
+                <div><dt>{% translate "Glipper i samlet pikseldekning" %}</dt><dd>{% blocktranslate with preview_data_diagnostics_pixel_gap_area=preview_data.diagnostics.pixel_gap_area|unlocalize %}{{ preview_data_diagnostics_pixel_gap_area }} px²{% endblocktranslate %}</dd></div>
+                <div><dt>{% translate "Glipper mellom regionflater" %}</dt><dd>{% blocktranslate with preview_data_diagnostics_vector_gap_area=preview_data.diagnostics.vector_gap_area|floatformat:3 %}{{ preview_data_diagnostics_vector_gap_area }} px²{% endblocktranslate %}</dd></div>
+                <div><dt>{% translate "Overlapp i pikselfordelingen" %}</dt><dd>{% blocktranslate with preview_data_diagnostics_pixel_overlapping_area=preview_data.diagnostics.pixel_overlapping_area|unlocalize %}{{ preview_data_diagnostics_pixel_overlapping_area }} px²{% endblocktranslate %}</dd></div>
+                <div><dt>{% translate "Overlapp mellom regionflater" %}</dt><dd>{% blocktranslate with preview_data_diagnostics_vector_overlapping_area=preview_data.diagnostics.vector_overlapping_area|floatformat:3 %}{{ preview_data_diagnostics_vector_overlapping_area }} px²{% endblocktranslate %}</dd></div>
+
+                <div><dt>{% translate "Små lyse flater" %}</dt><dd>{% blocktranslate with preview_data_diagnostics_omitted_area_pixels=preview_data.diagnostics.omitted_area_pixels %}{{ preview_data_diagnostics_omitted_area_pixels }} px²{% endblocktranslate %}</dd></div>
+                <div><dt>{% translate "Tvetydig mørkt areal" %}</dt><dd>{% blocktranslate with preview_data_diagnostics_ambiguous_dark_pixels=preview_data.diagnostics.ambiguous_dark_pixels %}{{ preview_data_diagnostics_ambiguous_dark_pixels }} px²{% endblocktranslate %}</dd></div>
+
+                <div><dt>{% translate "Faktisk grenseforenkling" %}</dt><dd>{% blocktranslate with preview_data_diagnostics_detail_tolerance_applied=preview_data.diagnostics.detail_tolerance_applied|unlocalize %}{{ preview_data_diagnostics_detail_tolerance_applied }} px{% endblocktranslate %}</dd></div>
+            </dl>
+            <p class="field-note">{% translate "Fordel alle flater uten region i steg 2 før du fullfører kartet." %}</p>
+            {% if preview_data.diagnostics.protected_shape_count %}<p class="field-note">{% blocktranslate with preview_data_diagnostics_protected_shape_count=preview_data.diagnostics.protected_shape_count preview_data_diagnostics_maximum_boundary_displacement=preview_data.diagnostics.maximum_boundary_displacement|floatformat:2 %}{{ preview_data_diagnostics_protected_shape_count }} små eller følsomme former er beholdt nøyaktig. Største målte grenseflytting ved forenkling: {{ preview_data_diagnostics_maximum_boundary_displacement }} originale kartpiksler.{% endblocktranslate %}</p>{% endif %}
+            {% if preview_data.diagnostics.detail_tolerance_requested != preview_data.diagnostics.detail_tolerance_applied %}<p class="import-detail-limited">{% blocktranslate with preview_data_diagnostics_detail_tolerance_applied=preview_data.diagnostics.detail_tolerance_applied|unlocalize %}Ønsket grenseforenkling kunne ikke brukes uten å endre viktige former eller naboforhold. Den faktiske verdien er {{ preview_data_diagnostics_detail_tolerance_applied }} kartpiksler. Sammenlign resultatet før godkjenning.{% endblocktranslate %}</p>{% endif %}
+        </section>
+        {% else %}<p class="field-note">{% translate "Dette er en eldre forhåndsvisning. Oppdater forhåndsvisningen for å få felles grenser og målinger." %}</p>{% endif %}
+        {% if preview_data.warnings %}<ul class="messages import-analysis-warnings" aria-live="polite">{% for warning in preview_data.warnings %}<li class="message message-warning">{{ warning }}</li>{% endfor %}</ul>{% endif %}
+
+        <div class="import-review-layout">
+            <section class="map-panel" aria-labelledby="preview-heading">
+                <div class="panel-heading">
+                    <div>
+                        <p class="eyebrow">{% translate "SAMMENLIGN FØR GODKJENNING" %}</p>
+                        <h2 id="preview-heading">{% translate "Original og importresultat" %}</h2>
+                    </div>
+                    <span class="map-dimension">{% blocktranslate with preview_data_width=preview_data.width preview_data_height=preview_data.height %}{{ preview_data_width }} × {{ preview_data_height }} kartpiksler{% endblocktranslate %}</span>
+                </div>
+                <div class="import-preview-toolbar">
+                    <div class="import-view-switch" role="group" aria-label="{% translate "Sammenligningsvisning" %}">
+                        <button type="button" class="button button-secondary" data-import-view="original" aria-pressed="false">{% translate "Original" %}</button>
+                        {% if preview_data.diagnostic_layers.boundary_mask_data_url %}<button type="button" class="button button-secondary" data-import-view="mask" aria-pressed="false">{% translate "Gjenkjente grenser" %}</button>{% endif %}
+                        {% if preview_data.diagnostic_layers.partition_data_url %}<button type="button" class="button button-secondary" data-import-view="partition" aria-pressed="false">{% translate "Områdefordeling" %}</button>{% endif %}
+                        <button type="button" class="button button-secondary" data-import-view="vector" aria-pressed="true">{% translate "Importert kart" %}</button>
+                    </div>
+                    <div class="import-zoom-tools" role="group" aria-label="{% translate "Zoom i sammenligningen" %}">
+                        <label class="import-label-toggle"><input id="import-show-labels" type="checkbox"> {% translate "Navn" %}</label>
+                        <button id="import-zoom-out" class="button button-secondary" type="button" aria-label="{% translate "Zoom ut" %}">−</button>
+                        <output id="import-zoom-value">100 %</output>
+                        <button id="import-zoom-in" class="button button-secondary" type="button" aria-label="{% translate "Zoom inn" %}">+</button>
+                        <button id="import-zoom-reset" class="button button-secondary" type="button">{% translate "Tilpass" %}</button>
+                    </div>
+                </div>
+                <div class="preview-map-frame">
+                    <div id="import-preview-viewport" class="import-preview-viewport">
+                    <div id="import-preview-stage" class="import-preview-stage" data-view="vector" style="aspect-ratio: {{ preview_data.width }} / {{ preview_data.height }}">
+                        <img class="import-preview-image" data-import-layer="original" src="{{ draft.source_image.url }}" alt="{% translate 'Uendret originalbilde' %}" hidden>
+                        {% if preview_data.diagnostic_layers.boundary_mask_data_url %}<img class="import-preview-image import-diagnostic-raster" data-import-layer="mask" src="{{ preview_data.diagnostic_layers.boundary_mask_data_url }}" alt="{% translate 'Mørke grensepiksler og lyse regionflater før fordeling' %}" hidden>{% endif %}
+                        {% if preview_data.diagnostic_layers.partition_data_url %}<img class="import-preview-image import-diagnostic-raster" data-import-layer="partition" src="{{ preview_data.diagnostic_layers.partition_data_url }}" alt="{% translate 'Fordeling av områder fra originalbildet' %}" hidden>{% endif %}
+                        <svg id="import-preview-svg" class="import-preview-svg" data-import-layer="vector" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {{ preview_data.width }} {{ preview_data.height }}" role="group" aria-label="{% translate "Foreslåtte regioner og grenser" %}">
+                            <defs><pattern id="import-unassigned-hatch" width="10" height="10" patternUnits="userSpaceOnUse"><rect class="hatch-ground" width="10" height="10" fill="#fff0e7"/><path class="hatch-line" d="M-2 2 2-2M0 10 10 0M8 12 12 8" stroke="#b85e43" stroke-width="1.5"/></pattern></defs>
+                            <g data-import-vector="regions">
+                            {% for region in svg_regions %}
+                                <path class="preview-region{% if region.touches_edge %} touches-edge{% endif %}" data-region-id="{{ region.id }}" d="{{ region.path }}" fill="{{ region.color }}" fill-rule="evenodd" tabindex="0" role="button" aria-label="{{ region.name }}" />
+                            {% endfor %}
+                            </g>
+                            <g class="map-decoration" data-import-vector="unassigned" aria-label="{% translate "Ufordelte flater" %}">
+                            {% for area in preview_data.unassigned %}<path class="import-unassigned-area" data-unassigned-id="{{ area.id }}" d="{{ area.path }}" fill-rule="evenodd"><title>{% blocktranslate with area_kind=area.kind area_area_pixels=area.area_pixels %}{{ area_kind }}: {{ area_area_pixels }} px² – kontroller i steg 2{% endblocktranslate %}</title></path>{% endfor %}
+                            </g>
+                            <g class="map-decoration" data-import-vector="borders" aria-hidden="true"><path class="import-shared-borders" d="{{ preview_border_path }}" /></g>
+                            <g class="map-decoration" data-import-vector="labels" aria-hidden="true" hidden>
+                            {% for region in svg_regions %}
+                                <text class="preview-region-label" data-label-for="{{ region.id }}" x="{{ region.center.0|unlocalize }}" y="{{ region.center.1|unlocalize }}">{{ region.name }}</text>
+                            {% endfor %}
+                            </g>
+                        </svg>
+                        <svg class="import-boundary-overlay" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {{ preview_data.width }} {{ preview_data.height }}" aria-hidden="true">
+                            {% if preview_data.playable_boundary %}<path class="import-outside-boundary" fill-rule="evenodd" d="M0 0 H{{ preview_data.width }} V{{ preview_data.height }} H0 Z M{{ preview_data.playable_boundary.x }} {{ preview_data.playable_boundary.y }} h{{ preview_data.playable_boundary.width }} v{{ preview_data.playable_boundary.height }} h-{{ preview_data.playable_boundary.width }} Z"/><rect class="import-boundary-outline" x="{{ preview_data.playable_boundary.x }}" y="{{ preview_data.playable_boundary.y }}" width="{{ preview_data.playable_boundary.width }}" height="{{ preview_data.playable_boundary.height }}"/>{% endif %}
+                        </svg>
+                    </div>
+                    </div>
+                </div>
+                <p id="import-view-help" class="preview-help" aria-live="polite">{% translate "Klikk på et område for å utelate det. Skravering viser flater som må fordeles i steg 2. Zoom og bytt visning for å sammenligne med originalbildet." %}</p>
+            </section>
+
+            <aside class="inspector import-region-list" aria-labelledby="regions-heading">
+                <div class="panel-heading">
+                    <div>
+                        <p class="eyebrow">{% translate "UTELATELSE" %}</p>
+                        <h2 id="regions-heading">{% translate "Områder" %}</h2>
+                    </div>
+                    <span id="included-count" class="map-dimension">{% blocktranslate with preview_data_regions=preview_data.regions|length %}{{ preview_data_regions }} beholdes{% endblocktranslate %}</span>
+                </div>
+                <form id="import-accept-form" method="post" action="{% url 'accept_image_import' map_id=map_template.id draft_id=draft.id %}" data-progress-title="{% translate "Lagrer det importerte kartet" %}" data-progress-expected="6">
+                    {% csrf_token %}
+                    <ul class="detected-region-list">
+                        {% for region in preview_data.regions %}
+                            <li class="detected-region-row" data-region-row="{{ region.id }}">
+                                <label for="exclude-{{ region.id }}">
+                                    <input id="exclude-{{ region.id }}" class="exclude-region" type="checkbox" name="excluded_region_ids" value="{{ region.id }}">
+                                    <i class="detected-swatch" style="--region-color: {{ region.color }}"></i>
+                                    <span class="detected-region-name">{{ region.name }}</span>
+                                </label>
+                                <span class="detected-region-meta">{% blocktranslate with region_area_pixels=region.area_pixels %}{{ region_area_pixels }} px{% endblocktranslate %}{% if region.touches_edge %} {% translate "· berører kanten" %}{% endif %}</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                    <div class="accept-import-controls">
+                        {% if has_existing_regions %}
+                            <label class="replace-confirmation" for="confirm-replace">
+                                <input id="confirm-replace" type="checkbox" name="confirm_replace" required>
+                                <span>{% translate "Jeg bekrefter at importen erstatter alle eksisterende regioner i denne kartmalen." %}</span>
+                            </label>
+                        {% endif %}
+                        <p id="import-excluded-warning" class="field-note" hidden>{% translate "Utelatte flater blir ufordelte og må tildeles i steg 2. Utelating fjerner dem ikke fra det spillbare kartområdet." %}</p>
+                        <p class="field-note">{% translate "Etter godkjenning kan du fordele de skraverte flatene, navngi regionene og velge terreng." %}</p>
+                        <button class="button button-primary save-button" type="submit"{% if import_draft_stale %} disabled{% endif %}>{% translate "Godta import og lagre" %}</button>
+                    </div>
+                </form>
+            </aside>
+        </div>
+    </main>
+    <input id="region-count-total" type="hidden" value="{{ preview_data.regions|length }}">
+    {% include 'home/info_footer.html' %}
+</body>
+</html>

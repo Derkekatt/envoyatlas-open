@@ -1,0 +1,31 @@
+{% extends 'home/info_base.html' %}{% load i18n static %}
+{% block info_section %} data-section="guides"{% endblock %}
+{% block title %}{{ item.title }} · {% translate "Situasjoner" %} · {{ site_name }}{% endblock %}
+{% block info_content %}
+<article class="party-card info-prose guide-page">
+<p class="eyebrow"><a href="{% url 'info_situations' %}">{% translate "SITUASJONER" %}</a></p>
+<h1>{{ item.title }}</h1>
+<section class="guide-box guide-easy" aria-labelledby="easy-heading">
+    <h2 id="easy-heading">{% translate "Kort forklart" %}</h2>
+    <p>{{ item.easy }}</p>
+</section>
+<div class="guide-figures">
+    {% for picture in pictures %}
+    <figure>
+        <a href="{% static picture.file %}"><img src="{% static picture.file %}" width="1043" height="917" loading="lazy" alt="{{ picture.caption }}"></a>
+        <figcaption><strong>{{ picture.stage }}</strong> {{ picture.caption }}</figcaption>
+    </figure>
+    {% endfor %}
+</div>
+<section aria-labelledby="detail-heading">
+    <h2 id="detail-heading">{% translate "Mer detaljert" %}</h2>
+    {% for paragraph in item.detail %}<p>{{ paragraph }}</p>{% endfor %}
+</section>
+<p class="field-note">{% translate "Skjold er hærer og båter er flåter. En heltrukken pil er et trekk, en stiplet linje er støtte, og en prikket linje er konvoi. Et rødt kryss betyr at ordren mislyktes." %}</p>
+<nav class="guide-pager" aria-label="{% translate "Andre situasjoner" %}">
+    {% if previous %}<a class="button button-secondary" href="{% url 'info_situation' slug=previous.slug %}">← {{ previous.title }}</a>{% endif %}
+    <a class="button button-secondary" href="{% url 'info_situations' %}">{% translate "Alle situasjoner" %}</a>
+    {% if following %}<a class="button button-primary" href="{% url 'info_situation' slug=following.slug %}">{{ following.title }} →</a>{% endif %}
+</nav>
+</article>
+{% endblock %}

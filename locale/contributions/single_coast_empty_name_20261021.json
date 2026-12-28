@@ -1,0 +1,4 @@
+{
+  "Kystnavnet må være tekst på høyst 100 tegn. En enkelt flåtekyst trenger ikke eget navn.": "The coast name must be text with no more than 100 characters. A single fleet coast does not need a separate name.",
+  "Denne regionen har én spillbar flåtekyst. Den trenger ikke eget navn, og det vises ikke noe kystnavn på kartet.": "This region has one fleet coast. It does not need a separate name, and no coast name is shown on the map."
+}

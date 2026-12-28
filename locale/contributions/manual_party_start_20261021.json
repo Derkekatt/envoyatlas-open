@@ -1,0 +1,17 @@
+{
+  "Du kan starte partiet nå, også før påmeldingsfristen og uansett valgt automatisk startregel. Minst to spillere må være påmeldt.": "You can start the game now, even before the registration deadline and regardless of the automatic start setting. At least two players must have joined.",
+  "Ledige spillerplasser: %(unfilled_count)s. Påmeldingen stenges når partiet starter.": "Unfilled player places: %(unfilled_count)s. Registration closes when the game starts.",
+  "Land fordeles tilfeldig til de påmeldte spillerne først. Landene som blir til overs, blir deretter nøytrale. Hvilke land dette gjelder, er derfor ikke bestemt ennå.": "Powers are first assigned randomly to the players who have joined. Any remaining powers are then made neutral, so the affected powers are not yet known.",
+  "Disse ubesatte landene blir nøytrale:": "These unassigned powers will become neutral:",
+  "Startenheter:": "Starting units:",
+  "Hjemområder:": "Home provinces:",
+  "Eide SC:": "Owned supply centres:",
+  "Startenhetene til ubesatte land fjernes, hjemmetilknytningene oppheves og eierskapet blir nøytralt. Regioner og forsyningssentre beholdes. Bare dette partiets kopi endres; originalkartet og startoppsettet beholdes.": "Unassigned powers lose their starting units and home province status, and their provinces become neutral. Regions and supply centres remain on the map. Only this game's copy changes; the original map and starting setup are preserved.",
+  "Jeg vil starte med ledige plasser og gjøre de ubesatte landene nøytrale i dette partiet.": "I want to start with unfilled places and make the unassigned powers neutral in this game.",
+  "Start parti nå": "Start game now",
+  "Arrangøren kan starte partiet, forlenge fristen, tilpasse startoppsettet med bekreftelse eller avlyse.": "The organiser can start the game, extend the deadline, preview and confirm a revised starting setup, or cancel the game.",
+  "Påmelding eller innstillinger er endret. Kontroller lobbyen og bekreft starten på nytt.": "Registration or settings have changed. Check the lobby and confirm the start again.",
+  "Last inn lobbyen og bekreft hvilke ubesatte land som skal gjøres nøytrale før start.": "Reload the lobby and confirm which unassigned powers should become neutral before starting.",
+  "Last inn lobbyen og bekreft starten på nytt.": "Reload the lobby and confirm the start again.",
+  "Bekreft at ubesatte land skal gjøres nøytrale før du starter med ledige plasser.": "Confirm that unassigned powers should become neutral before starting with unfilled places."
+}

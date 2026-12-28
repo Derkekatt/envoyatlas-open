@@ -1,0 +1,20 @@
+{% extends 'home/info_base.html' %}{% load i18n %}
+{% block title %}{% blocktranslate with site_name=site_name %}Info og hjelp · {{ site_name }}{% endblocktranslate %}{% endblock %}
+{% block info_content %}
+<section class="page-intro"><div><p class="eyebrow">{% translate "HJELP OG INFORMASJON" %}</p><h1>{% translate "Info" %}</h1><p>{% translate "Finn hjelp til kart, partier og spill. Bruk support for private spørsmål og rapportering når innhold eller oppførsel bør vurderes." %}</p></div></section>
+<h2 class="info-home-section">{% translate "Veiledninger" %}</h2>
+<div class="info-grid">
+    <a class="party-card info-card" href="{% url 'info_getting_started' %}"><h2>{% translate "Kom i gang" %}</h2><p>{% translate "Fra konto til første ordre, steg for steg, med bilder fra nettsiden." %}</p></a>
+    <a class="party-card info-card" href="{% url 'info_guide' %}"><h2>{% translate "Slik fungerer EnvoyAtlas" %}</h2><p>{% translate "Fra grunnkart og startoppsett til hemmelige ordre og beregnede faser." %}</p></a>
+    <a class="party-card info-card" href="{% url 'info_situations' %}"><h2>{% translate "Situasjoner" %}</h2><p>{% translate "Se hvordan flytting, støtte, konvoi og retrett avgjøres, med bilder." %}</p></a>
+    <a class="party-card info-card" href="{% url 'info_workshop_guide' %}"><h2>{% translate "Kartverkstedet" %}</h2><p>{% translate "Slik lager du ditt eget kart fra et bilde, i seks steg." %}</p></a>
+    <a class="party-card info-card" href="{% url 'info_workshop_tools' %}"><h2>{% translate "Kartverktøy" %}</h2><p>{% translate "Hvert verktøy i kartverkstedet forklart for seg, og spesielle situasjoner." %}</p></a>
+    <a class="party-card info-card" href="{% url 'info_videos' %}"><h2>{% translate "Instruksjonsvideoer" %}</h2><p>{% translate "Se administratorens opplæringsvideoer i ditt eget tempo." %}</p></a>
+</div>
+<h2 class="info-home-section">{% translate "Hjelp og kontakt" %}</h2>
+<div class="info-grid">
+    <a class="party-card info-card" href="{% url 'support_home' %}"><h2>{% translate "Kontakt support" %}</h2><p>{% translate "Send en privat henvendelse og følg saken. Tilgjengelig også uten innlogging." %}</p></a>
+    <a class="party-card info-card" href="{% url 'info_reporting' %}"><h2>{% translate "Rapportering" %}</h2><p>{% translate "Slik rapporterer du spillere, meldinger og offentlig innhold." %}</p></a>
+    <a class="party-card info-card" href="{% url 'info_donate' %}"><h2>{% translate "Støtt EnvoyAtlas" %}</h2><p>{% translate "Les om frivillig støtte til EnvoyAtlas." %}</p></a>
+</div>
+{% endblock %}

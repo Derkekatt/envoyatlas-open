@@ -1,0 +1,4 @@
+{% extends 'home/party_base.html' %}{% load static i18n %}
+{% block title %}{% translate "Se offentlige partier · Diplomacy" %}{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'home/spectator.css' %}">{% endblock %}
+{% block party_scripts %}{% block scripts %}{% endblock %}{% endblock %}

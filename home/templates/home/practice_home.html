@@ -1,0 +1,36 @@
+{% extends 'home/party_base.html' %}{% load static i18n %}
+{% block title %}{% translate "Øv mot datamaskinen" %} · EnvoyAtlas{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'home/practice.css' %}">{% endblock %}
+{% block content %}<div class="practice-page">
+<section class="page-intro"><div><p class="eyebrow">{% translate "ØVING" %}</p><h1>{% translate "Øv mot datamaskinen" %}</h1>
+<p>{% translate "Spill et helt parti på egen hånd. Velg et kart og et land, så styrer datamaskinen de andre landene. Det er ingen frist: Runden avgjøres med en gang du sender ordrene dine." %} {% translate "Du kan også styre alle landene selv." %}</p></div>
+<a class="button button-secondary" href="{% url 'info_getting_started' %}">{% translate "Slik spiller du" %}</a></section>
+{% if games %}<section class="party-card" aria-labelledby="practice-mine"><h2 id="practice-mine">{% translate "Dine øvingspartier" %}</h2><ul class="practice-games">
+{% for game in games %}<li><div><strong>{{ game.party.name }}</strong><span class="party-muted">{% if game.solo %}{% translate "Du styrer alle landene" %}{% else %}{{ game.nation_name }} · {{ game.get_level_display }}{% endif %} · {{ game.phase_text }}</span></div><a class="button {% if forloop.first %}button-primary{% else %}button-secondary{% endif %}" href="{% url 'practice_game' party_id=game.party_id %}">{% if game.party.status == 'finished' %}{% translate "Se resultatet" %}{% else %}{% translate "Fortsett" %}{% endif %}</a></li>{% endfor %}
+</ul></section>{% endif %}
+<section class="party-card" aria-labelledby="practice-new"><h2 id="practice-new">{% translate "Nytt øvingsparti" %}</h2>
+{% if full %}<p class="party-notice">{% blocktranslate %}Du kan ha {{ max_games }} øvingspartier om gangen. Åpne et av dem og slett det nederst på siden for å starte et nytt.{% endblocktranslate %}</p>
+{% elif not setup %}<p>{% translate "Det finnes ingen kart å øve på ennå." %}</p>
+{% else %}
+<form method="get" class="party-form practice-map-choice"><label for="practice-setup">{% translate "Kart og startoppsett" %}</label><div><select id="practice-setup" name="setup" data-practice-setup>{% for item in setups %}<option value="{{ item.pk }}" {% if item.pk == setup.pk %}selected{% endif %}>{{ item.catalog_name }}{% if item.is_builtin %} · {% translate "Offisiell" %}{% endif %}</option>{% endfor %}</select><button class="button button-secondary">{% translate "Vis kartet" %}</button></div></form>
+<div class="practice-choice">
+{% if setup.catalog_preview %}<div class="practice-map">{% include 'home/catalog_thumbnail.html' with thumbnail=setup.catalog_preview thumbnail_name=setup.catalog_name %}</div>{% endif %}
+<form method="post" class="party-form">{% csrf_token %}<input type="hidden" name="setup" value="{{ setup.pk }}">
+<fieldset class="practice-countries"><legend>{% translate "Landet ditt" %}</legend>
+<label><input type="radio" name="nation" value="" {% if not chosen_nation %}checked{% endif %}> <span>{% translate "Tilfeldig land" %}</span></label>
+{% for country in countries %}<label><input type="radio" name="nation" value="{{ country.id }}" {% if country.id == chosen_nation %}checked{% endif %}> <svg class="practice-colour" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="5" fill="{{ country.color }}"/></svg> <span>{{ country.name }}</span> <small>{{ country.centers }} SC</small></label>{% endfor %}</fieldset>
+<fieldset class="practice-levels"><legend>{% translate "Hvem styrer de andre landene?" %}</legend>
+{% for level in levels %}<label><input type="radio" name="level" value="{{ level.id }}" {% if level.id == chosen_level %}checked{% endif %}> <span><strong>{% blocktranslate with level_name=level.name %}Datamaskinen: {{ level_name }}{% endblocktranslate %}</strong><small>{{ level.text }}</small></span></label>{% endfor %}
+<label><input type="radio" name="level" value="{{ solo_level }}" {% if solo_level == chosen_level %}checked{% endif %}> <span><strong>{% translate "Jeg styrer alle landene selv" %}</strong><small>{% translate "Du gir ordrene for hvert land. Fint når du vil prøve et kart, spille gjennom en historie eller lage en video." %}</small></span></label>
+<label class="practice-battles"><input type="checkbox" name="battles" value="yes" {% if chosen_battles %}checked{% endif %}> <span><strong>{% translate "Jeg velger også hvem som vinner slagene" %}</strong><small>{% translate "Når enheter fra ulike land møtes, stopper runden til du har valgt vinnerne. Støtte avgjør ikke." %}</small></span></label></fieldset>
+<button class="button button-primary">{% if user.is_authenticated %}{% translate "Start øvingspartiet" %}{% else %}{% translate "Logg inn og start" %}{% endif %}</button>
+{% if not user.is_authenticated %}<p class="party-muted">{% translate "Øvingspartiet lagres på kontoen din, så du kan fortsette når du vil." %} <a href="{% url 'register' %}?next={% url 'practice_home' %}">{% translate "Opprett konto" %}</a></p>{% endif %}
+</form></div>
+{% endif %}</section>
+<section class="party-card"><h2>{% translate "Godt å vite" %}</h2><ul>
+<li>{% translate "Datamaskinen forhandler ikke og inngår ingen avtaler. I et vanlig parti er samtalene med de andre spillerne halve spillet." %}</li>
+<li>{% translate "Øvingspartier er private. De teller ikke i statistikken eller i engasjementet ditt." %}</li>
+<li>{% blocktranslate %}Et øvingsparti som ikke er spilt på {{ keep_days }} dager, blir slettet.{% endblocktranslate %}</li></ul>
+<p><a href="{% url 'party_find' %}">{% translate "Klar for ekte motspillere? Finn parti" %} <span aria-hidden="true">→</span></a></p></section>
+</div>{% endblock %}
+{% block party_scripts %}<script src="{% static 'home/practice.js' %}" defer></script>{% endblock %}

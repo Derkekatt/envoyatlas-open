@@ -1,0 +1,14 @@
+{% load i18n %}{% comment %}9 Dec 2026: a link to copy and send, beside inviting a friend on the site.{% endcomment %}
+<section class="party-card party-invite" aria-labelledby="party-invite-heading">
+    <h2 id="party-invite-heading">{% translate "Inviter spillere" %}</h2>
+    {% if invite_link %}
+    <p>{% if party.access == 'password' %}{% translate "Send lenken til dem du vil invitere. Med lenken slipper de å skrive passordet, så del den bare med dem som skal være med. Endrer du passordet, slutter lenken å virke." %}{% else %}{% translate "Send lenken til dem du vil invitere. Alle med lenken kan se partiet og melde seg på." %}{% endif %}</p>
+    <div class="party-invite-link" data-invite-link>
+        <label class="sr-only" for="party-invite-url">{% translate "Invitasjonslenke" %}</label>
+        <input id="party-invite-url" type="text" readonly value="{{ invite_link }}" spellcheck="false">
+        <button class="button button-primary" type="button" data-copy-invite>{% translate "Kopier lenke" %}</button>
+    </div>
+    <p class="field-note party-invite-status" data-copy-status role="status" aria-live="polite"></p>
+    {% endif %}
+    <p><a class="button button-secondary" href="{% url 'friends' %}?party={{ party.id }}">{% translate "Inviter en venn til partiet" %}</a></p>
+</section>

@@ -1,0 +1,16 @@
+{% extends 'home/info_base.html' %}{% load i18n %}
+{% block title %}{% blocktranslate with site_name=site_name %}Rapportering · {{ site_name }}{% endblocktranslate %}{% endblock %}
+{% block info_content %}
+<article class="party-card info-prose"><p class="eyebrow">{% translate "TRYGT FELLESSKAP" %}</p><h1>{% translate "Rapportering" %}</h1>
+<p>{% translate "Bruk «Rapporter» ved det konkrete innholdet. Da får saken riktig spiller, melding eller kart som utgangspunkt. En rapport er en påstand som administrator vurderer; den gir ingen automatisk straff." %}</p>
+<h2>{% translate "Finn riktig rapporteringsknapp" %}</h2>
+<ul><li><strong>{% translate "Spiller:" %}</strong> {% translate "åpne spillerprofilen ved å klikke på spillerens navn, og velg «Rapporter spiller»." %}</li>
+<li><strong>{% translate "Chat:" %}</strong> {% translate "bruk rapporteringsvalget ved den aktuelle meldingen. Ikke videresend privat samtale til offentlig chat." %}</li>
+<li><strong>{% translate "Kart og startoppsett:" %}</strong> {% translate "åpne det offentlige innholdet og bruk rapporteringsknappen der." %}</li></ul>
+<p>{% translate "Velg kategori og beskriv konkret hva som har skjedd. Ikke legg ved passord eller hemmelige ordre. Du får et saksnummer når rapporten er registrert. Avgrensede chatbevis kan leses av autorisert administrator gjennom saken, med tilgangslogg." %}</p>
+<h2>{% translate "Spilltaktikk og regelbrudd" %}</h2>
+<p>{% translate "Bløffing, hemmelige allianser og brutte løfter er vanlige deler av Diplomacy. Rapportering brukes for blant annet trakassering, upassende innhold og mistenkt misbruk, ikke for å omgjøre et lovlig trekk du er misfornøyd med." %}</p>
+<div class="party-actions"><a class="button button-secondary" href="{% url 'friends' %}">{% translate "Finn en spiller via venner" %}</a><a class="button button-secondary" href="{% url 'workshop' %}">{% translate "Finn offentlig innhold" %}</a><a class="button button-primary" href="{% url 'support_home' %}">{% translate "Kontakt support" %}</a></div>
+{% if not user.is_authenticated %}<p>{% translate "Du må" %} <a href="{% url 'login' %}?next={{ request.path|urlencode }}">{% translate "logge inn" %}</a> {% translate "for å rapportere konkret innhold. Support kan kontaktes uten konto." %}</p>{% endif %}
+</article>
+{% endblock %}

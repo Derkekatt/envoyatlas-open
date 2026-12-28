@@ -1,0 +1,28 @@
+{% extends 'home/info_base.html' %}{% load i18n static %}
+{% block info_section %} data-section="guides"{% endblock %}
+{% block title %}{% translate "Situasjoner" %} · {{ site_name }}{% endblock %}
+{% block info_content %}
+<article class="party-card info-prose guide-page">
+<p class="eyebrow">{% translate "SITUASJONER" %}</p>
+<h1>{% translate "Situasjoner: slik avgjøres trekkene" %}</h1>
+<p class="info-lead">{% translate "Velg en situasjon for å se den før, med ordrene og etter. Alle eksemplene er spilt på ekte på kartet fra et parti på EnvoyAtlas, og resultatet er regnet ut av spillmotoren." %}</p>
+<section class="guide-box">
+    <h2>{% translate "Det viktigste først" %}</h2>
+    <p>{% translate "Hvert trekk har en styrke: 1 for enheten selv, pluss 1 for hver enhet som støtter det. Den sterkeste vinner. Er det likt, skjer ingenting, og alle blir der de var." %}</p>
+    <p>{% translate "Alle land gir ordre i hemmelighet, og alle ordrene behandles samtidig når fristen går ut." %}</p>
+</section>
+{% for label, items in groups %}
+<h2>{{ label }}</h2>
+<ul class="guide-cards">
+    {% for item in items %}
+    <li><a class="guide-card" href="{% url 'info_situation' slug=item.slug %}">
+        <img src="{% static 'home/guide/situation-'|add:item.slug|add:'-orders'|add:picture_theme|add:'.webp' %}" width="1043" height="917" loading="lazy" alt="">
+        <strong>{{ item.title }}</strong>
+        <span>{{ item.easy }}</span>
+    </a></li>
+    {% endfor %}
+</ul>
+{% endfor %}
+<p>{% translate "Ny i spillet? Begynn med" %} <a href="{% url 'info_getting_started' %}">{% translate "Kom i gang" %}</a>.</p>
+</article>
+{% endblock %}

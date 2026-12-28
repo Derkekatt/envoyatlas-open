@@ -1,0 +1,4 @@
+-r requirements.txt
+polib>=1.2,<2
+# Lets parallel tests show a failure from another process.
+tblib>=3,<4

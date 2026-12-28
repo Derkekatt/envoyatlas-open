@@ -1,0 +1,6 @@
+{% extends 'home/party_discovery.html' %}{% load i18n %}
+{% block title %}{% translate "Se offentlige partier · Diplomacy" %}{% endblock %}
+{% block catalog_intro %}<h1>{% translate "Offentlige tilskuerpartier" %}</h1>
+<p>{% translate "Arrangøren har uttrykkelig åpnet disse partiene for tilskuere. Tilskuertilgang gir ingen spillerplass eller tilgang til chat og hemmelige ordre." %}</p>
+<p>{% if user.is_authenticated %}<a href="{% url 'party_find' %}">{% translate "Finn et parti å melde deg på" %}</a>{% else %}<a href="{% url 'login' %}?next={% url 'party_find' %}">{% translate "Logg inn for å finne og bli med i et parti" %}</a> · <a href="{% url 'register' %}?next={% url 'party_find' %}">{% translate "Opprett konto" %}</a>{% endif %}</p>
+{% endblock %}

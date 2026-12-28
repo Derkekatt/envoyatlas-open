@@ -1,0 +1,20 @@
+{% extends 'home/party_base.html' %}{% load i18n static %}
+{% block title %}{% translate 'Kartberegning' %} | {{ job.map_template.name }}{% endblock %}
+{% block content %}
+<section class="panel map-job-panel" id="map-job-status" data-status-url="{{ status_url }}" data-status="{{ job_status.status }}">
+    <h1>{% translate 'Kartberegning' %}: {{ job.map_template.name }}</h1>
+    <h2 id="map-job-label" aria-live="polite">{{ job_status.label }}</h2>
+    <div class="server-progress-track map-job-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-labelledby="map-job-label"><div id="map-job-fill" class="server-progress-fill"></div></div>
+    <ol class="server-progress-steps map-job-steps" aria-hidden="true"><li data-phase="queued">{% translate 'I kø' %}</li><li data-phase="running">{% translate 'Beregner' %}</li><li data-phase="succeeded">{% translate 'Klar' %}</li></ol>
+    <p id="map-job-message">{{ job_status.message }}</p>
+    <p id="map-job-position" {% if not job_status.position %}hidden{% endif %}>{% blocktranslate with position=job_status.position %}Plass i køen: {{ position }}.{% endblocktranslate %}</p>
+    <p id="map-job-elapsed" class="field-note" aria-live="off"></p>
+    <label class="checkbox-row map-job-auto-open"><input id="map-job-auto-open" type="checkbox" checked> <span>{% translate 'Åpne forhåndsvisningen automatisk når den er klar' %}</span></label>
+    <p>{% translate 'Du kan forlate denne siden og komme tilbake. Kartet endres først når du godkjenner forhåndsvisningen.' %}</p>
+    <p>{% translate 'Serveren utfører én tung kartberegning om gangen. Hvis køen er full, kan du prøve igjen senere.' %}</p>
+    <a id="map-job-result" class="button button-primary" {% if not job_status.result_url %}hidden{% endif %} href="{{ job_status.result_url }}">{% translate 'Åpne forhåndsvisning' %}</a>
+    <form method="post" action="{% url 'map_job_cancel' map_id=job.map_template_id job_id=job.id %}" id="map-job-cancel" {% if not job_status.can_cancel %}hidden{% endif %}>{% csrf_token %}<button class="button button-secondary" type="submit">{% translate 'Avbestill beregning' %}</button></form>
+    <p><a href="{% url 'map_editor' map_id=job.map_template_id %}">{% translate 'Tilbake til kartet' %}</a> · <a href="{{ status_url }}">{% translate 'Oppdater status' %}</a></p>
+</section>
+{% endblock %}
+{% block party_scripts %}<script src="{% static 'home/map-job-status.js' %}" defer></script>{% endblock %}

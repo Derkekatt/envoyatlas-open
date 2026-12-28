@@ -1,0 +1,65 @@
+{% extends 'home/party_base.html' %}{% load i18n %}
+{% block title %}{% translate "Statistikk | Administrasjon" %}{% endblock %}
+{% block content %}<section class="party-card site-stats" data-site-stats>
+<p><a href="{% url 'moderation_dashboard' %}">{% translate "Moderering og support" %}</a></p>
+<p class="eyebrow">{% translate "ADMINISTRASJON" %}</p><h1>{% translate "Statistikk" %}</h1>
+<p>{% translate "Bare summer. Siden viser aldri hvem som gjorde hva. Telleren for sidevisninger lagrer ingen IP-adresse, informasjonskapsel, sideadresse eller bruker." %}</p>
+
+<div class="moderation-grid">
+<div class="moderation-card" data-stat="online">
+<h2>{% translate "Pålogget nå" %}</h2>
+<p class="site-stat-number">{{ stats.online }}</p>
+<p class="site-stat-note">{% blocktranslate with minutes=stats.online_minutes %}Aktive de siste {{ minutes }} minuttene. Bare de som har på «Vis når jeg nylig har vært aktiv», telles.{% endblocktranslate %}</p>
+</div>
+<div class="moderation-card" data-stat="active">
+<h2>{% translate "Innloggede brukere" %}</h2>
+<dl class="site-stat-list">
+<div><dt>{% translate "Siste 24 timer" %}</dt><dd>{{ stats.active_day }}</dd></div>
+<div><dt>{% translate "Siste 7 dager" %}</dt><dd>{{ stats.active_week }}</dd></div>
+</dl>
+<p class="site-stat-note">{% translate "Brukere som har logget inn, eller som har vært aktive og viser det." %}</p>
+</div>
+<div class="moderation-card" data-stat="accounts">
+<h2>{% translate "Kontoer" %}</h2>
+<p class="site-stat-number">{{ stats.accounts }}</p>
+<dl class="site-stat-list">
+<div><dt>{% translate "Nye i dag" %}</dt><dd>{{ stats.new_today }}</dd></div>
+<div><dt>{% translate "Nye siste 7 dager" %}</dt><dd>{{ stats.new_week }}</dd></div>
+<div><dt>{% translate "Nye siste 30 dager" %}</dt><dd>{{ stats.new_month }}</dd></div>
+</dl>
+</div>
+<div class="moderation-card" data-stat="views">
+<h2>{% translate "Sidevisninger" %}</h2>
+<dl class="site-stat-list">
+<div><dt>{% translate "I dag" %}</dt><dd>{{ stats.views_today.pages }}</dd></div>
+<div><dt>{% translate "Siste 7 dager" %}</dt><dd>{{ stats.views_week.pages }}</dd></div>
+<div><dt>{% translate "Siste 30 dager" %}</dt><dd>{{ stats.views_month.pages }}</dd></div>
+<div><dt>{% translate "Herav innlogget, siste 30 dager" %}</dt><dd>{{ stats.views_month.signed_in }}</dd></div>
+</dl>
+<p class="site-stat-note">{% if stats.counting_since %}{% blocktranslate with day=stats.counting_since|date:"DATE_FORMAT" %}Telles fra {{ day }}.{% endblocktranslate %} {% else %}{% translate "Ingen sidevisninger er talt ennå." %} {% endif %}{% translate "Roboter, administratorer og moderatorer telles ikke. Én person som åpner ti sider, telles ti ganger." %}</p>
+</div>
+<div class="moderation-card" data-stat="parties">
+<h2>{% translate "Partier" %}</h2>
+<dl class="site-stat-list">
+<div><dt>{% translate "Venter på spillere" %}</dt><dd>{{ stats.parties_waiting }}</dd></div>
+<div><dt>{% translate "Pågår" %}</dt><dd>{{ stats.parties_running }}</dd></div>
+<div><dt>{% translate "Nye siste 7 dager" %}</dt><dd>{{ stats.parties_new_week }}</dd></div>
+<div><dt>{% translate "Nye siste 30 dager" %}</dt><dd>{{ stats.parties_new_month }}</dd></div>
+</dl>
+<p class="site-stat-note">{% translate "Testpartier telles ikke." %}</p>
+</div>
+</div>
+
+<h2>{% blocktranslate with days=stats.table_days %}Dag for dag, siste {{ days }} dager{% endblocktranslate %}</h2>
+<div class="site-stat-table-wrap">
+<table class="moderation-table site-stat-table" data-stat-table>
+<thead><tr><th scope="col">{% translate "Dag" %}</th><th scope="col">{% translate "Sidevisninger" %}</th><th scope="col">{% translate "Herav innlogget" %}</th><th scope="col">{% translate "Nye kontoer" %}</th><th scope="col">{% translate "Nye partier" %}</th></tr></thead>
+<tbody>{% for row in stats.rows %}<tr>
+<th scope="row">{{ row.day|date:"D" }} {{ row.day|date:"SHORT_DATE_FORMAT" }}</th>
+<td><span class="site-stat-pages">{{ row.pages }}</span> <meter min="0" max="{{ stats.most_pages }}" value="{{ row.pages }}" aria-hidden="true"></meter></td>
+<td>{{ row.signed_in }}</td><td>{{ row.new_accounts }}</td><td>{{ row.new_parties }}</td>
+</tr>{% endfor %}</tbody>
+</table>
+</div>
+<p class="site-stat-note">{% blocktranslate %}Dagene følger norsk tid. Sidevisningene for hver dag slettes etter 400 dager.{% endblocktranslate %}</p>
+</section>{% endblock %}

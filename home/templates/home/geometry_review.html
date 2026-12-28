@@ -1,0 +1,204 @@
+{% load l10n static i18n %}
+<!doctype html>
+{% get_current_language as LANGUAGE_CODE %}
+<html lang="{{ LANGUAGE_CODE }}" data-theme="{{ site_theme|default:'light' }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {% include 'home/pwa_head.html' %}
+    <title>{% blocktranslate with map_template_name=map_template.name %}Regionredigering | {{ map_template_name }}{% endblocktranslate %}</title>
+    <link rel="stylesheet" href="{% static 'home/style.css' %}">
+    <link rel="stylesheet" href="{% static 'home/geometry-selection.css' %}">
+    <link rel="stylesheet" href="{% static 'home/theme.css' %}">
+    <link rel="stylesheet" href="{% static 'home/language-selector.css' %}">
+    <link rel="stylesheet" href="{% static 'home/map-zoom.css' %}">
+    <script src="{% url 'javascript-catalog' %}"></script>
+    <script src="{% static 'home/language-selector.js' %}" defer></script>
+    <script src="{% static 'home/map-labels.js' %}" defer></script>
+    <script src="{% static 'home/map-zoom.js' %}" defer></script>
+    <script src="{% static 'home/server-progress.js' %}" defer></script>
+    <script src="{% static 'home/geometry-editor.js' %}" defer></script>
+</head>
+<body class="app-shell">
+    <header class="topbar">
+        <a class="brand" href="{% url 'home' %}">{{ site_name|default:'EnvoyAtlas' }}</a>
+        {% include 'home/app_controls.html' %}
+        <a class="topbar-link" href="{% url 'map_editor' map_id=map_template.id %}">{% translate "Til det lagrede kartet" %}</a>
+        <span class="topbar-note">{% translate "REGIONREDIGERING · KOPI" %}</span>
+        {% include 'home/language_selector.html' %}
+        {% include 'home/beta_badge.html' %}
+    </header>
+    <main class="editor-page import-review-page geometry-review-page" data-draft-revision="{{ draft_revision|default:0 }}" data-draft-id="{{ draft.id }}">
+        {% include 'home/local_admin_2fa_notice.html' %}
+        <section class="editor-intro">
+            <div><p class="eyebrow">{% blocktranslate with base_version=base_version %}EN KOPI AV KARTVERSJON {{ base_version }}{% endblocktranslate %}</p><h1>{% translate "Regionredigering" %}</h1><p class="intro-copy">{% blocktranslate with map_template_name=map_template.name %}{{ map_template_name }} · det lagrede kartet og originalbildet er uendret{% endblocktranslate %}</p><p class="intro-copy"><a href="{% url 'info_workshop_tool' slug='regionredigering' %}" target="_blank" rel="noopener" title="{% translate "Åpner veiledningen i en ny fane" %}">{% translate "Hjelp til verktøyene" %}</a></p></div>
+            <form method="post" action="{% url 'geometry_cancel' map_id=map_template.id draft_id=draft.id %}">{% csrf_token %}<button class="button button-secondary" type="submit">{% translate "Forkast utkast" %}</button></form>
+        </section>
+        {% if messages %}<ul class="messages" aria-live="polite">{% for message in messages %}<li class="message message-{{ message.tags }}">{{ message }}</li>{% endfor %}</ul>{% endif %}
+        {% if draft_is_stale %}<p class="message message-error">{% translate "Kartet er endret etter at dette utkastet ble laget. Du kan undersøke eller forkaste tidligere arbeid her, men utkastet kan ikke overskrive nyere redigeringer. Originalhjelpelaget er skjult fordi kartgrunnlaget kan ha blitt endret." %}</p>{% endif %}
+        {% if conflicts %}<ul class="messages" role="alert">{% for conflict in conflicts %}<li class="message message-error">{{ conflict.message|default:conflict }}</li>{% endfor %}</ul>{% endif %}
+        {% if warnings %}<ul class="messages">{% for warning in warnings %}<li class="message geometry-warning">{{ warning }}</li>{% endfor %}</ul>{% endif %}
+        <p class="import-warning">{% translate "Fargene bygger på dine terrengvalg. Skravering viser ufordelte områder. Mørke former i originalbildet sier ikke alene om et område er land, sjø eller en øy; bekreft det før du fordeler eller fjerner noe." %}</p>
+
+        <details class="geometry-diagnostics">
+            <summary>{% translate "Hva undersøkelsen fant" %}</summary>
+            <ul>{% for item in diagnostics %}<li><strong>{{ item.label }}{% if item.count != None %}: {{ item.count }}{% endif %}</strong>{% if item.detail %} — {{ item.detail }}{% endif %}</li>{% empty %}<li>{% translate "Se skravering og områdeoversikten. Geometrien er bare endret i dette utkastet." %}</li>{% endfor %}</ul>
+        </details>
+
+        <div class="import-review-layout">
+            <section class="map-panel" aria-labelledby="geometry-preview-heading">
+                <div class="panel-heading"><div><p class="eyebrow">{% translate "FORHÅNDSVISNING" %}</p><h2 id="geometry-preview-heading">{% translate "Kartkopi" %}</h2></div><span class="map-dimension">{% translate "Klikk et område for å velge kilde" %}</span></div>
+                <div class="map-layer-controls">
+                    {% if source_image_url %}<label class="layer-toggle"><input id="show-original-image" type="checkbox"> {% translate "Originalbilde (hjelpelag)" %}</label><label class="layer-opacity" for="original-opacity">{% translate "Gjennomsiktighet" %} <input id="original-opacity" type="range" min="0" max="100" value="35"><output id="original-opacity-value">35 %</output></label>{% endif %}
+                    <label class="layer-toggle"><input id="show-map-labels" type="checkbox" checked> {% translate "Navn" %}</label>
+                    <label class="layer-toggle"><input id="show-map-borders" type="checkbox" checked> {% translate "Grenser" %}</label>
+                    {% if assigned_areas %}<label class="layer-toggle"><input id="show-assigned-preview" type="checkbox" checked> {% translate "Tilføyd i dette utkastet" %}</label>{% endif %}
+                </div>
+                <div class="preview-map-frame">
+                    <div class="imported-map-stage" style="aspect-ratio: {{ geometry_width }} / {{ geometry_height }}">
+                        <svg id="geometry-preview-svg" class="imported-map-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {{ geometry_width }} {{ geometry_height }}" data-map-zoom="" data-map-full-viewbox="0 0 {{ geometry_width }} {{ geometry_height }}" tabindex="-1" role="group" aria-label="{% translate "Geometriutkast med regioner og ufordelte områder" %}">
+                            <defs><pattern id="unassigned-hatch" width="12" height="12" patternUnits="userSpaceOnUse"><rect class="hatch-ground" width="12" height="12" fill="#fff0e7"/><path class="hatch-line" d="M-3 3 3-3M0 12 12 0M9 15 15 9" stroke="#b85e43" stroke-width="2"/></pattern></defs>
+                            <g data-layer="background" class="map-decoration"><rect width="{{ geometry_width }}" height="{{ geometry_height }}" class="map-background" fill="white"/></g>
+                            <g data-layer="regions">{% for region in svg_regions %}<path class="map-region terrain-{{ region.terrain }}" data-region-id="{{ region.id }}" d="{{ region.path }}" fill-rule="evenodd" tabindex="0" role="button" aria-label="{{ region.name }}"/>{% endfor %}</g>
+                            <g data-layer="water" class="map-decoration" aria-hidden="true">{% for region in svg_regions %}{% for water in region.water %}<path class="map-water-area" d="{{ water }}" fill-rule="evenodd" aria-hidden="true" data-water-for="{{ region.id }}"/>{% endfor %}{% endfor %}</g>
+                            <g data-layer="texture" class="map-decoration" aria-hidden="true"></g>
+                            {% if source_image_url %}<g data-layer="original-image" class="map-decoration" hidden aria-hidden="true"><image data-src="{{ source_image_url }}" width="{{ geometry_width }}" height="{{ geometry_height }}" opacity=".35"/></g>{% endif %}
+                            <g data-layer="borders" class="map-decoration"><path class="map-borders" d="{{ border_path }}"/></g>
+                            <g data-layer="unassigned">{% for area in unassigned_regions %}<path class="unassigned-area candidate-shape" data-candidate-id="{{ area.id }}" d="{{ area.path }}" fill-rule="evenodd" tabindex="0" role="button" aria-label="{% blocktranslate with area_id=area.id area_reason=area.reason %}Ufordelt {{ area_id }}: {{ area_reason }}{% endblocktranslate %}"><title>{% blocktranslate with area_reason=area.reason area_area_pixels=area.area_pixels|default:area.area %}{{ area_reason }} · {{ area_area_pixels }} px{% endblocktranslate %}</title></path>{% endfor %}</g>
+                            <g data-layer="symbols">{% for region in svg_regions %}{% include 'home/map_region_label.html' %}{% if region.supply_center %}<g class="supply-marker preview-supply-marker" transform="translate({{ region.sc_x|unlocalize }} {{ region.sc_y|unlocalize }})">{% include 'home/map_sc_star.html' %}</g>{% endif %}{% endfor %}</g>
+                            <g data-layer="selection" class="map-decoration"><path id="geometry-source-outline" class="selected-region-outline" fill-rule="evenodd"/><path id="geometry-target-outline" class="selected-region-outline target-region-outline" fill-rule="evenodd"/></g>
+                            <g data-layer="assignment-preview" class="map-decoration" aria-hidden="true">{% for addition in assigned_areas %}<path class="selected-region-outline" d="{{ addition.path }}" fill-rule="evenodd" stroke-dasharray="3 3"><title>{% blocktranslate with addition_candidate_id=addition.candidate_id addition_target_id=addition.target_id %}Tilføyd flate {{ addition_candidate_id }} til {{ addition_target_id }}{% endblocktranslate %}</title></path>{% endfor %}</g>
+                        </svg>
+                    </div>
+                </div>
+                <div class="map-legend"><span><i class="legend-swatch swatch-land"></i>{% translate "Land" %}</span><span><i class="legend-swatch swatch-coast"></i>{% translate "Kyst" %}</span><span><i class="legend-swatch swatch-sea"></i>{% translate "Sjø" %}</span><span><i class="legend-swatch swatch-blocked"></i>{% translate "Blokkert" %}</span><span><i class="legend-swatch swatch-unassigned"></i>{% translate "Ufordelt" %}</span><span><i class="legend-swatch swatch-queued"></i>{% translate "I listen" %}</span><span>{% translate "Kilde: rød kant · mål: blå kant" %}</span></div>
+                <p class="preview-help">{% translate "«Oppdater kartkopien» viser endringen her uten å forlate kartet. Fortsett med flere endringer, eller tilbakestill og forkast. Først «Godta utkast og lagre kart» endrer det lagrede kartet." %}</p>
+            </section>
+
+            <aside id="geometry-selection" class="inspector geometry-operation-panel" aria-labelledby="geometry-operation-heading">
+                <section class="region-selection-panel" aria-labelledby="geometry-select-heading">
+                    <h2 id="geometry-select-heading"><span class="step-badge">1</span> {% translate "Velg områder" %}</h2>
+                    <p class="field-note geometry-panel-intro">{% translate "Klikk regioner på kartet eller i listen nederst. Slå på «Velg flere» for å velge to eller flere. Velg «Ufordelte områder» for å fordele skraverte flater." %}</p>
+                    <label>{% translate "Valgmodus" %}<select data-selection="mode"><option value="regions">{% translate "Hele regioner" %}</option><option value="candidates">{% translate "Ufordelte områder" %}</option><option value="parts">{% translate "Isolert områdedel" %}</option></select></label>
+                    <label class="layer-toggle selection-multi" data-selection="multi-row"><input data-selection="multi" type="checkbox"> {% translate "Velg flere" %}</label>
+                    <div class="geometry-drag-controls" data-selection="drag-row" hidden>
+                        <label class="layer-toggle"><input id="geometry-drag-selection" data-selection="drag" type="checkbox" checked> {% translate "Dra for å velge flere" %}</label>
+                        <p id="geometry-drag-selection-help" class="field-note">{% translate "Dra en ramme med venstre museknapp. Bare ufordelte flater helt innenfor rammen legges til utvalget. Tidligere valg beholdes. Bruk «Tøm utvalg» for å begynne på nytt. Esc avbryter. Ingen geometri endres før du oppdaterer kartkopien." %}</p>
+                        <p data-selection="drag-status" class="field-note" role="status"></p>
+                    </div>
+                    <p data-selection="help" class="field-note" aria-live="polite"></p>
+                    <div class="selection-summary"><strong data-selection="count" aria-live="polite">{% translate "0 regioner valgt" %}</strong><button type="button" class="selection-clear" data-selection="clear">{% translate "Tøm utvalg" %}</button></div>
+                    <ul data-selection="chosen" class="selection-chosen"></ul>
+                </section>
+                <div class="panel-heading"><div><h2 id="geometry-operation-heading"><span class="step-badge">2</span> {% translate "Velg hva som skal skje" %}</h2></div></div>
+                <form id="geometry-operation-form" class="region-form geometry-operation-form" method="post" action="{% url 'geometry_update' map_id=map_template.id draft_id=draft.id %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="draft_revision" value="{{ draft_revision|default:0 }}">
+                    <input id="geometry-source-id" type="hidden" name="source_id"><input id="geometry-candidate-id" type="hidden" name="candidate_id"><input id="geometry-part-index" type="hidden" name="part_index">
+                    <div id="geometry-batch-source-inputs"></div><div id="geometry-batch-candidate-inputs"></div><div id="geometry-selection-inputs"></div>
+                    <select id="geometry-source" hidden aria-label="{% translate "Intern valgt kilde" %}"><option value="">{% translate "Velg på kartet eller i listen" %}</option><optgroup label="{% translate "Eksisterende regioner" %}">{% for region in available_targets %}<option value="region:{{ region.id }}" data-terrain="{{ region.terrain }}">{{ region.name }} ({% translate region.terrain %})</option>{% endfor %}</optgroup><optgroup label="{% translate "Isolerte områdedeler av land og sjø" %}">{% for part in island_parts %}<option value="part:{{ part.id }}">{{ part.source_name|default:part.source_id }} · {% if part.part_count == 1 %}{% translate "hele regionen" %}{% else %}{% blocktranslate with part_part_index=part.part_index|add:1 %}del {{ part_part_index }}{% endblocktranslate %}{% endif %} {% blocktranslate with part_area_pixels=part.area_pixels %}· {{ part_area_pixels }} px{% endblocktranslate %}</option>{% endfor %}</optgroup><optgroup label="{% translate "Ufordelte områder" %}">{% for area in unassigned_regions %}<option value="candidate:{{ area.id }}">{% blocktranslate with area_id=area.id area_area_pixels=area.area_pixels|default:area.area area_reason=area.reason %}{{ area_id }} · {{ area_area_pixels }} px · {{ area_reason }}{% endblocktranslate %}</option>{% endfor %}</optgroup></select>
+                    <p id="geometry-selection-warning" class="field-note" role="status" tabindex="-1"></p>
+                    <button id="geometry-select-part" class="button button-secondary" type="button" aria-controls="geometry-selection" hidden>{% translate "Velg en isolert områdedel" %}</button>
+                    <label for="geometry-action">{% translate "Hva vil du gjøre?" %}</label>
+                    <select id="geometry-action" name="action" required>
+                        <option value="assign">{% translate "Tildel ufordelt flate til en eksisterende region" %}</option>
+                        <option value="assign_surrounded">{% translate "Kombiner med omkringliggende territorium" %}</option>
+                        <option value="assign_many">{% translate "Fest valgte ufordelte områder til én region" %}</option>
+                        <option value="recover">{% translate "Behold ufordelt område som egen region" %}</option>
+                        <option value="transfer_part">{% translate "Overfør valgt områdedel til en naboregion" %}</option>
+                        <option value="detach_part">{% translate "Skill ut valgt områdedel som egen region" %}</option>
+                        <option value="split_region">{% translate "Del regionen i to (tegn en delelinje)" %}</option>
+                        <option value="merge_many">{% translate "Slå sammen de valgte regionene til én" %}</option>
+                        <option value="merge_amphibious">{% translate "Slå sammen land og sjø til én amfibisk region (vannet vises fortsatt)" %}</option>
+                        <option value="merge">{% translate "Slå sammen med en nabo (regionen går inn i naboen)" %}</option>
+                        <option value="attach">{% translate "Knytt sammen separate deler (for eksempel en øy og fastlandet)" %}</option>
+                        <option value="attach_many">{% translate "Knytt de valgte separate delene til én region" %}</option>
+                        <option value="remove">{% translate "Fjern øya og fyll med sjø" %}</option>
+                        <option value="remove_part">{% translate "Fjern bare valgt øydel i gruppert region" %}</option>
+                    </select>
+                    <div id="geometry-classification-fields">
+                        <input id="geometry-terrain" name="terrain" type="hidden" value="land">
+                        <label for="geometry-name">{% translate "Navn på ny region" %}</label><input id="geometry-name" name="name" type="text" maxlength="100">
+                        <p id="geometry-classification-note" class="field-note">{% translate "Velg land eller sjø for den nye regionen i steg 3 etter at du har godkjent endringen." %}</p>
+                    </div>
+                    <div id="geometry-target-fields" hidden>
+                        <label for="geometry-target">{% translate "Målregion (beholder ID og terreng)" %}</label><select id="geometry-target" name="target_id"><option value="">{% translate "Velg målregion" %}</option>{% for region in available_targets %}<option value="{{ region.id }}" data-terrain="{{ region.terrain }}">{{ region.name }} ({% translate region.terrain %})</option>{% endfor %}</select>
+                        <p id="geometry-neighbor-suggestion" class="field-note"></p>
+                    </div>
+                    <div id="geometry-split-fields" class="geometry-split-fields" hidden>
+                        <input id="geometry-split-line" type="hidden" name="split_line" value="[]" disabled>
+                        <input id="geometry-split-name-1" type="hidden" name="split_name_1" disabled><input id="geometry-split-name-2" type="hidden" name="split_name_2" disabled>
+                        <p class="geometry-split-howto"><strong>{% translate "Tegn delelinjen" %}</strong> {% translate "Klikk på kartet der linjen skal begynne, og der den skal slutte. Klikk flere punkter imellom for en buet linje. Linjen må gå tvers over regionen." %}</p>
+                        <p id="geometry-split-status" class="field-note" role="status" aria-live="polite"></p>
+                        <div class="geometry-split-actions"><button id="geometry-split-undo" class="button button-secondary" type="button" disabled>{% translate "Angre siste punkt" %}</button><button id="geometry-split-clear" class="button button-secondary" type="button" disabled>{% translate "Tøm linjen" %}</button></div>
+                        <p id="geometry-split-names" class="field-note"></p>
+                    </div>
+                    <div id="geometry-island-confirmation" hidden><label class="checkbox-row"><input id="confirm-island" name="confirm_island" type="checkbox"><span>{% translate "Jeg bekrefter at kilden er en øy som skal fjernes og erstattes med sjø." %}</span></label></div>
+                    <div id="geometry-conflicts" class="geometry-conflicts" hidden>
+                        <p id="geometry-conflict-summary" class="field-note" role="status"></p>
+                        <label for="name-resolution">{% translate "Navn etter endringen" %}</label><select id="name-resolution" name="name_resolution"><option value="">{% translate "Velg hvordan navnet skal bevares" %}</option><option value="target">{% translate "Behold målregionens navn" %}</option><option value="source">{% translate "Bruk kilderegionens navn" %}</option><option value="custom">{% translate "Skriv et nytt navn" %}</option></select>
+                        <input id="resolved-name" name="resolved_name" type="text" maxlength="100" placeholder="{% translate "Nytt navn" %}" hidden>
+                        <label for="sc-resolution">{% translate "Forsyningssentre etter endringen" %}</label><select id="sc-resolution" name="sc_resolution"><option value="">{% translate "Velg hvordan SC skal håndteres" %}</option><option value="target">{% translate "Behold målregionens SC og plassering" %}</option><option value="source">{% translate "Behold kilderegionens SC og plassering" %}</option><option value="none">{% translate "Fjern SC fra utvalget" %}</option></select>
+                        <div id="geometry-coast-conflict" hidden><label for="coast-resolution">{% translate "Ulike kystoverstyringer" %}</label><select id="coast-resolution" name="coast_resolution"><option value="">{% translate "Velg hvilken overstyring som beholdes" %}</option><option value="target">{% translate "Behold målregionens kystoverstyring" %}</option><option value="source">{% translate "Behold kilderegionens kystoverstyring" %}</option></select><p class="field-note">{% translate "Kyst beregnes på nytt etter geometrien. Valgt manuell overstyring beholdes." %}</p></div>
+                        <p id="geometry-reference-summary" class="field-note"></p>
+                        <label class="replace-confirmation"><input id="confirm-metadata" name="confirm_metadata" type="checkbox"><span>{% translate "Jeg har kontrollert navn, SC og tilordnede data som påvirkes." %}</span></label>
+                    </div>
+                    <p id="geometry-operation-description" class="field-note" aria-live="polite"></p>
+                    <ul id="geometry-assignment-summary" class="geometry-assignment-summary" aria-label="{% translate "Flater og målregioner før endring" %}" hidden></ul>
+                    <div class="selection-toolbar"><button id="geometry-queue-add" class="button button-accent" type="button" hidden>{% translate "Legg i listen" %}</button><button id="geometry-preview-operation" class="button button-primary save-button" type="submit">{% translate "Oppdater kartkopien" %}</button></div>
+                    <p id="geometry-request-status" class="field-note" aria-live="polite">{% translate "Du kan gjøre flere endringer på kopien før du godtar hele utkastet." %}</p>
+                    <p class="field-note geometry-accept-hint">{% translate "Når kopien ser riktig ut: kryss av og trykk «Godta utkast og lagre kart» under kartet." %}</p>
+                </form>
+                <section id="geometry-queue" class="geometry-queue" aria-labelledby="geometry-queue-heading">
+                    <div class="geometry-queue-heading"><h3 id="geometry-queue-heading">{% translate "Liste over endringer" %}</h3><span id="geometry-queue-count" class="geometry-queue-count" aria-live="polite">0</span></div>
+                    <p class="field-note">{% translate "Gjør mange endringer på én gang: velg regioner som skal slås sammen, eller ufordelte flater og en målregion, og trykk «Legg i listen». Fortsett med de neste. Hele listen beregnes samlet når du trykker «Beregn listen». Ingenting endres før det." %}</p>
+                    {% if automatic_count %}<button id="geometry-queue-auto" class="button button-secondary" type="button" data-count="{{ automatic_count }}">{% blocktranslate with count=automatic_count %}Legg alle sikre flater i listen ({{ count }}){% endblocktranslate %}</button>
+                    <p class="field-note">{% translate "Sikre flater har bare én mulig region: de er omsluttet av den, alene eller sammen med andre ufordelte flater, eller ligger mellom den og kartkanten. Mørke øykandidater tas aldri med automatisk." %}</p>{% endif %}
+                    <ol id="geometry-queue-list" class="geometry-queue-list"></ol>
+                    <p id="geometry-queue-empty" class="field-note">{% translate "Listen er tom." %}</p>
+                    <form id="geometry-queue-form" method="post" action="{% url 'geometry_update' map_id=map_template.id draft_id=draft.id %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="draft_revision" value="{{ draft_revision|default:0 }}">
+                        <input type="hidden" name="action" value="assign_batch">
+                        <input type="hidden" name="confirm_metadata" value="on">
+                        <input id="geometry-queue-assignments" type="hidden" name="assignments" value="[]">
+                        <input id="geometry-queue-merges" type="hidden" name="merges" value="[]">
+                        <input id="geometry-queue-mode" type="hidden" name="selection_mode" value="candidates">
+                        <input id="geometry-queue-multi" type="hidden" name="multi_select" value="false">
+                        <div class="geometry-queue-actions"><button id="geometry-queue-submit" class="button button-primary" type="submit" disabled>{% translate "Beregn listen" %}</button><button id="geometry-queue-clear" class="button button-secondary" type="button" disabled>{% translate "Tøm listen" %}</button></div>
+                    </form>
+                    <p id="geometry-queue-status" class="field-note" role="status" aria-live="polite"></p>
+                </section>
+                <details class="geometry-find" open>
+                    <summary>{% translate "Finn region eller flate i listen" %}</summary>
+                    <label>{% translate "Søk i områdelisten" %}<input data-selection="search" type="search" placeholder="{% translate "Navn, ID eller beskrivelse" %}" autocomplete="off"></label>
+                    <div data-selection="list" class="selection-region-list" aria-label="{% translate "Søkbar områdeliste" %}"></div>
+                </details>
+            </aside>
+        </div>
+
+        <section class="image-import-section" aria-labelledby="unassigned-heading">
+            <div class="section-heading"><div><p class="eyebrow">{% translate "GJENFUNNET FRA ORIGINALBILDET" %}</p><h2 id="unassigned-heading">{% translate "Ufordelte områder" %}</h2></div></div>
+            <p class="import-intro">{% translate "Velg «Ufordelte områder» og slå på «Velg flere» for å feste flere flater samtidig. «Kombiner med omkringliggende territorium» bruker bare en region som omslutter hele flaten. Ellers velger du målregion selv; forslaget er naboen med lengst felles grense. Bruk «Legg i listen» for å samle mange valg før én beregning. Minstestørrelsen filtrerer bare listen og fjerner ingenting." %}</p>
+            <div class="island-filter-controls"><label for="minimum-island-area">{% translate "Minste øystørrelse (piksler)" %}<input id="minimum-island-area" name="minimum_island_area" type="number" min="1" max="16000000" value="100"></label><label class="layer-toggle"><input id="only-small-islands" type="checkbox"> {% translate "Vis bare kandidater under denne størrelsen" %}</label><span id="candidate-count" class="map-dimension" role="status"></span></div>
+            <ul id="geometry-unassigned-list" class="geometry-candidate-list">{% for area in unassigned_regions %}<li class="geometry-candidate-row" data-area="{{ area.area_pixels|default:area.area }}"><button type="button" class="button button-secondary candidate-select" data-candidate-id="{{ area.id }}" aria-pressed="false" aria-controls="geometry-operation-form">{% blocktranslate with area_id=area.id %}Velg {{ area_id }}{% endblocktranslate %}</button><span>{% blocktranslate with area_area_pixels=area.area_pixels|default:area.area area_reason=area.reason %}{{ area_area_pixels }} px · {{ area_reason }}{% endblocktranslate %}{% if area.automatic %} · <strong class="candidate-certain">{% blocktranslate with target_name=area.certain_target_name rule=area.target_rule_text %}Sikker: «{{ target_name }}» ({{ rule }}){% endblocktranslate %}</strong>{% elif area.certain_target_id %} · {% blocktranslate with target_name=area.certain_target_name rule=area.target_rule_text %}Én mulig region: «{{ target_name }}» ({{ rule }}). Kontroller før du legger den i listen.{% endblocktranslate %}{% elif area.suggested_target_id %} · {% blocktranslate with target_name=area.suggested_target_name %}Forslag: «{{ target_name }}» (lengst felles grense){% endblocktranslate %}{% endif %}</span></li>{% empty %}<li class="field-note">{% translate "Ingen ufordelte områder i utkastet." %}</li>{% endfor %}</ul>
+            {% if island_parts %}<details class="selection-analysis-settings"><summary>{% translate "Isolerte områdedeler av land og sjø" %}</summary><p class="field-note">{% translate "Disse valgene bytter til «Isolert områdedel». Bare den valgte delen markeres. Den kan overføres til en naboregion eller skilles ut som egen region; resten av kilderegionen beholdes." %}</p><ul class="geometry-candidate-list">{% for part in island_parts %}<li class="geometry-candidate-row" data-area="{{ part.area_pixels }}"><button type="button" class="button button-secondary part-select" data-part-id="{{ part.id }}" aria-pressed="false" aria-controls="geometry-operation-form">{% if part.part_count == 1 %}{% blocktranslate with part_source_name=part.source_name|default:part.source_id %}Velg {{ part_source_name }} (eneste del){% endblocktranslate %}{% else %}{% blocktranslate with part_part_index=part.part_index|add:1 part_source_name=part.source_name|default:part.source_id %}Velg del {{ part_part_index }} av {{ part_source_name }}{% endblocktranslate %}{% endif %}</button><span>{% translate part.terrain|default:_('land/kyst') as translated_part_terrain %}{% blocktranslate with part_area_pixels=part.area_pixels part_terrain=translated_part_terrain %}{{ part_area_pixels }} px · bekreftet {{ part_terrain }}{% endblocktranslate %}</span></li>{% endfor %}</ul></details>{% endif %}
+        </section>
+
+        <section class="image-import-section geometry-accept-section" aria-labelledby="accept-heading">
+            <div class="section-heading"><div><p class="eyebrow">{% translate "KONTROLLER FØR LAGRING" %}</p><h2 id="accept-heading">{% translate "Godta hele utkastet" %}</h2></div></div>
+            {% if operations %}<ul class="geometry-operation-history">{% for operation in operations %}<li>{% if operation.merges %}{% translate "Slått sammen i én beregning:" %}<ul class="geometry-assignment-summary">{% for merge in operation.merges %}<li>{% for name in merge.source_names %}{% blocktranslate %}«{{ name }}»{% endblocktranslate %}{% if not forloop.last %}, {% endif %}{% endfor %} {% translate "inngår i målregion" %} {% blocktranslate with name=merge.target_name %}«{{ name }}»{% endblocktranslate %} <code>{{ merge.target_id }}</code></li>{% endfor %}</ul>{% endif %}{% if operation.merges and not operation.assignments %}{% elif operation.action == 'assign_many' or operation.action == 'assign_surrounded' or operation.action == 'assign_batch' %}{% if operation.action == 'assign_surrounded' %}{% translate "Kombinert med omsluttende regioner" %}{% elif operation.action == 'assign_batch' %}{% translate "Festet flatene i listen til sine målregioner" %}{% else %}{% translate "Festet valgte flater til målregion" %}{% endif %} {% translate "på kopien:" %}<ul class="geometry-assignment-summary">{% for addition in operation.assignments %}<li>{% translate "Flate" %} <code>{{ addition.candidate_id }}</code> {% translate "→ region" %} <code>{{ addition.target_id }}</code>{% translate ". Regionens navn, ID og SC beholdes." %}</li>{% endfor %}</ul>{% elif operation.action == 'assign' %}{% translate "Ufordelt flate" %} <code>{{ operation.candidate_id }}</code> {% translate "tilføyes målregion" %} <code>{{ operation.target_id }}</code> {% translate operation.terrain as translated_operation_terrain %}{% blocktranslate with operation_terrain=translated_operation_terrain %}som {{ operation_terrain }}. Ingen eksisterende region-ID-er forsvinner.{% endblocktranslate %}{% elif operation.action == 'recover' %}{% translate "Gjenfunnet område" %} <code>{{ operation.candidate_id }}</code> {% translate operation.terrain as translated_operation_terrain %}{% blocktranslate with operation_name=operation.name operation_terrain=translated_operation_terrain %}beholdes som «{{ operation_name }}» ({{ operation_terrain }}).{% endblocktranslate %}{% elif operation.action == 'merge_many' or operation.action == 'attach_many' or operation.action == 'merge_amphibious' %}{% if operation.action == 'merge_many' %}{% translate "Sammenslåing" %}{% elif operation.action == 'merge_amphibious' %}{% translate "Amfibisk sammenslåing" %}{% else %}{% translate "Tilknytning av separate landdeler" %}{% endif %}: {% for source_id in operation.source_ids %}<code>{{ source_id }}</code>{% if not forloop.last %}, {% endif %}{% endfor %} {% translate "inngår i målregion" %} <code>{{ operation.target_id }}</code>.{% elif operation.action == 'merge' %}{% translate "Sammenslåing:" %} <code>{{ operation.source_id }}</code> {% translate "inngår i" %} <code>{{ operation.target_id }}</code>.{% elif operation.action == 'attach' %}{% translate "Øytilknytning:" %} <code>{{ operation.source_id }}</code> {% translate "inngår som egen landdel i" %} <code>{{ operation.target_id }}</code>.{% elif operation.action == 'remove' %}{% translate "Øyfjerning:" %} <code>{{ operation.source_id|default:operation.candidate_id }}</code> {% translate "erstattes av sjøregion" %} <code>{{ operation.target_id }}</code>.{% elif operation.action == 'transfer_part' %}{% blocktranslate with operation_part_index=operation.part_index|add:1 %}Del {{ operation_part_index }} i{% endblocktranslate %} <code>{{ operation.source_id }}</code> {% translate "overføres til region" %} <code>{{ operation.target_id }}</code>{% translate ". Kilde- og målregionens ID-er beholdes." %}{% elif operation.action == 'detach_part' %}{% blocktranslate with operation_part_index=operation.part_index|add:1 %}Del {{ operation_part_index }} i{% endblocktranslate %} <code>{{ operation.source_id }}</code> {% translate "skilles ut som egen region" %} <code>{{ operation.new_region_id }}</code>{% translate ". Kilderegionens ID beholdes." %}{% elif operation.action == 'remove_part' %}{% blocktranslate with operation_part_index=operation.part_index|add:1 %}Bare del {{ operation_part_index }} i{% endblocktranslate %} <code>{{ operation.source_id }}</code> {% translate "erstattes av sjøregion" %} <code>{{ operation.target_id }}</code>{% translate ". Kilderegionens ID beholdes." %}{% elif operation.action == 'split_region' %}{% blocktranslate with name=operation.source_name|default:operation.source_id first=operation.split_names.0 second=operation.split_names.1 %}«{{ name }}» er delt i to: «{{ first }}» og «{{ second }}».{% endblocktranslate %} <code>{{ operation.source_id }}</code> {% translate "beholder ID-en. Ny region:" %} <code>{{ operation.new_region_id }}</code>.{% endif %}</li>{% endfor %}</ul>{% endif %}
+            {% if removed_ids %}<p class="geometry-warning">{% translate "Disse region-ID-ene forsvinner ved godkjenning:" %} {% for region_id in removed_ids %}<code>{{ region_id }}</code>{% if not forloop.last %}, {% endif %}{% endfor %}{% translate ". Referanser må flyttes til målregionen eller fjernes som vist i utkastet." %}</p>{% else %}<p class="field-note">{% translate "Ingen eksisterende region-ID-er er markert for sletting." %}</p>{% endif %}
+            {% if affected_references %}<ul>{% for reference in affected_references %}<li>{{ reference }}</li>{% endfor %}</ul>{% endif %}
+            <p class="field-note">{% translate "Kontroller regionformer, sjø rundt øyer, navn og SC. Ufordelte områder blir stående tydelig skravert; de tolkes ikke automatisk som land eller sjø." %}</p>
+            <div class="geometry-final-actions"><form id="geometry-accept-form" method="post" action="{% url 'geometry_accept' map_id=map_template.id draft_id=draft.id %}">{% csrf_token %}<input type="hidden" name="draft_revision" value="{{ draft_revision|default:0 }}"><label class="replace-confirmation"><input type="checkbox" name="confirm_changes" required><span>{% translate "Jeg godtar geometrien og de viste endringene på det lagrede kartet." %}</span></label><button class="button button-primary" type="submit" {% if conflicts or draft_is_stale %}disabled{% endif %}>{% translate "Godta utkast og lagre kart" %}</button></form><form id="geometry-reset-form" method="post" action="{% url 'geometry_update' map_id=map_template.id draft_id=draft.id %}">{% csrf_token %}<input type="hidden" name="draft_revision" value="{{ draft_revision|default:0 }}"><input type="hidden" name="action" value="reset"><button class="button button-secondary" type="submit">{% translate "Tilbakestill endringer i utkastet" %}</button></form></div>
+        </section>
+    </main>
+    {{ preview_map_data|json_script:"geometry-map-data" }}
+    {{ unassigned_regions|json_script:"geometry-candidate-data" }}
+    {{ island_parts|json_script:"geometry-island-part-data" }}
+    {{ neighbor_suggestions|json_script:"geometry-neighbor-data" }}
+    {{ geometry_selection|json_script:"geometry-selection-data" }}
+    {% include 'home/info_footer.html' %}
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "Velg et startoppsett, og bestem innstillingene for dette partiet.": "Choose a starting setup, then choose the settings for this game.",
+  "Innstillingene brukes bare i dette partiet. Kart og startoppsett kan fortsatt deles og brukes på nytt.": "These settings apply only to this game. Maps and starting setups can still be shared and reused.",
+  "Utkast er uferdige opprettelser, ikke maler for nye partier.": "Drafts let you continue setting up a game. They cannot be reused as templates for new games.",
+  "Finn venterom og pågående partier. Velg status under «Flere filtre» for å finne avsluttede partier. Opprett et nytt parti eller fortsett et lagret utkast i": "Find lobbies and games in progress. Select a status under “More filters” to find finished games. Create a new game or continue a saved draft in",
+  "Tilgjengelige venterom og pågående partier, sortert etter antall fylte spillerplasser.": "Available lobbies and games in progress, sorted by the number of occupied player places.",
+  "bruker en godkjent kartversjon og definerer land, hjemområder, eierskap og tillatte startplasser. Flere oppsett kan bruke samme kart, og samme startoppsett kan brukes i flere partier. Tidsfrister, tilgang og seiersvilkår velges separat når hvert parti opprettes.": "uses an approved map version and defines powers, home provinces, ownership and allowed starting locations. Several setups can use the same map, and the same starting setup can be used for several games. Deadlines, access and victory conditions are chosen separately when each game is created.",
+  "Kart og startoppsett:": "Maps and starting setups:",
+  "Velg kart eller startoppsett.": "Choose a map or starting setup."
+}

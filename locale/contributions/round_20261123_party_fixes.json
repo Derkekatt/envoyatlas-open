@@ -1,0 +1,17 @@
+{
+  "%(player)s (%(country)s)": "%(player)s (%(country)s)",
+  "Kartet da partiet ble avsluttet": "The map when the game ended",
+  "Kartet nå": "The map now",
+  "Slik så kartet ut etter den siste behandlede fasen, da partiet ble avsluttet.": "This is how the map looked after the last adjudicated phase, when the game ended.",
+  "Stillingen etter den siste behandlede fasen. Åpne spillet for ordre og historikk.": "The position after the last adjudicated phase. Open the game for orders and history.",
+  "Pågående partier": "Ongoing games",
+  "Partier som venter på start eller er i gang.": "Games that are waiting to start or in progress.",
+  "Tidligere partier": "Past games",
+  "Avsluttede og avlyste partier.": "Finished and cancelled games.",
+  "Du er ikke med i noe parti som venter eller er i gang. Finn et parti eller opprett ditt eget.": "You are not in any game that is waiting or in progress. Find a game or create your own.",
+  "Ingen avsluttede eller avlyste partier ennå.": "No finished or cancelled games yet.",
+  "Du har endret innstillingene uten å lagre dem, så partiet er ikke startet. Trykk «Lagre innstillinger» nederst i innstillingene først, eller last siden på nytt for å forkaste endringene.": "You have changed the settings without saving them, so the game has not been started. Press ‘Save settings’ at the bottom of the settings first, or reload the page to discard the changes.",
+  "Lagrede frister: %(movement)s til bevegelsesordrer, %(retreat)s til retrett og %(build)s til bygging og fjerning.": "Saved deadlines: %(movement)s for movement orders, %(retreat)s for retreats and %(build)s for builds and disbands.",
+  "Endringene er ikke lagret ennå. Trykk «Lagre innstillinger».": "Your changes are not saved yet. Press ‘Save settings’.",
+  "Administrator endret tiden per fase til %(hours)s timer. Ny frist: %(deadline)s (Europe/Oslo).": "An administrator changed the time per phase to %(hours)s hours. New deadline: %(deadline)s (Europe/Oslo)."
+}

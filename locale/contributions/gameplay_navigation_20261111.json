@@ -1,0 +1,17 @@
+{
+  "Partinavigasjon": "Game navigation",
+  "Til spillkartet": "Back to the game map",
+  "Historikk og resultater": "History and results",
+  "Ordre uten kart": "Orders without the map",
+  "Partiinformasjon": "Game information",
+  "Spillkartet trenger JavaScript. Du kan fortsatt legge inn ordre og lese resultater uten kartet.": "The game map requires JavaScript. You can still enter orders and read results without it.",
+  "Åpne ordre uten kart": "Open orders without the map",
+  "Du kan bruke den enkle ordrevisningen mens kartet er utilgjengelig.": "You can use the simple order view while the map is unavailable.",
+  "Legg inn ordre med skjemaet. Du finner tidligere faser og resultater under ordrene.": "Enter orders using the form. Previous phases and results are listed below your orders.",
+  "Startenhetene dine er lagret. Du trenger ikke bekrefte dem på nytt.": "Your starting units are saved. You do not need to confirm them again.",
+  "Endre startenheter": "Change starting units",
+  "Spillet kunne ikke lastes. Prøv «Oppdater», eller åpne ordre uten kart.": "The game could not be loaded. Try ‘Refresh’, or open orders without the map.",
+  "Startenhetene dine er lagret. Velg «Endre startenheter» hvis du vil justere dem før fristen.": "Your starting units are saved. Choose ‘Change starting units’ to adjust them before the deadline.",
+  "Behold lagrede startenheter": "Keep saved starting units",
+  "Startenheter lagret": "Starting units saved"
+}

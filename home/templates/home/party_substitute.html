@@ -1,0 +1,48 @@
+{% extends 'home/party_base.html' %}{% load i18n static %}
+{% block title %}{% blocktranslate with party_name=party.name %}Ta over et land i {{ party_name }} · Diplomacy{% endblocktranslate %}{% endblock %}
+{% block content %}<section class="party-card" data-substitute-page>
+<p class="eyebrow">{% translate "SØKER INNBYTTER" %}</p>
+<h1>{{ party.name }}</h1>
+{% if party.description %}<p>{{ party.description|linebreaksbr }}</p>{% endif %}
+<p>{% translate "En eller flere spillere har forlatt dette partiet. Du kan ta over et ledig land og spille videre derfra." %}</p>
+<ul class="party-substitute-facts">
+    <li>{% translate "Du får landet slik det står nå: enhetene, forsyningssentrene og ordrene for fasen som pågår." %}</li>
+    <li>{% translate "Chattene landet var med i, følger landet. Du kan lese det som er skrevet før, og de andre ser at landet har fått en ny spiller." %}</li>
+    {% if substitute_fog %}<li>{% translate "Partiet har tåke i krigen. Du ser bare det landet ditt ser, og kartet vises først når du har tatt over." %}</li>{% endif %}
+    <li>{% translate "Den første som tar over, får landet. Du kan ikke gi det tilbake, men du kan overgi deg som andre spillere." %}</li>
+</ul>
+{% include 'home/party_computer_notice.html' %}
+{% include 'home/party_battles_notice.html' %}
+{% if phase_label %}<p data-substitute-phase>{% blocktranslate with phase=phase_label %}Fase nå: {{ phase }}{% endblocktranslate %}{% if deadline %} · {% blocktranslate with deadline=deadline|date:"d.m.Y H:i" %}frist {{ deadline }} (Europe/Oslo){% endblocktranslate %}{% endif %}</p>{% endif %}
+</section>
+{% if substitute_problem %}<section class="party-card"><p class="party-notice" role="status" data-substitute-problem>{{ substitute_problem }}</p></section>
+{% elif substitute_locked %}
+<section class="party-card" id="party-substitute-unlock">
+    <h2>{% translate "Skriv partipassordet" %}</h2>
+    <p>{% translate "Partiet er passordbeskyttet. Når passordet er riktig, ser du landene som er ledige, og kan ta over ett av dem." %}</p>
+    <form method="post" action="{% url 'party_substitute' party_id=party.id %}" class="party-form">{% csrf_token %}<input type="hidden" name="action" value="unlock">
+        <div><label for="party-substitute-password">{% translate "Partipassord" %}</label><input type="password" id="party-substitute-password" name="party_password" maxlength="128" autocomplete="off" required></div>
+        <button class="button button-primary" type="submit">{% translate "Vis ledige land" %}</button>
+    </form>
+</section>
+{% else %}
+<section class="party-card party-join-card" aria-labelledby="party-substitute-heading">
+    <h2 id="party-substitute-heading">{% translate "Ledige land" %}</h2>
+    <div class="party-join-layout">
+        {% if preview %}<div class="party-join-map">{% include 'home/party_map_preview.html' %}<p class="party-muted">{% translate "Stillingen nå." %} {{ party.map_name }}</p></div>{% endif %}
+        <div class="party-join-side">
+            <form method="post" action="{% url 'party_substitute' party_id=party.id %}" class="party-form" data-substitute-form>{% csrf_token %}
+                <fieldset><legend>{% translate "Velg landet du vil ta over" %}</legend>
+                {% for country in countries %}<label class="party-substitute-country"><input type="radio" name="nation" value="{{ country.id }}" required{% if forloop.first %} checked{% endif %}> <span class="party-country-swatch" style="background-color: {{ country.color }}" aria-hidden="true"></span><strong>{{ country.name }}</strong> <small>{% blocktranslate with count=country.supply_centres %}Forsyningssentre: {{ count }}{% endblocktranslate %}</small></label>{% endfor %}
+                </fieldset>
+                <label class="party-substitute-confirm"><input type="checkbox" name="confirm" value="yes" required> {% translate "Jeg har lest det over og vil ta over landet." %}</label>
+                <button class="button button-primary" type="submit">{% translate "Ta over landet" %}</button>
+            </form>
+        </div>
+    </div>
+</section>
+{% endif %}
+<section class="party-card"><h2>{% translate "Regler i partiet" %}</h2>
+{% include 'home/party_rules_summary.html' %}
+<p><a href="{% url 'party_find' %}">{% translate "Finn andre partier" %}</a></p></section>
+{% endblock %}

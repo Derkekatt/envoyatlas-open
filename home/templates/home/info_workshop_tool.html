@@ -1,0 +1,44 @@
+{% extends 'home/info_base.html' %}{% load i18n static %}
+{% block info_section %} data-section="guides"{% endblock %}
+{% block title %}{{ item.title }} · {% translate "Kartverktøy" %} · {{ site_name }}{% endblock %}
+{% block info_content %}
+<div class="tool-layout">
+<article class="party-card info-prose guide-page tool-page">
+<p class="eyebrow"><a href="{% url 'info_workshop_tools' %}">{% translate "KARTVERKTØY" %}</a> · {{ group_label }}</p>
+<h1>{{ item.title }}</h1>
+<section class="guide-box guide-easy" aria-labelledby="easy-heading">
+    <h2 id="easy-heading">{% translate "Kort forklart" %}</h2>
+    <p>{{ item.easy }}</p>
+</section>
+{% if item.where %}<p class="tool-where"><strong>{% translate "Hvor" %}:</strong> {{ item.where }}</p>{% endif %}
+<section aria-labelledby="steps-heading">
+    <h2 id="steps-heading">{% if situation %}{% translate "Slik løser du det" %}{% else %}{% translate "Slik gjør du det" %}{% endif %}</h2>
+    <ol class="tool-steps">{% for step in item.steps %}<li>{{ step }}</li>{% endfor %}</ol>
+</section>
+{% if item.tips %}<section class="guide-box" aria-labelledby="tips-heading">
+    <h2 id="tips-heading">{% translate "Godt å vite" %}</h2>
+    <ul class="tool-tips">{% for tip in item.tips %}<li>{{ tip }}</li>{% endfor %}</ul>
+</section>{% endif %}
+{% if picture %}<figure class="guide-shot">
+    <a href="{% static picture.file %}"><img src="{% static picture.file %}" width="{{ picture.width }}" height="{{ picture.height }}" loading="lazy" alt="{{ picture.caption }}"></a>
+    <figcaption><strong>{{ picture.step }}.</strong> {{ picture.caption }} {% translate "Bildet er fra veiledningen for kartverkstedet." %}</figcaption>
+</figure>{% endif %}
+{% if related %}<section aria-labelledby="related-heading">
+    <h2 id="related-heading">{% translate "Se også" %}</h2>
+    <ul class="tool-related">{% for other in related %}<li><a href="{% url 'info_workshop_tool' slug=other.slug %}">{{ other.title }}</a></li>{% endfor %}</ul>
+</section>{% endif %}
+<nav class="guide-pager" aria-label="{% translate "Andre verktøy" %}">
+    {% if previous %}<a class="button button-secondary" href="{% url 'info_workshop_tool' slug=previous.slug %}">← {{ previous.title }}</a>{% endif %}
+    <a class="button button-secondary" href="{% url 'info_workshop_tools' %}">{% translate "Alle verktøy" %}</a>
+    {% if following %}<a class="button button-primary" href="{% url 'info_workshop_tool' slug=following.slug %}">{{ following.title }} →</a>{% endif %}
+</nav>
+</article>
+<nav class="party-card tool-menu" aria-label="{% translate "Alle verktøy og situasjoner" %}">
+    <p class="tool-menu-title"><a href="{% url 'info_workshop_tools' %}">{% translate "Kartverktøy" %}</a></p>
+    {% for key, label, items in groups %}
+    <p class="tool-menu-group">{{ label }}</p>
+    <ul>{% for other in items %}<li><a href="{% url 'info_workshop_tool' slug=other.slug %}"{% if other.slug == item.slug %} aria-current="page"{% endif %}>{{ other.title }}</a></li>{% endfor %}</ul>
+    {% endfor %}
+</nav>
+</div>
+{% endblock %}

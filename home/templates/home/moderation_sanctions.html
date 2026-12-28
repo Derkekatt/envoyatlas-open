@@ -1,0 +1,16 @@
+{% extends 'home/party_base.html' %}{% load i18n %}
+{% block title %}{% translate "Tiltak og historikk" %}{% endblock %}
+{% block content %}<section class="party-card"><p><a href="{% url 'moderation_dashboard' %}">{% translate "Administrasjon" %}</a></p>
+<h1>{% translate "Tiltak og historikk" %}</h1><form method="get" class="party-form"><label>{% translate "Søk etter bruker, begrunnelse eller parti" %}<input name="q" value="{{ q }}" maxlength="100"></label>
+<label>{% translate "Vis" %}<select name="state"><option value="active" {% if state == 'active' %}selected{% endif %}>{% translate "Aktive begrensninger" %}</option><option value="past" {% if state == 'past' %}selected{% endif %}>{% translate "Utgått eller opphevet" %}</option><option value="all" {% if state == 'all' %}selected{% endif %}>{% translate "Hele historikken" %}</option></select></label><button class="button button-primary">{% translate "Søk" %}</button></form>
+{% if found_users %}<h2>{% translate "Brukere" %}</h2><ul>{% for found in found_users %}<li><a href="{% url 'moderation_user' user_id=found.pk %}">{{ found.username }}</a></li>{% endfor %}</ul>{% endif %}
+<p>{% translate "Historikken beholdes ved oppheving. Utløpte tiltak håndheves ikke. Et parti angir avgrenset chat-timeout; ellers gjelder tiltaket hele nettsiden." %}</p>
+{% for item in actions_page %}<article class="party-card"><h2>{{ item.get_kind_display }}</h2>
+<p>{% if item.user_id %}<a href="{% url 'moderation_user' user_id=item.user_id %}">{{ item.user.username }}</a>{% endif %} · {{ item.created_at }} · {{ item.actor.username|default:_('Tidligere administrator') }}</p>
+<p>{{ item.reason }}</p>{% if item.party_id %}<p>{% blocktranslate with item_party_name=item.party.name %}Parti: {{ item_party_name }}{% endblocktranslate %}</p>{% endif %}
+{% if item.details.name %}<p>{% blocktranslate with item_details_name=item.details.name %}Innhold: {{ item_details_name }}{% endblocktranslate %}</p>{% endif %}
+{% if item.expires_at %}<p>{% blocktranslate with item_expires_at=item.expires_at %}Utløper: {{ item_expires_at }}{% endblocktranslate %}</p>{% endif %}
+{% if item.reversal %}<p>{% blocktranslate with item_reversal_created_at=item.reversal.created_at item_reversal_reason=item.reversal.reason %}Opphevet {{ item_reversal_created_at }}: {{ item_reversal_reason }}{% endblocktranslate %}</p>{% elif item.kind == 'suspended' or item.kind == 'banned' or item.kind == 'chat_timeout' or item.kind == 'quarantine' or item.kind == 'name_change' or item.kind == 'warning' %}<a href="{% url 'moderation_revoke' action_id=item.pk %}">{% translate "Opphev med begrunnelse" %}</a>{% endif %}
+</article>{% empty %}<p>{% translate "Ingen tiltak i dette utvalget. Søk på brukernavn for å registrere et nytt tiltak." %}</p>{% endfor %}
+{% include 'home/moderation_pagination.html' with page=actions_page %}
+</section>{% endblock %}

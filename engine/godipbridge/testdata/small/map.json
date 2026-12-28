@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "id": "small-test",
+  "version": 1,
+  "regions": [
+    {"id": "a", "name": "Alpha", "terrain": "land", "supply_center": true},
+    {"id": "b", "name": "Bravo", "terrain": "land", "supply_center": true},
+    {"id": "c", "name": "Charlie", "terrain": "land", "supply_center": true},
+    {"id": "d", "name": "Delta", "terrain": "land"},
+    {"id": "e", "name": "Echo", "terrain": "land"},
+    {"id": "port", "name": "Port", "terrain": "coast", "coasts": ["north", "south"]},
+    {"id": "north_sea", "name": "North Sea", "terrain": "sea"},
+    {"id": "south_sea", "name": "South Sea", "terrain": "sea"}
+  ],
+  "connections": [
+    {"from": "a", "to": "b", "modes": ["army"]},
+    {"from": "c", "to": "b", "modes": ["army"]},
+    {"from": "d", "to": "b", "modes": ["army"]},
+    {"from": "b", "to": "e", "modes": ["army"]},
+    {"from": "port", "to": "a", "modes": ["army"]},
+    {"from": "port/north", "to": "north_sea", "modes": ["fleet"]},
+    {"from": "port/south", "to": "south_sea", "modes": ["fleet"]}
+  ]
+}

@@ -1,0 +1,21 @@
+{% extends 'home/party_base.html' %}{% load i18n %}
+{% block title %}{% translate "Opprett konto | Diplomacy" %}{% endblock %}
+{% block content %}
+<section class="party-card party-account-card">
+    <p class="eyebrow">{% translate "KONTO" %}</p>
+    <h1>{% translate "Opprett konto" %}</h1>
+    <p>{% translate "Med en konto kan du opprette og delta i flere separate partier." %}</p>
+    <p>{% translate "Du må bekrefte e-postadressen før du kan delta. Adressen vises aldri offentlig." %}</p>
+    {% if google_login_available %}<p class="google-login-choice"><a class="button button-secondary" href="{% url 'google_login_start' %}?next={{ next|urlencode }}">{% translate "Opprett konto med Google" %}</a></p>{% endif %}
+    <form method="post" class="party-form">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        {{ form.non_field_errors }}
+        {% for field in form %}{% if field.name != "accept_terms" %}{{ field.as_field_group }}{% endif %}{% endfor %}
+        {% include 'home/account_terms_field.html' with field=form.accept_terms %}
+        <p class="legal-links">{% translate "Les før du godtar:" %} <a href="{% url 'info_terms' %}" target="_blank" rel="noopener">{% translate "Brukervilkår" %}</a> · <a href="{% url 'info_privacy' %}" target="_blank" rel="noopener">{% translate "Personvernerklæring" %}</a></p>
+        <button class="button button-primary" type="submit">{% translate "Opprett konto" %}</button>
+    </form>
+    <p>{% translate "Har du allerede konto?" %} <a href="{% url 'login' %}?next={{ next|urlencode }}">{% translate "Logg inn" %}</a>.</p>
+</section>
+{% endblock %}

@@ -1,0 +1,110 @@
+/* Cosmetics (home/cosmetics.py): profile frames, tags and pattern previews.
+   A new frame or tag gets a rule here, keyed by the item's key. Frames are
+   a wrapper around the picture, so later art can also use ::before/::after
+   (for example an ornament outside the ring). */
+.avatar-frame {
+    position: relative; display: inline-flex; flex: 0 0 auto; padding: 3px; border-radius: 50%;
+    background: var(--line-strong); vertical-align: middle;
+}
+.avatar-frame > :is(.social-avatar, .chat-avatar) { margin: 0; }
+.avatar-frame::after {
+    content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 28%), 0 1px 3px rgb(2 48 71 / 25%);
+}
+.avatar-frame.chat-avatar-frame { padding: 2px; }
+.avatar-frame[data-frame="frame-gold"] { background: conic-gradient(from 210deg, #fff1b8, #e0a91c, #8d5f00, #f2c94c, #fff1b8); }
+.avatar-frame[data-frame="frame-silver"] { background: conic-gradient(from 210deg, #ffffff, #b9c3cb, #6c7a86, #d9e0e6, #ffffff); }
+.avatar-frame[data-frame="frame-bronze"] { background: conic-gradient(from 210deg, #f6d1a8, #b8733a, #6e3b12, #d79a5c, #f6d1a8); }
+/* Supporter (Støtt oss): the green of the «Støttespiller» tag with a warm gold edge, and a small
+   heart at the bottom right, so it is told apart from the metal frames at a glance. */
+.avatar-frame[data-frame="frame-supporter"] { background: conic-gradient(from 200deg, #c9f2dc, #2f9d68, #0f5c3a, #e0b64a, #2f9d68, #c9f2dc); }
+.avatar-frame[data-frame="frame-supporter"]::before {
+    content: "\2665"; position: absolute; right: -2px; bottom: -2px; z-index: 1; display: grid; place-items: center;
+    width: 40%; max-width: 16px; min-width: 11px; aspect-ratio: 1; border-radius: 50%;
+    background: #e0b64a; color: #5a1a1a; font-size: 9px; line-height: 1; box-shadow: 0 0 0 1.5px var(--surface);
+}
+/* Beta tester (the first playtesters, 14 December 2026): a striped ring in the site's gold and deep
+   blue, like tape around a test area, with a small β at the bottom right. */
+.avatar-frame[data-frame="frame-beta"] { background: repeating-conic-gradient(from 15deg, #ffb703 0 20deg, #023047 20deg 40deg); }
+.avatar-frame[data-frame="frame-beta"]::before {
+    content: "\03B2"; position: absolute; right: -2px; bottom: -2px; z-index: 1; display: grid; place-items: center;
+    width: 40%; max-width: 16px; min-width: 11px; aspect-ratio: 1; border-radius: 50%;
+    background: #ffb703; color: #023047; font-size: 9px; font-weight: 800; line-height: 1; box-shadow: 0 0 0 1.5px var(--surface);
+}
+/* Pioneer 2026 (everyone who joined in the first year): the sea blues of an old atlas around to a
+   gold dawn at the top, where a compass star sits. */
+.avatar-frame[data-frame="frame-pioneer-2026"] {
+    background: conic-gradient(from 0deg, #ffd166, #8ecae6 12%, #219ebc 28%, #126782 42%, #023047 50%, #126782 58%, #219ebc 72%, #8ecae6 88%, #ffd166);
+}
+.avatar-frame[data-frame="frame-pioneer-2026"]::before {
+    content: "\2726"; position: absolute; left: 50%; top: -4px; z-index: 1; display: grid; place-items: center; transform: translateX(-50%);
+    width: 40%; max-width: 16px; min-width: 11px; aspect-ratio: 1; border-radius: 50%;
+    background: #023047; color: #ffd166; font-size: 9px; line-height: 1; box-shadow: 0 0 0 1.5px var(--surface);
+}
+
+/* Tags look like the administrator badge (.role-badge), with their own colours. */
+.cosmetic-tag::before { content: "★"; }
+.cosmetic-tag { background: var(--accent-soft); color: var(--accent-ink); border-color: var(--accent); }
+.cosmetic-tag[data-tag="tag-vip"] { background: #f3e8ff; color: #5b2a86; border-color: #b58ad8; }
+.cosmetic-tag[data-tag="tag-supporter"] { background: var(--success-soft); color: var(--success-ink); border-color: var(--success-line); }
+.cosmetic-tag[data-tag="tag-beta"] { background: var(--accent-soft); color: var(--accent-ink); border-color: var(--accent); }
+html[data-theme="dark"] .cosmetic-tag[data-tag="tag-vip"] { background: #2d1a40; color: #e2c6ff; border-color: #8a5cb5; }
+/* A little space between a name and its badges, and between two badges. */
+:is(.social-list, .party-table, .chat-message-author, .chat-participant, .chat-member) .role-badge { margin-left: .35rem; }
+
+/* The account page: choose what to show. */
+.account-cosmetics { margin: 0 0 1.6rem; padding-bottom: 1.2rem; border-bottom: 1px solid var(--line); }
+.account-cosmetics h2 { margin-bottom: .8rem; }
+.account-cosmetics fieldset { border: 1px solid var(--line); border-radius: 8px; padding: .6rem .9rem .8rem; margin: 0 0 .9rem; }
+.account-cosmetics legend { font-weight: 700; padding: 0 .3rem; }
+.cosmetic-choices { display: flex; flex-wrap: wrap; gap: .5rem; }
+.cosmetic-choice {
+    display: inline-flex; align-items: center; gap: .55rem; min-height: 44px; padding: .35rem .65rem;
+    border: 1px solid var(--line); border-radius: 8px; background: var(--surface); cursor: pointer;
+}
+.cosmetic-choice:has(input:checked) { border-color: var(--selected-line); background: var(--selected-bg); }
+.cosmetic-choice input { width: auto; margin: 0; }
+.cosmetic-choice .social-avatar { width: 36px; height: 36px; }
+.cosmetic-pattern-preview { display: block; flex: 0 0 auto; border-radius: 6px; }
+.cosmetic-catalogue td { vertical-align: middle; }
+.cosmetic-catalogue .social-avatar { width: 32px; height: 32px; }
+
+/* Uploaded art (home/cosmetic_art.py). A drawn frame is a picture over the profile picture: the
+   template is 512 px with the picture as the 384 px circle in the middle, so the frame reaches
+   one sixth of the picture's size beyond each edge. */
+.avatar-frame.has-art { padding: 0; background: none; margin-inline: .45rem; }
+.avatar-frame.has-art.chat-avatar-frame { margin-inline: .3rem; }
+.avatar-frame.has-art::after { content: none; }
+.avatar-frame-art {
+    position: absolute; left: -16.667%; top: -16.667%; z-index: 1; width: 133.333%; height: 133.333%;
+    max-width: none; pointer-events: none;
+}
+/* A drawn tag icon takes the place of the star. */
+.cosmetic-tag.has-icon::before { content: none; }
+.cosmetic-tag-icon { width: 1.25em; height: 1.25em; flex: 0 0 auto; }
+.cosmetic-tag[data-tag-style="blue"] { background: var(--accent-soft); color: var(--accent-ink); border-color: var(--accent); }
+.cosmetic-tag[data-tag-style="green"] { background: var(--success-soft); color: var(--success-ink); border-color: var(--success-line); }
+.cosmetic-tag[data-tag-style="purple"] { background: #f3e8ff; color: #5b2a86; border-color: #b58ad8; }
+.cosmetic-tag[data-tag-style="gold"] { background: #fff4d6; color: #6b4a00; border-color: #d9a520; }
+.cosmetic-tag[data-tag-style="red"] { background: #fde8e8; color: #8a1c1c; border-color: #e08a8a; }
+.cosmetic-tag[data-tag-style="grey"] { background: var(--surface-2); color: var(--ink); border-color: var(--line-strong); }
+:is(html[data-theme="dark"], .cosmetic-art-dark) .cosmetic-tag[data-tag-style="purple"] { background: #2d1a40; color: #e2c6ff; border-color: #8a5cb5; }
+:is(html[data-theme="dark"], .cosmetic-art-dark) .cosmetic-tag[data-tag-style="gold"] { background: #3a2c06; color: #ffe08a; border-color: #a07c1c; }
+:is(html[data-theme="dark"], .cosmetic-art-dark) .cosmetic-tag[data-tag-style="red"] { background: #3d1414; color: #ffc9c9; border-color: #a04848; }
+.cosmetic-unit-preview { display: block; flex: 0 0 auto; border-radius: 6px; }
+
+/* The administrator's preview of an upload, on the light and the dark background. */
+.cosmetic-art-panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: .8rem; margin: .6rem 0 1.2rem; }
+.cosmetic-art-panel { display: flex; flex-wrap: wrap; align-items: center; gap: 1.4rem; padding: 1.4rem; border: 1px solid var(--line); border-radius: 10px; }
+.cosmetic-art-light { background: #ffffff; color: #023047; --accent-soft: #dff1f8; --accent-ink: #0b6680; --accent: #219ebc; --success-soft: #e3f6ec;
+    --success-ink: #11643f; --success-line: #7cc8a2; --surface-2: #f4f9fc; --ink: #023047; --line-strong: #9dbccd; }
+.cosmetic-art-dark { background: #04202f; color: #e4f3fb; --accent-soft: #08354b; --accent-ink: #8ecae6; --accent: #3fb6d6; --success-soft: #0b2e22;
+    --success-ink: #8be0b4; --success-line: #2f7d59; --surface-2: #062a3d; --ink: #e4f3fb; --line-strong: #2a6683; }
+.cosmetic-art-panel .social-avatar { margin: 0; }
+.cosmetic-art-size { display: grid; justify-items: center; gap: .5rem; font-size: .78rem; }
+.cosmetic-art-colours { display: flex; flex-wrap: wrap; gap: .8rem; margin: .6rem 0 1.2rem; }
+.cosmetic-art-colour { display: grid; justify-items: center; gap: .35rem; font-size: .78rem; }
+.cosmetic-art-units { display: flex; align-items: center; gap: .45rem; }
+.cosmetic-art-units svg { display: block; border-radius: 4px; }
+.cosmetic-art-warnings { margin: .4rem 0 1rem; }
+.cosmetic-art-list td { vertical-align: middle; }

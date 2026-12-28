@@ -1,0 +1,19 @@
+{% extends 'home/party_base.html' %}{% load i18n %}
+{% block title %}{% translate "Opprett konto med Google | Diplomacy" %}{% endblock %}
+{% block content %}
+<section class="party-card party-account-card">
+    <p class="eyebrow">{% translate "KONTO" %}</p>
+    <h1>{% translate "Opprett konto med Google" %}</h1>
+    <p>{% blocktranslate with email=google_email %}Google bekreftet e-postadressen {{ email }}. Den vises bare til deg.{% endblocktranslate %}</p>
+    <p>{% translate "Velg et brukernavn for å fullføre." %}</p>
+    <form method="post" class="party-form">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {{ form.username.as_field_group }}
+        {% include 'home/account_terms_field.html' with field=form.accept_terms %}
+        <p class="legal-links">{% translate "Les før du godtar:" %} <a href="{% url 'info_terms' %}" target="_blank" rel="noopener">{% translate "Brukervilkår" %}</a> · <a href="{% url 'info_privacy' %}" target="_blank" rel="noopener">{% translate "Personvernerklæring" %}</a></p>
+        <button class="button button-primary" type="submit">{% translate "Opprett konto" %}</button>
+    </form>
+    <p><a href="{% url 'login' %}">{% translate "Avbryt" %}</a></p>
+</section>
+{% endblock %}

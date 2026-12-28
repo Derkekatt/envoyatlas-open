@@ -1,0 +1,12 @@
+{
+  "Oppgi en gyldig e-postadresse.": "Enter a valid email address.",
+  "E-postutsending er ikke tilgjengelig. Koder og bekreftelseslenker blir ikke skrevet til logger.": "Email sending is unavailable. Codes and confirmation links are never written to logs.",
+  "E-posten kunne ikke sendes. Prøv igjen senere eller kontakt nettstedsansvarlig.": "The email could not be sent. Try again later or contact the site administrator.",
+  "E-posttjenesten godtok ikke meldingen for sending.": "The email service did not accept the message for sending.",
+  "Saken er oppdatert. Brukeren kan lese svaret i supportsaken.": "The case has been updated. The user can read the reply in the support case.",
+  "Åpne nettstedets e-postinnstillinger og skriv inn denne mottakskoden:\n\n": "Open the site's email settings and enter this receipt code:\n\n",
+  "Akseptert av e-posttjenesten:": "Accepted by the email service:",
+  "Testmelding akseptert %(accepted_at)s. Dette bekrefter ikke mottak i innboksen.": "Test message accepted on %(accepted_at)s. This does not confirm receipt in the inbox.",
+  "Ingen testmelding er akseptert for sending.": "No test message has been accepted for sending.",
+  "Svar fra e-postprogrammet ditt blir ikke lagret i supportsaken. Svar her når samtalen skal bevares i saken.": "Replies sent from your email app are not saved in the support case. Reply here to keep the conversation in the case."
+}

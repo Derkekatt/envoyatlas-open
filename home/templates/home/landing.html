@@ -1,0 +1,54 @@
+{% extends 'home/party_base.html' %}{% load static i18n %}
+{% block title %}{% translate "Diplomacy med venner og nye motspillere" %} · EnvoyAtlas{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'home/landing.css' %}">{% endblock %}
+{% block content %}
+{% include 'home/app_banner.html' %}
+<section class="landing-hero" aria-labelledby="landing-title">
+    <div class="landing-copy">
+        <p class="eyebrow">{% translate "DIPLOMACY PÅ NETT" %}</p>
+        <h1 id="landing-title">{% translate "Et godt trekk starter med en samtale." %}</h1>
+        <p class="landing-lead">{% translate "Forhandle om allianser, lever hemmelige ordre og sett planene på prøve. Spill Diplomacy med venner eller møt nye motspillere på EnvoyAtlas." %}</p>
+        <div class="landing-actions">
+            {% if user.is_authenticated %}
+                <a class="button button-primary" href="{% url 'party_mine' %}">{% translate "Mine partier" %}</a>
+                <a class="button button-secondary" href="{% url 'party_find' %}">{% translate "Finn parti" %}</a>
+            {% else %}
+                <a class="button button-primary" href="{% url 'party_find' %}">{% translate "Finn parti" %}</a>
+                <a class="button button-secondary" href="{% url 'register' %}">{% translate "Opprett konto" %}</a>
+            {% endif %}
+            <a id="landing-how-to-play" class="button button-secondary" href="{% url 'info_getting_started' %}">{% translate "Slik spiller du" %}</a>
+        </div>
+        <p class="landing-next"><a href="{% url 'practice_home' %}">{% translate "Prøv spillet alene først: Øv mot datamaskinen" %} <span aria-hidden="true">→</span></a></p>
+        {% if user.is_authenticated %}
+            <p class="landing-next"><a href="{% url 'party_create' %}">{% translate "Opprett et nytt parti" %} <span aria-hidden="true">→</span></a></p>
+        {% else %}
+            <p class="landing-next">{% translate "Har du allerede en konto?" %} <a href="{% url 'login' %}">{% translate "Logg inn" %}</a></p>
+        {% endif %}
+    </div>
+    <div class="landing-art"><img src="{% static 'home/landing-map.webp' %}" width="720" height="405" alt="{% translate "Et illustrert strategikart med landregioner, hærer og flåter." %}" fetchpriority="high"></div>
+</section>
+<section class="landing-features" aria-label="{% translate "Kom i gang med EnvoyAtlas" %}">
+    <article>
+        <p class="landing-feature-number" aria-hidden="true">01</p>
+        <h2>{% translate "Finn ditt neste parti" %}</h2>
+        <p>{% translate "Bli med venner eller finn nye motspillere. Velg et parti med tidsfrister som passer dere." %}</p>
+        <a href="{% url 'party_find' %}">{% translate "Finn parti" %} <span aria-hidden="true">→</span></a>
+    </article>
+    <article>
+        <p class="landing-feature-number" aria-hidden="true">02</p>
+        <h2>{% translate "Fra avtale til ordre" %}</h2>
+        <p>{% translate "Forhandle med de andre spillerne, planlegg trekkene dine og lever ordrene før fristen." %}</p>
+        <a href="{% url 'info_guide' %}">{% translate "Slik fungerer spillet" %} <span aria-hidden="true">→</span></a>
+    </article>
+    <article>
+        <p class="landing-feature-number" aria-hidden="true">03</p>
+        <h2>{% translate "Skap din egen verden" %}</h2>
+        <p>{% translate "Lag egne kart og startoppsett, eller bruk det andre spillere har laget og delt." %}</p>
+        <a href="{% url 'workshop' %}">{% translate "Utforsk kartverkstedet" %} <span aria-hidden="true">→</span></a>
+    </article>
+</section>
+{% if community_links %}<section class="landing-community" aria-labelledby="landing-community-title">
+    <div><h2 id="landing-community-title">{% translate "Bli med i fellesskapet" %}</h2><p>{% translate "Møt andre spillere og kartbyggere, og følg med på hva som er nytt." %}</p></div>
+    <ul>{% for link in community_links %}<li><a href="{{ link.url }}" target="_blank" rel="noopener noreferrer" data-landing-community="{{ link.field }}">{% include 'home/community_icon.html' %}<span><strong>{{ link.name }}</strong><small>{{ link.about }}</small></span></a></li>{% endfor %}</ul>
+</section>{% endif %}
+{% endblock %}

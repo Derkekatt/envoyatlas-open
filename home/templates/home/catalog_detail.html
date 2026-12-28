@@ -1,0 +1,9 @@
+{% extends 'home/party_base.html' %}{% load static i18n %}
+{% block title %}{% blocktranslate with item_catalog_name=item.catalog_name %}{{ item_catalog_name }} · Diplomacy{% endblocktranslate %}{% endblock %}
+
+{% block content %}<section class="page-intro"><div><p class="eyebrow">{% if catalog_kind == 'map' %}{% translate "KART" %}{% else %}{% translate "STARTOPPSETT" %}{% endif %}</p><h1>{{ item.catalog_name }}</h1><p>{% blocktranslate with item_catalog_owner=item.catalog_owner %}Publisist: {{ item_catalog_owner }}{% endblocktranslate %}{% if item.catalog_creator and item.catalog_creator != item.catalog_owner %} {% blocktranslate with item_catalog_creator=item.catalog_creator %}· Originalskaper: {{ item_catalog_creator }}{% endblocktranslate %}{% endif %}</p></div><a class="button button-secondary" href="{% if catalog_kind == 'map' %}{% url 'workshop' %}{% else %}{% url 'setup_list' %}{% endif %}" data-catalog-back>{% translate "Tilbake til oversikten" %}</a></section>
+<div class="catalog-page catalog-detail">{% include 'home/catalog_card.html' with catalog_compact=False catalog_card_prefix='detail' catalog_show_publication=True %}</div>
+{% if catalog_kind == 'setup' and item.catalog_ready and not item.archived_at %}{% if user.is_authenticated or item.is_builtin %}<p><a class="button button-secondary" href="{% url 'practice_home' %}?setup={{ item.pk }}">{% translate "Øv mot datamaskinen på dette oppsettet" %}</a></p>{% endif %}{% endif %}
+{% if user.is_authenticated and item.is_shared and item.owner_id != user.pk %}<p><a class="button button-secondary" href="{% url 'report_create' catalog_kind item.pk %}">{% translate "Rapporter publisert innhold" %}</a></p>{% endif %}
+{% if user.is_superuser %}{% if item.is_shared or item.is_builtin %}<p><a class="button button-secondary" href="{% url 'moderation_quarantine' catalog_kind item.pk %}">{% translate "Administrer publiseringen" %}</a></p>{% endif %}{% endif %}
+{% endblock %}

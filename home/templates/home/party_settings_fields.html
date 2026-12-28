@@ -1,0 +1,12 @@
+{% load i18n %}{{ form.non_field_errors }}
+{% for field in form.hidden_fields %}{{ field }}{% endfor %}
+<div class="party-settings-basic">
+    <h3>{% translate "Grunnleggende innstillinger" %}</h3>
+    <p class="party-muted">{% translate "Velg navn, adgang, oppstart og frister. Resten kan stå med standardverdiene." %}</p>
+    {% for group in form.rule_groups %}{% if not group.advanced %}{% include 'home/party_settings_group.html' %}{% endif %}{% endfor %}
+</div>
+<details class="party-settings-advanced" data-party-advanced{% if form.advanced_errors %} open{% endif %}>
+    <summary>{% translate "Avanserte innstillinger" %}</summary>
+    <p class="party-muted">{% translate "Tilpass seierskrav, tilskuertilgang, vist årstall og valgfrie variantregler." %}</p>
+    {% for group in form.rule_groups %}{% if group.advanced %}{% include 'home/party_settings_group.html' %}{% endif %}{% endfor %}
+</details>

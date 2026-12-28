@@ -1,0 +1,6 @@
+{% extends 'home/party_base.html' %}{% load i18n %}
+{% block title %}{% blocktranslate with party_name=party.name %}Chat – {{ party_name }} | Diplomacy{% endblocktranslate %}{% endblock %}
+{% block content %}
+<section class="page-intro"><div><p class="eyebrow">{% translate "PARTICHAT" %}</p><h1>{{ party.name }}</h1><p>{% translate "Private samtaler og grupper er bare tilgjengelige for medlemmene." %}</p></div><a class="button button-secondary" href="{% url 'party_lobby' party_id=party.id %}">{% translate "Tilbake til partiet" %}</a></section>
+{% include 'home/party_chat.html' with chat_standalone=True %}
+{% endblock %}

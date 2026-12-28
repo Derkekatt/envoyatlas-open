@@ -1,0 +1,12 @@
+{
+  "Kartforhåndsvisning": "Map preview",
+  "Forstørr kartet": "Enlarge map",
+  "Forstørr kartet «%(name)s»": "Enlarge “%(name)s”",
+  "Kartzoom": "Map zoom",
+  "Zoom ut (−)": "Zoom out (−)",
+  "Zoomnivå": "Zoom level",
+  "Zoom inn (+)": "Zoom in (+)",
+  "Vis hele kartet": "Fit map",
+  "Flytt kartet": "Pan map",
+  "Ctrl + rullehjul zoomer. Midtknapp eller «Flytt kartet» flytter kartet.": "Use Ctrl + mouse wheel to zoom. Drag with the middle button or enable “Pan map” to move the map."
+}

@@ -1,0 +1,129 @@
+{% extends 'home/party_base.html' %}{% load i18n %}
+{% block title %}{% translate "Konto | Diplomacy" %}{% endblock %}
+{% block content %}
+<section class="party-card party-account-card">
+    <p class="eyebrow">{% translate "KONTO" %}</p>
+    <h1>{% translate "Din profil" %}</h1>
+    {% if request.name_change_required %}<p role="alert">{% translate "Administrator krever at du velger et nytt visningsnavn før du fortsetter. Se begrunnelsen under «Meldinger fra moderering», eller kontakt support." %}</p>{% endif %}
+    <p>{% translate "Innlogging:" %} <strong>{{ user.username }}</strong>{% translate ". Visningsnavnet kan endres uten å endre innlogging eller spillerplass." %}</p>
+    <div class="social-profile-preview" aria-label="{% translate "Forhåndsvisning av profilen" %}">
+        {% include 'home/profile_avatar.html' with profile=public image_id='profile-preview-image' %}
+        <strong id="profile-preview-name">{{ public.display_name }}</strong>
+        {% include 'home/profile_badges.html' with profile=public %}
+    </div>
+    <form method="post" enctype="multipart/form-data" class="party-form" id="profile-edit-form">
+        {% csrf_token %}
+        {{ form.as_div }}
+        <p>{% translate "Profilbildet lagres som en liten kopi uten original metadata. Nettstatus viser bare «nylig aktiv» og utløper etter tre minutter. Ingen privat aktivitet eller detaljert sist sett vises." %}</p>
+        <button class="button button-primary" type="submit">{% translate "Lagre profil" %}</button>
+    </form>
+    <section class="account-appearance" aria-labelledby="appearance-heading">
+        <h2 id="appearance-heading">{% translate "Utseende" %}</h2>
+        <form method="post" action="{% url 'account_theme' %}" class="theme-preference-form">
+            {% csrf_token %}
+            <label for="account-dark-mode"><input id="account-dark-mode" name="dark_mode" type="checkbox" role="switch"{% if site_theme == 'dark' %} checked{% endif %}> {% translate "Mørk modus" %}</label>
+            <p>{% translate "Valget følger kontoen på hele nettsiden. Kartets landsfarger og opplastede bilder beholdes." %}</p>
+            <button class="button button-secondary" type="submit">{% translate "Lagre utseende" %}</button>
+        </form>
+    </section>
+    <section class="account-notifications" id="notifications" aria-labelledby="notifications-heading">
+        <h2 id="notifications-heading">{% translate "Varsler" %}</h2>
+        <p>{% translate "Få beskjed på e-post eller på telefonen når partiet starter, når det er din tur og før fristen går ut." %}</p>
+        <a class="button button-secondary" href="{% url 'account_notifications' %}">{% translate "Velg varsler" %}</a>
+    </section>
+    <section class="account-cosmetics" id="cosmetics" aria-labelledby="cosmetics-heading">
+        <h2 id="cosmetics-heading">{% translate "Kosmetikk" %}</h2>
+        {% if cosmetics.supporter %}<p class="message message-success account-supporter-thanks"><strong>{% translate "Takk for at du støtter EnvoyAtlas!" %}</strong> {% translate "Merket «Støttespiller» og støtterammen er dine. Velg dem nedenfor hvis du vil vise dem." %}</p>{% endif %}
+        {% if cosmetics.groups %}
+        <p>{% translate "Velg hva andre ser: en ramme rundt profilbildet, et merke etter navnet og et mønster over landet ditt på spillkartet. Mønsteret har landets farge, bare litt lysere eller mørkere. Ingenting av dette vises i anonyme partier." %}</p>
+        {% for group in cosmetics.groups %}{% if group.kind == 'unit' %}<p>{% translate "Tropper gir hæren og flåten din på spillkartet et eget utseende, i landets farge." %}</p>{% endif %}{% endfor %}
+        <form method="post" action="{% url 'account_cosmetics' %}">
+            {% csrf_token %}
+            {% for group in cosmetics.groups %}
+            <fieldset data-cosmetic-kind="{{ group.kind }}">
+                <legend>{{ group.label }}</legend>
+                <div class="cosmetic-choices">
+                    <label class="cosmetic-choice"><input type="radio" name="{{ group.kind }}" value=""{% if not group.current %} checked{% endif %}> {% translate "Ingen valgt" %}</label>
+                    {% for entry in group.items %}
+                    <label class="cosmetic-choice"><input type="radio" name="{{ group.kind }}" value="{{ entry.key }}"{% if entry.key == group.current %} checked{% endif %}>
+                        {% if group.kind == 'frame' %}<span class="avatar-frame{% if entry.art.frame %} has-art{% endif %}" data-frame="{{ entry.key }}"><img class="social-avatar" src="{{ public.avatar_url }}" alt="">{% if entry.art.frame %}<img class="avatar-frame-art" src="{{ entry.art.frame }}" alt="">{% endif %}</span>{% elif group.kind == 'tag' %}<span class="role-badge cosmetic-tag{% if entry.art.icon %} has-icon{% endif %}" data-tag="{{ entry.key }}"{% if entry.style %} data-tag-style="{{ entry.style }}"{% endif %}>{% if entry.art.icon %}<img class="cosmetic-tag-icon" src="{{ entry.art.icon }}" alt="">{% endif %}{{ entry.label }}</span>{% elif group.kind == 'unit' %}{% include 'home/cosmetic_unit_preview.html' with units=entry.units %}{% else %}{% include 'home/cosmetic_pattern_preview.html' with pattern=entry.pattern %}{% endif %}
+                        <span>{{ entry.name }}</span></label>
+                    {% endfor %}
+                </div>
+            </fieldset>
+            {% endfor %}
+            <button class="button button-secondary" type="submit">{% translate "Lagre valget" %}</button>
+        </form>
+        {% else %}
+        <p>{% translate "Du har ingen kosmetikk ennå. Profilrammer, merker og landmønstre deles ut av administratorene." %}</p>
+        {% endif %}
+    </section>
+    {% if google_login_available or google_identity %}
+    <section class="account-google" aria-labelledby="google-heading">
+        <h2 id="google-heading">{% translate "Innlogging med Google" %}</h2>
+        {% if google_identity %}
+            <p>{% blocktranslate with email=google_identity.email %}Kontoen er koblet til Google-kontoen {{ email }}.{% endblocktranslate %}</p>
+            {% if has_password %}
+            <form method="post" action="{% url 'google_login_unlink' %}" class="party-form">
+                {% csrf_token %}
+                <div><label for="google-unlink-password">{% translate "Passord" %}</label><input id="google-unlink-password" name="current_password" type="password" autocomplete="current-password" required></div>
+                <button class="button button-secondary" type="submit">{% translate "Koble fra Google" %}</button>
+            </form>
+            {% else %}
+            <p>{% translate "Kontoen har ikke passord ennå. Lag et med «Tilbakestill passord» hvis du vil kunne logge inn uten Google." %}</p>
+            {% endif %}
+        {% elif user.is_staff or user.is_superuser %}
+            <p>{% translate "Administratorkontoer logger inn med passord og e-postkode, ikke med Google." %}</p>
+        {% else %}
+            <p>{% translate "Koble til Google for å kunne logge inn uten passord. Bekreft med passordet ditt først." %}</p>
+            <form method="post" action="{% url 'google_login_link' %}" class="party-form">
+                {% csrf_token %}
+                <div><label for="google-link-password">{% translate "Passord" %}</label><input id="google-link-password" name="current_password" type="password" autocomplete="current-password" required></div>
+                <button class="button button-secondary" type="submit">{% translate "Koble til Google" %}</button>
+            </form>
+        {% endif %}
+    </section>
+    {% endif %}
+    {% if discord_available or discord_account %}
+    <section class="account-discord" aria-labelledby="discord-heading">
+        <h2 id="discord-heading">{% translate "Discord" %}</h2>
+        {% if discord_account %}
+            <p>{% blocktranslate with name=discord_account.username %}Kontoen er koblet til Discord-brukeren «{{ name }}». Du kan spille, gi ordre og få varsler på Discord.{% endblocktranslate %}</p>
+            {% if discord_can_unlink %}
+            <form method="post" action="{% url 'discord_unlink' %}" class="party-form">
+                {% csrf_token %}
+                <button class="button button-secondary" type="submit">{% translate "Koble fra Discord" %}</button>
+            </form>
+            {% else %}
+            <p class="party-muted">{% translate "Kontoen har bare Discord som innlogging. Legg til e-post og lag et passord hvis du vil kunne koble fra Discord." %}</p>
+            {% endif %}
+        {% else %}
+            <p>{% translate "Spill Diplomacy på Discord: skriv /envoyatlas account på en server med EnvoyAtlas-boten og trykk «Koble til kontoen jeg har»." %}</p>
+            {% if discord_install_url %}<p><a class="button button-secondary" href="{{ discord_install_url }}" rel="noopener">{% translate "Legg boten til en Discord-server" %}</a></p>{% endif %}
+        {% endif %}
+    </section>
+    {% endif %}
+    <div class="party-actions">
+        {% if user.is_staff or user.is_superuser %}<a class="button button-secondary" href="{% url 'account_email_two_factor' %}">{% if local_admin_2fa_bypass %}{% translate "2FA-status: lokalt testunntak" %}{% else %}{% translate "Administratorens e-postkode (2FA)" %}{% endif %}</a>{% endif %}
+        <a class="button button-secondary" href="{% url 'moderation_notices' %}">{% translate "Meldinger fra moderering" %}</a>
+        <a class="button button-secondary" href="{% url 'account_email' %}">{% translate "E-post og bekreftelse" %}</a>
+        <a class="button button-secondary" href="{% url 'password_reset' %}">{% translate "Tilbakestill passord" %}</a>
+        <a class="button button-primary" href="{% url 'party_mine' %}">{% translate "Mine partier" %}</a>
+        <a class="button button-secondary" href="{% url 'friends' %}">{% translate "Venner og invitasjoner" %}</a>
+        <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="button button-secondary" type="submit">{% translate "Logg ut" %}</button></form>
+    </div>
+    <section class="account-commitment" aria-labelledby="commitment-heading" data-commitment>
+        <h2 id="commitment-heading">{% translate "Engasjement" %}</h2>
+        {% if commitment_exempt %}<p>{% translate "Administratorer er ikke med i engasjementsordningen. Poengene dine endres ikke, og partier som krever engasjement, stenger deg ikke ute." %}</p>
+        {% else %}<p class="account-commitment-score">{% blocktranslate with score=commitment_score %}<strong>{{ score }}</strong> av 100{% endblocktranslate %}</p>
+        <p class="party-muted">{% translate "Alle starter på 100. Engasjementet synker med 10 for hver bevegelsesrunde der du har enheter, men verken gir ordre eller trykker «Jeg er klar». Det stiger med 2 for hver runde du deltar aktivt, opp til 100. Partier kan kreve et minste engasjement for påmelding." %}</p>
+        {% if commitment_history %}<div class="party-table-wrap"><table class="party-table"><caption class="sr-only">{% translate "Siste endringer i engasjement" %}</caption><thead><tr><th scope="col">{% translate "Parti" %}</th><th scope="col">{% translate "Runde" %}</th><th scope="col">{% translate "Endring" %}</th><th scope="col">{% translate "Poeng" %}</th></tr></thead><tbody>{% for row in commitment_history %}<tr><td>{{ row.party }}</td><td>{{ row.round }}</td><td>{% if row.reason == 'missed' %}{% blocktranslate with change=row.change %}{{ change }} (ingen ordre){% endblocktranslate %}{% else %}{% blocktranslate with change=row.change %}+{{ change }} (aktiv){% endblocktranslate %}{% endif %}</td><td>{{ row.score }}</td></tr>{% endfor %}</tbody></table></div>
+        {% else %}<p>{% translate "Ingen runder er telt ennå." %}</p>{% endif %}{% endif %}
+    </section>
+    <section class="account-danger-zone" aria-labelledby="delete-heading">
+        <h2 id="delete-heading">{% translate "Slett kontoen" %}</h2>
+        <p>{% translate "Fjerner e-post, profil, venner og private kart for godt. Partier du har spilt, beholdes for de andre uten navnet ditt." %}</p>
+        <a class="button button-danger" href="{% url 'account_delete' %}">{% translate "Slett kontoen" %}</a>
+    </section>
+</section>
+{% endblock %}

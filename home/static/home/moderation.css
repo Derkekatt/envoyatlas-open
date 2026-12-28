@@ -1,0 +1,50 @@
+.role-badge { display: inline-flex; align-items: center; gap: .25rem; padding: .12rem .45rem; border: 1px solid var(--notice-line); border-radius: 5px; background: var(--notice-soft); color: var(--notice-ink); font: 700 .72rem/1.5 system-ui,sans-serif; white-space: nowrap; }
+.role-badge::before { content: '◆'; font-size: .6rem; }
+.party-topbar .role-badge { margin-left: -.7rem; }
+.report-form, .support-form { max-width: 850px; }
+.report-form form, .moderation-form, .support-form form { display: grid; gap: 1rem; }
+.moderation-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 1rem; margin: 1rem 0; }
+.moderation-grid > *, .moderation-card { padding: 1rem; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.moderation-card p:last-child { margin-bottom: 0; }
+.moderation-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.moderation-table th, .moderation-table td { text-align: left; padding: .7rem; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.support-cases { padding-left: 1.2rem; }
+.support-cases li { margin: .8rem 0; }
+.support-message, .support-reply, .report-evidence { overflow-wrap: anywhere; white-space: normal; padding: 1rem; margin: 1rem 0; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); }
+.support-internal, .moderation-warning { border-left: 4px solid var(--notice-line); background: var(--notice-soft); padding: 1rem; }
+.moderation-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1rem 0; }
+.moderation-reason { white-space: pre-wrap; overflow-wrap: anywhere; }
+.report-evidence-message { padding: .8rem; margin: .8rem 0; border: 1px solid var(--line); border-radius: 6px; overflow-wrap: anywhere; }
+.report-evidence-target { border-left: 4px solid var(--notice-line); background: var(--notice-soft); }
+.party-table { overflow-wrap: anywhere; }
+.party-form textarea, .moderation-form textarea, .report-form textarea { max-width: 100%; width: 100%; min-height: 6rem; }
+.party-form input, .party-form select { max-width: 100%; }
+.party-form + .party-form { margin-top: 1rem; }
+@media (max-width: 600px) {
+    .moderation-table { display: block; max-width: 100%; overflow-x: auto; }
+    .party-page .page-intro { flex-direction: column; align-items: stretch; }
+    .party-page .page-intro > * { min-width: 0; max-width: 100%; }
+    .party-page h1 { overflow-wrap: anywhere; }
+    .party-page .button { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+    .moderation-filter-grid { display: grid; gap: .75rem; }
+}
+/* Administrasjon → Støtt oss (12 Dec 2026): label, field and help under each other. */
+.support-link-form p { display: grid; gap: .35rem; max-width: 36rem; }
+.support-link-form input[type=url] { width: 100%; }
+.support-link-form small { color: var(--muted); }
+.community-links-form p:not(.field-note) { display: grid; gap: .35rem; max-width: 36rem; }
+.community-links-form label { font-weight: 600; }
+.community-links-form input[type=url] { width: 100%; }
+.support-thank-form { display: inline-flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin-left: auto; }
+.support-thank-form input[name=note] { width: 13rem; }
+/* Administrasjon → Statistikk (16 Dec 2026): sums only. */
+.site-stat-number { margin: .2rem 0 .6rem; font: 700 2.2rem/1.1 system-ui,sans-serif; font-variant-numeric: tabular-nums; }
+.site-stat-list { display: grid; gap: .3rem; margin: 0 0 .6rem; }
+.site-stat-list > div { display: flex; justify-content: space-between; gap: 1rem; border-bottom: 1px dotted var(--line); padding-bottom: .2rem; }
+.site-stat-list dt { font-weight: 400; }
+.site-stat-list dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.site-stat-note { color: var(--muted); font-size: .88rem; }
+.site-stat-table-wrap { max-width: 100%; overflow-x: auto; margin: .6rem 0; }
+.site-stat-table td, .site-stat-table th { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.site-stat-pages { display: inline-block; min-width: 3ch; text-align: right; }
+.site-stat-table meter { width: min(12rem, 30vw); height: .8rem; vertical-align: middle; margin-left: .4rem; }

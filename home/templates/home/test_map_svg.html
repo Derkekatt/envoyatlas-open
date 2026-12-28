@@ -1,0 +1,21 @@
+{% load i18n %}<svg id="test-map-svg" class="test-map" xmlns="http://www.w3.org/2000/svg" width="760" height="460" viewBox="0 0 760 460" data-map-zoom="" data-map-full-viewbox="0 0 760 460" role="group" aria-labelledby="title description">
+  <title id="title">{% translate "Testkartet Øyriket" %}</title>
+  <desc id="description">{% translate "Fire klikkbare regioner med land, kyst og sjø." %}</desc>
+  <rect class="water" width="760" height="460" rx="8" />
+  <path class="sea-decoration" d="M655 110c18-12 34-12 50 0m-45 18c18-12 34-12 50 0m-43 203c17-10 31-10 45 0" />
+  <path id="northland" class="map-region terrain-land" data-region-id="northland" d="M78 78 324 66 357 174 302 244 120 234 70 154Z" tabindex="0" role="button" aria-label="Nordmark" />
+  <path id="heartland" class="map-region terrain-land" data-region-id="heartland" d="M120 234 302 244 357 174 480 252 410 378 182 374 108 302Z" tabindex="0" role="button" aria-label="Sentrumsrike" />
+  <path id="southland" class="map-region terrain-coast" data-region-id="southland" d="M357 174 324 66 558 90 624 210 480 252Z" tabindex="0" role="button" aria-label="Sørrike" />
+  <path id="easternsea" class="map-region terrain-sea" data-region-id="easternsea" d="M558 90 696 72 720 324 626 350 624 210Z" tabindex="0" role="button" aria-label="Østhavet" />
+  <text class="region-label" data-label-for="northland" x="204" y="160">Nordmark</text>
+  <text class="region-caption" data-caption-for="northland" x="204" y="181">{% translate "LAND" %}</text>
+  <text class="region-label" data-label-for="heartland" x="254" y="313">Sentrumsrike</text>
+  <text class="region-caption" data-caption-for="heartland" x="254" y="334">{% translate "LAND" %}</text>
+  <text class="region-label" data-label-for="southland" x="455" y="157">Sørrike</text>
+  <text class="region-caption" data-caption-for="southland" x="455" y="178">{% translate "KYST" %}</text>
+  <text class="region-label" data-label-for="easternsea" x="646" y="234">Østhavet</text>
+  <text class="region-caption" data-caption-for="easternsea" x="646" y="255">{% translate "SJØ" %}</text>
+  <g class="supply-marker" data-supply-for="northland" transform="translate(277 123)"><path class="sc-star-halo" d="M0,-12 3.53,-4.85 11.41,-3.71 5.71,1.85 7.05,9.71 0,6 -7.05,9.71 -5.71,1.85 -11.41,-3.71 -3.53,-4.85Z"/><path class="sc-star" d="M0,-12 3.53,-4.85 11.41,-3.71 5.71,1.85 7.05,9.71 0,6 -7.05,9.71 -5.71,1.85 -11.41,-3.71 -3.53,-4.85Z"/></g>
+  <g class="supply-marker" data-supply-for="heartland" transform="translate(322 294)"><path class="sc-star-halo" d="M0,-12 3.53,-4.85 11.41,-3.71 5.71,1.85 7.05,9.71 0,6 -7.05,9.71 -5.71,1.85 -11.41,-3.71 -3.53,-4.85Z"/><path class="sc-star" d="M0,-12 3.53,-4.85 11.41,-3.71 5.71,1.85 7.05,9.71 0,6 -7.05,9.71 -5.71,1.85 -11.41,-3.71 -3.53,-4.85Z"/></g>
+  <g class="supply-marker" data-supply-for="southland" transform="translate(514 123)" hidden><path class="sc-star-halo" d="M0,-12 3.53,-4.85 11.41,-3.71 5.71,1.85 7.05,9.71 0,6 -7.05,9.71 -5.71,1.85 -11.41,-3.71 -3.53,-4.85Z"/><path class="sc-star" d="M0,-12 3.53,-4.85 11.41,-3.71 5.71,1.85 7.05,9.71 0,6 -7.05,9.71 -5.71,1.85 -11.41,-3.71 -3.53,-4.85Z"/></g>
+</svg>

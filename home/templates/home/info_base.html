@@ -1,0 +1,27 @@
+{% extends 'home/party_base.html' %}{% load static i18n %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'home/info.css' %}"><script src="{% static 'home/info-menu.js' %}" defer></script>{% block info_head %}{% endblock %}{% endblock %}
+{% block content %}
+{% comment %}9 Dec 2026: everything about how to use the site is in one menu, «Veiledninger».{% endcomment %}
+{% url 'info_home' as info_home_url %}{% url 'info_getting_started' as getting_started_url %}{% url 'info_guide' as guide_url %}{% url 'info_situations' as situations_url %}{% url 'info_workshop_guide' as workshop_url %}{% url 'info_workshop_tools' as workshop_tools_url %}{% url 'info_videos' as videos_url %}{% url 'support_home' as support_url %}{% url 'info_reporting' as reporting_url %}{% url 'info_donate' as donate_url %}{% url 'info_about' as about_url %}{% url 'info_privacy' as privacy_url %}{% url 'info_terms' as terms_url %}
+<nav class="info-subnav" aria-label="{% translate "Informasjon og hjelp" %}">
+    <a href="{{ info_home_url }}"{% if request.path == info_home_url %} aria-current="page"{% endif %}>{% translate "Info" %}</a>
+    <details class="info-menu" data-info-menu{% block info_section %}{% endblock %}>
+        <summary>{% translate "Veiledninger" %}</summary>
+        <div class="info-menu-panel">
+            <a href="{{ getting_started_url }}"{% if request.path == getting_started_url %} aria-current="page"{% endif %}>{% translate "Kom i gang" %}</a>
+            <a href="{{ guide_url }}"{% if request.path == guide_url %} aria-current="page"{% endif %}>{% translate "Slik fungerer EnvoyAtlas" %}</a>
+            <a href="{{ situations_url }}"{% if request.path == situations_url %} aria-current="page"{% endif %}>{% translate "Situasjoner" %}</a>
+            <a href="{{ workshop_url }}"{% if request.path == workshop_url %} aria-current="page"{% endif %}>{% translate "Kartverkstedet" %}</a>
+            <a href="{{ workshop_tools_url }}"{% if request.path == workshop_tools_url %} aria-current="page"{% endif %}>{% translate "Kartverktøy" %}</a>
+            <a href="{{ videos_url }}"{% if request.path == videos_url %} aria-current="page"{% endif %}>{% translate "Instruksjonsvideoer" %}</a>
+        </div>
+    </details>
+    <a href="{{ support_url }}"{% if request.path == support_url %} aria-current="page"{% endif %}>{% translate "Kontakt support" %}</a>
+    <a href="{{ reporting_url }}"{% if request.path == reporting_url %} aria-current="page"{% endif %}>{% translate "Rapportering" %}</a>
+    <a href="{{ donate_url }}"{% if request.path == donate_url %} aria-current="page"{% endif %}>{% translate "Støtt EnvoyAtlas" %}</a>
+    <a href="{{ about_url }}"{% if request.path == about_url %} aria-current="page"{% endif %}>{% translate "Om EnvoyAtlas" %}</a>
+    <a href="{{ privacy_url }}"{% if request.path == privacy_url %} aria-current="page"{% endif %}>{% translate "Personvern" %}</a>
+    <a href="{{ terms_url }}"{% if request.path == terms_url %} aria-current="page"{% endif %}>{% translate "Vilkår" %}</a>
+</nav>
+<div class="info-content">{% block info_content %}{% endblock %}</div>
+{% endblock %}

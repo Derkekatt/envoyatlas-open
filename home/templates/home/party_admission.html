@@ -1,0 +1,45 @@
+{% extends 'home/party_base.html' %}{% load i18n static %}
+{% block title %}{% blocktranslate with party_name=party.name %}Meld deg på {{ party_name }} · Diplomacy{% endblocktranslate %}{% endblock %}
+{% block content %}<section class="party-card"><h1>{{ party.name }}</h1>
+{% if party.description %}<p>{{ party.description|linebreaksbr }}</p>{% endif %}
+<p>{% blocktranslate with free_count=free_count player_count=player_count %}{{ free_count }} av {{ player_count }} spillerplasser ledige.{% endblocktranslate %} {% if party.access == 'password' %}{% translate "Partiet krever passord ved innmelding." %}{% endif %}</p>
+<p>{% if admission_map %}{% translate "Kartet viser hvor landene starter. Hvem som spiller hvilket land, spillets gang og chatten er bare for deltakerne." %}{% else %}{% translate "Kartet vises når du har skrevet riktig partipassord. Hvem som spiller hvilket land, spillets gang og chatten er bare for deltakerne." %}{% endif %}</p>
+{% if commitment_minimum %}<p data-commitment-requirement>{% blocktranslate with minimum=commitment_minimum score=commitment_score %}Partiet krever minst {{ minimum }} i engasjement. Ditt engasjement er {{ score }}.{% endblocktranslate %}</p>{% endif %}
+{% include 'home/party_computer_notice.html' %}
+{% include 'home/party_battles_notice.html' %}
+{% if user.is_authenticated and not party.is_test and party.access == 'open' and party.owner_id != user.pk %}<p><a class="button button-secondary" href="{% url 'report_create' 'party' party.pk %}">{% translate "Rapporter publisert parti" %}</a></p>{% endif %}
+</section>
+{% if admission_map %}
+<section class="party-card party-join-card" id="party-join-map" data-join-map aria-labelledby="party-join-heading">
+    <h2 id="party-join-heading">{% if party.assignment == 'random' %}{% translate "Kart og land" %}{% else %}{% translate "Velg land på kartet" %}{% endif %}</h2>
+    <p class="party-muted">{% if party.assignment == 'random' %}{% translate "Landet ditt fordeles tilfeldig når partiet starter. Trykk på et land i listen eller på kartet for å se hvor det ligger." %}{% else %}{% translate "Trykk på et land i listen eller på kartet for å se hvor det ligger. Et ledig land blir valgt i skjemaet." %}{% endif %}</p>
+    <div class="party-join-layout">
+        <div class="party-join-map">{% include 'home/party_map_preview.html' %}<p class="party-muted">{{ party.map_name }} · {{ party.setup_name }}</p></div>
+        <div class="party-join-side">
+            <ul class="party-join-nations" aria-label="{% translate 'Land i partiet' %}">{% for nation in admission_nations %}
+                <li><button type="button" class="party-join-nation" data-join-nation="{{ nation.id }}" aria-pressed="false"{% if nation.taken %} data-taken="true"{% endif %}><span class="party-country-swatch" style="background-color: {{ nation.color }}" aria-hidden="true"></span><span class="party-join-nation-name">{{ nation.name }}</span><small>{{ nation.summary }}</small></button></li>{% endfor %}
+            </ul>
+            <p class="party-join-status" data-join-status role="status" aria-live="polite"></p>
+            {% if commitment_problem %}<p class="party-notice" role="status" data-commitment-problem>{{ commitment_problem }}</p>
+            {% elif can_join %}<h3>{% translate "Meld deg på" %}</h3><form method="post" action="{% url 'party_join' party_id=party.id %}" class="party-form">{% csrf_token %}{{ join_form.as_div }}<button class="button button-primary" type="submit">{% translate "Meld meg på" %}</button></form>
+            {% else %}<p>{% translate "Partiet tar ikke imot påmeldinger nå." %}</p>{% endif %}
+        </div>
+    </div>
+</section>
+{% elif commitment_problem %}<section class="party-card"><p class="party-notice" role="status" data-commitment-problem>{{ commitment_problem }}</p></section>
+{% elif admission_locked and can_join %}
+<section class="party-card" id="party-join-unlock">
+    <h2>{% translate "Skriv partipassordet" %}</h2>
+    <p>{% translate "Når passordet er riktig, ser du kartet og hvor landene starter. Deretter velger du land og melder deg på." %}</p>
+    {% if join_form.errors %}<ul class="party-errors" role="alert">{% for error in join_form.non_field_errors %}<li>{{ error }}</li>{% endfor %}{% for field in join_form %}{% for error in field.errors %}<li>{{ field.label }}: {{ error }}</li>{% endfor %}{% endfor %}</ul>{% endif %}
+    <form method="post" action="{% url 'party_join' party_id=party.id %}" class="party-form">{% csrf_token %}<input type="hidden" name="action" value="unlock">
+        <div><label for="party-unlock-password">{% translate "Partipassord" %}</label><input type="password" id="party-unlock-password" name="party_password" maxlength="128" autocomplete="off" required data-party-password="true"></div>
+        <button class="button button-primary" type="submit">{% translate "Vis kart og land" %}</button>
+    </form>
+</section>
+{% elif not can_join %}<section class="party-card"><p>{% translate "Partiet tar ikke imot påmeldinger nå." %}</p></section>{% endif %}
+<section class="party-card"><h2>{% translate "Regler i partiet" %}</h2>
+{% include 'home/party_rules_summary.html' %}
+<p><a href="{% url 'party_find' %}">{% translate "Finn andre partier" %}</a></p></section>
+{% endblock %}
+{% block party_scripts %}{% if admission_map %}<script src="{% static 'home/party-join-map.js' %}" defer></script>{% endif %}{% endblock %}

@@ -1,0 +1,33 @@
+.two-factor-qr {
+    display: inline-block;
+    max-width: 100%;
+    margin-block: 0.5rem;
+    padding: 0.5rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 0.5rem;
+}
+
+.two-factor-qr svg {
+    display: block;
+    width: 16rem;
+    max-width: 100%;
+    height: auto;
+}
+
+.two-factor-secret {
+    overflow-wrap: anywhere;
+    user-select: all;
+}
+
+.two-factor-recovery-codes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: 0.5rem 1rem;
+    padding-left: 1.25rem;
+}
+
+.two-factor-recovery-codes code {
+    white-space: nowrap;
+    user-select: all;
+}

@@ -1,0 +1,3 @@
+{% extends 'home/party_base.html' %}{% load i18n %}
+{% block title %}{{ profile.display_name }}{% endblock %}
+{% block content %}<section class="party-card"><p class="eyebrow">{% translate "SPILLERPROFIL" %}</p>{% include 'home/profile_avatar.html' with profile=profile size=96 %}<h1>{{ profile.display_name }} {% include 'home/profile_badges.html' with profile=profile %}</h1>{% if profile.active %}<p>{% translate "Nylig aktiv" %}</p>{% endif %}{% if profile_user.pk != request.user.pk %}<a class="button button-secondary" href="{% url 'report_create' 'profile' profile_user.pk %}">{% translate "Rapporter profil" %}</a>{% endif %}<a class="button button-secondary" href="{% url 'friends' %}">{% translate "Venner og spillersøk" %}</a></section>{% endblock %}

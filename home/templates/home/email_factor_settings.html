@@ -1,0 +1,36 @@
+{% extends 'home/party_base.html' %}{% load i18n %}
+{% block title %}{% translate "Administratorens e-postkode | EnvoyAtlas" %}{% endblock %}
+{% block content %}
+<section class="party-card party-account-card">
+    <h1>{% translate "Administratorens e-postkode" %}</h1>
+    {% if local_admin_2fa_bypass %}
+        <p>{% translate "Det lokale testunntaket er aktivt. Du kan logge inn som administrator med passord uten e-postkode." %}</p>
+        <p>{% translate "E-postbasert 2FA er ikke bekreftet. Unntaket gjelder bare lokal testing." %}</p>
+        <a class="button button-primary" href="{% url 'account' %}">{% translate "Tilbake til kontoen" %}</a>
+        <a class="button button-secondary" href="{% url 'moderation_dashboard' %}">{% translate "Åpne administrasjonen" %}</a>
+    {% else %}
+    <p><strong>{% translate "Administratorkontoer krever passord og en engangskode på e-post." %}</strong> {% translate "Dette er obligatorisk. Vanlige spillere logger inn med passord." %}</p>
+    {% if error %}<p role="alert" class="party-errors">{{ error }}</p>{% endif %}
+    {% if not delivery_ready %}
+        <p role="alert"><strong>{% translate "E-postutsending er ikke tilgjengelig." %}</strong> {% translate "Administrasjonen er låst til du har bekreftet en e-postkode. Koder kan ikke sendes nå." %}</p>
+        <p>{% translate "Kontakt nettstedsansvarlig hvis du trenger hjelp med innloggingen." %}</p>
+    {% endif %}
+    {% if email_confirmed %}
+        <p>{% translate "Bekreftet adresse:" %} <strong>{{ user.email }}</strong>{% translate ". Det er hit innloggingskodene sendes." %}</p>
+        {% if verified %}
+            <p role="status">{% translate "E-postkoden er bekreftet for denne innloggingsøkten." %}</p>
+            <a class="button button-primary" href="{% url 'account' %}">{% translate "Tilbake til kontoen" %}</a>
+        {% else %}
+            <a class="button button-primary" href="{% url 'account_email_two_factor_verify' %}">{% translate "Bekreft innlogging med e-postkode" %}</a>
+        {% endif %}
+    {% else %}
+        <p><strong>{% translate "Først må du bekrefte din egen e-postadresse." %}</strong> {% translate "Bekreft passordet på siden nedenfor og be om en lenke til innboksen. Når adressen er bekreftet, kreves fortsatt en egen innloggingskode." %}</p>
+        {% if security.pending_email %}<p>{% translate "Venter på bekreftelse:" %} <strong>{{ security.pending_email }}</strong>.</p>{% endif %}
+        <a class="button button-primary" href="{% url 'account_email' %}">{% translate "Bekreft administratorens e-postadresse" %}</a>
+    {% endif %}
+    <p>{% translate "Kodene varer i fem minutter og kan brukes én gang. En autentiseringsapp er ikke nødvendig." %}</p>
+    <p><a href="{% url 'account_email' %}">{% translate "E-postadresse og bekreftelse" %}</a> · <a href="{% url 'info_home' %}">{% translate "Offentlig hjelp" %}</a></p>
+    {% endif %}
+    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="button button-secondary" type="submit">{% translate "Logg ut" %}</button></form>
+</section>
+{% endblock %}

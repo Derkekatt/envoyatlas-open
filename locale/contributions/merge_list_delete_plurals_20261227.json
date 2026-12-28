@@ -1,0 +1,4 @@
+[
+  {"msgid": "Beregn listen (%(count)s endring)", "msgid_plural": "Beregn listen (%(count)s endringer)", "msgstr": ["Calculate list (%(count)s change)", "Calculate list (%(count)s changes)"]},
+  {"msgid": "Beregner %(count)s endring", "msgid_plural": "Beregner %(count)s endringer", "msgstr": ["Calculating %(count)s change", "Calculating %(count)s changes"]}
+]

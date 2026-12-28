@@ -1,0 +1,32 @@
+{% extends 'home/party_base.html' %}{% load i18n %}
+{% block title %}{% if official_enabled %}{% translate "Gjør offisielt" %}{% else %}{% translate "Fjern offisiellstatus" %}{% endif %} · EnvoyAtlas{% endblock %}
+{% block content %}
+<section class="page-intro"><div><h1>{% if official_enabled %}{% translate "Gjør offisielt" %}{% else %}{% translate "Fjern offisiellstatus" %}{% endif %}</h1><p>{{ official_name }}</p></div></section>
+<section class="panel">
+    {% if official_error %}<p class="error-message" role="alert">{{ official_error }}</p>{% endif %}
+    {% if official_missing %}<div class="party-notice catalog-missing" id="official-missing" role="note">
+        <p><strong>{% translate "Startoppsettet kan ikke gjøres offisielt før det er ferdig." %}</strong></p>
+        <p>{% translate "Dette mangler:" %}</p><ul>{% for issue in official_missing|slice:":10" %}<li>{{ issue }}</li>{% endfor %}</ul>
+        {% if official_missing_more %}<p>{% blocktranslate with missing_more=official_missing_more %}… og {{ missing_more }} til. Hele listen står under «Kontroll av oppsettet» i startoppsettet.{% endblocktranslate %}</p>{% endif %}
+        {% if official_can_edit %}<p>{% if official_missing_published %}{% translate "Det er den publiserte versjonen som blir offisiell. Rett startoppsettet og lagre, velg «Publiser oppdatert versjon» under «Dine verktøy», og prøv igjen." %}{% else %}{% translate "Rett startoppsettet og lagre. Prøv deretter igjen." %}{% endif %}</p>
+        <p><a class="button button-secondary" href="{% url 'setup_editor' item.pk %}">{% translate "Rett i startoppsettet →" %}</a></p>
+        {% else %}<p>{% translate "Bare eieren kan rette startoppsettet." %}</p>{% endif %}
+    </div>{% endif %}
+    {% if not official_newer %}<p>{% blocktranslate with name=official_name version=official_version %}Valgt innhold: {{ name }} · versjon {{ version }}{% endblocktranslate %}</p>{% endif %}
+    <p>{% if official_enabled %}{% if official_private %}{% translate "Privat innhold" %}{% else %}{% translate "Publisert innhold" %}{% endif %} → {% if catalog_kind == 'map' %}{% translate "Offisielle kart" %}{% else %}{% translate "Offisielle startoppsett" %}{% endif %}{% else %}{% if catalog_kind == 'map' %}{% translate "Offisielle kart" %}{% else %}{% translate "Offisielle startoppsett" %}{% endif %} → {% translate "Publisert innhold" %}{% endif %}</p>
+    {% if official_existing_snapshot and not official_newer %}<p>{% translate "Den publiserte versjonen beholdes. Nyere private redigeringer publiseres ikke." %}</p>{% endif %}
+    <p>{% translate "Eier, regioner, låste kartversjoner, startoppsett og eksisterende partier beholdes." %}</p>
+    <form method="post" data-catalog-official-form>{% csrf_token %}
+        <input type="hidden" name="official" value="{% if official_enabled %}yes{% else %}no{% endif %}">
+        <input type="hidden" name="revision" value="{{ official_revision }}">
+        {% if official_newer %}<fieldset class="official-snapshot"><legend>{% translate "Hvilken versjon skal alle se?" %}</legend>
+            <label><input type="radio" name="snapshot" value="newest" checked> {% if catalog_kind == 'map' %}{% blocktranslate with version=official_version %}Versjon {{ version }} – din nyeste ferdige versjon. Den publiseres samtidig.{% endblocktranslate %}{% else %}{% blocktranslate with version=official_version %}Versjon {{ version }} – slik oppsettet ditt er nå. Den publiseres samtidig.{% endblocktranslate %}{% endif %}</label>
+            <label><input type="radio" name="snapshot" value="published"> {% blocktranslate with version=official_public_version %}Versjon {{ version }} – den som er publisert nå. De nye endringene dine vises ikke.{% endblocktranslate %}</label></fieldset>{% endif %}
+        {% if official_enabled and official_replaceable %}<label for="official-replaces">{% translate "Erstatter (valgfritt)" %}</label>
+        <select id="official-replaces" name="replaces"><option value="">{% translate "Ingen – legg til som nytt offisielt innhold" %}</option>{% for other in official_replaceable %}<option value="{{ other.id }}">{{ other.name }}</option>{% endfor %}</select>
+        <p class="field-note">{% translate "Bruk dette etter at du har kopiert og rettet et offisielt kart eller startoppsett. Det gamle mister offisiell status, men forblir publisert, og pågående partier endres ikke." %}</p>{% endif %}
+        {% if official_private %}<label><input type="checkbox" name="confirm_publication" value="yes" required> {% if catalog_kind == 'map' %}{% translate "Jeg bekrefter at kartversjonen publiseres. Originalbildet forblir privat." %}{% else %}{% translate "Jeg bekrefter at startoppsettet og den låste kartversjonen publiseres. Kildekartet og originalbildet forblir private." %}{% endif %}</label>{% endif %}
+        <div class="catalog-card-actions"><button type="submit" name="confirm" value="yes" class="button button-primary"{% if official_missing %} disabled aria-describedby="official-missing"{% endif %}>{% if official_enabled %}{% translate "Gjør offisielt" %}{% else %}{% translate "Fjern offisiellstatus" %}{% endif %}</button><a class="button button-secondary" href="{% url 'catalog_detail' catalog_kind item.pk %}">{% translate "Avbryt" %}</a></div>
+    </form>
+</section>
+{% endblock %}

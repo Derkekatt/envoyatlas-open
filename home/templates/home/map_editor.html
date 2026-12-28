@@ -1,0 +1,490 @@
+{% load l10n static i18n %}
+<!doctype html>
+{% get_current_language as LANGUAGE_CODE %}
+<html lang="{{ LANGUAGE_CODE }}" data-theme="{{ site_theme|default:'light' }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {% include 'home/pwa_head.html' %}
+    <title>{% blocktranslate with map_template_name=map_template.name %}{{ map_template_name }} | Diplomacy{% endblocktranslate %}</title>
+    <link rel="stylesheet" href="{% static 'home/style.css' %}">
+    <link rel="stylesheet" href="{% static 'home/theme.css' %}">
+    <link rel="stylesheet" href="{% static 'home/language-selector.css' %}">
+    <link rel="stylesheet" href="{% static 'home/map-zoom.css' %}">
+    <script src="{% url 'javascript-catalog' %}"></script>
+    <script src="{% static 'home/language-selector.js' %}" defer></script>
+    <script src="{% static 'home/region-selection.js' %}" defer></script>
+    <script src="{% static 'home/map-labels.js' %}" defer></script>
+    <script src="{% static 'home/map-zoom.js' %}" defer></script>
+    <script src="{% static 'home/server-progress.js' %}" defer></script>
+    <script src="{% static 'home/map-editor.js' %}" defer></script>
+    <script src="{% static 'home/map-layout-editor.js' %}" defer></script>
+    <script src="{% static 'home/map-connections.js' %}" defer></script>
+    <script src="{% static 'home/map-coast-merge.js' %}" defer></script>
+    <script src="{% static 'home/map-completion.js' %}" defer></script>
+    <script src="{% static 'home/image-import.js' %}" defer></script>
+    <script src="{% static 'home/map-rename.js' %}" defer></script>
+</head>
+<body class="app-shell editor-shell">
+    <header class="topbar">
+        <a class="brand" href="{% url 'home' %}" data-save-before-follow>{{ site_name|default:'EnvoyAtlas' }}</a>
+        {% include 'home/app_controls.html' %}
+        <a class="topbar-link" href="{% url 'workshop' %}" data-save-before-follow>{% translate "Alle kartmaler" %}</a>
+        <a class="topbar-link" href="{% url 'setup_list' %}" data-save-before-follow>{% translate "Startoppsett →" %}</a>
+        <a class="topbar-link" href="{% url 'info_home' %}" data-save-before-follow>{% translate "Info" %}</a>
+        {% if party_return_draft %}<a class="topbar-link" href="{% url 'party_wizard' draft_id=party_return_draft.id %}" data-save-before-follow>{% translate "Tilbake til partiutkast" %}</a>{% endif %}
+        <span class="topbar-note">{% translate "KARTVERKSTED" %}</span>
+        {% include 'home/language_selector.html' %}
+        {% include 'home/beta_badge.html' %}
+    </header>
+    <main class="editor-page">
+        {% include 'home/local_admin_2fa_notice.html' %}
+        <section class="editor-intro">
+            <div>
+                <p class="eyebrow">{% blocktranslate with map_data_version=map_data.version %}KARTMAL · VERSJON {{ map_data_version }}{% endblocktranslate %}</p>
+                <h1>{{ map_template.name }}</h1>
+                <p class="intro-copy">{% blocktranslate with map_data_regions=map_data.regions|length %}{{ map_data_regions }} regioner{% endblocktranslate %} <span aria-hidden="true">·</span> {% translate "klikk på kartet for å redigere" %}</p>
+                <details id="map-rename" class="map-rename"{% if request.GET.new %} open{% endif %}>
+                    <summary>{% translate "Endre navn" %}</summary>
+                    <form id="map-rename-form" method="post" action="{% url 'map_rename' map_id=map_template.id %}">{% csrf_token %}
+                        <label for="map-rename-name">{% translate "Navn på kartmal" %}</label>
+                        <div class="map-rename-row"><input id="map-rename-name" name="name" maxlength="100" value="{{ map_template.name }}" required{% if request.GET.new %} autofocus{% endif %}><button class="button button-primary" type="submit">{% translate "Lagre navnet" %}</button></div>
+                        <p id="map-rename-status" class="field-note" role="status" aria-live="polite">{% if request.GET.new %}{% translate "Gi kartet et navn nå eller senere. Last deretter opp kartbildet i steg 1." %}{% endif %}</p>
+                    </form>
+                </details>
+            </div>
+            <div class="editor-intro-actions">
+                <a class="button button-secondary" href="{% url 'map_package_export' map_id=map_template.id %}" download data-map-package-export data-save-before-follow title="{% translate "Kartet, med startoppsettene du har laget for det" %}">{% translate "Last ned kartpakke" %}</a>
+                {% if desktop_versions %}<a id="map-versions-link" class="button button-secondary" href="{% url 'map_versions' map_id=map_template.id %}" data-save-before-follow title="{% translate "Gå tilbake til kartet slik det var tidligere, eller ta vare på det slik det er nå" %}">{% translate "Tidligere versjoner" %}</a>{% endif %}
+                <a class="button button-secondary" href="{% url 'info_workshop_tools' %}" target="_blank" rel="noopener" title="{% translate "Åpner veiledningen i en ny fane" %}">{% translate "Hjelp til verktøyene" %}</a>
+                <a class="button button-secondary" href="{% url 'workshop' %}" data-save-before-follow>{% translate "Til kartoversikten" %}</a>
+                {% if map_template.owner_id and map_template.owner_id == user.pk %}<a class="button button-danger" href="{% url 'catalog_remove' 'map' map_template.id %}" data-save-before-follow>{% translate "Slett kart" %}</a>{% endif %}
+            </div>
+        </section>
+
+        {% if messages %}
+            <ul class="messages" aria-live="polite">
+                {% for message in messages %}
+                    <li class="message message-{{ message.tags }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        <section id="editor-wizard" class="editor-wizard" aria-label="{% translate "Steg i kartredigeringen" %}" data-step="{{ wizard_step }}" data-import-ready="{{ wizard_import_ready|yesno:'true,false' }}" data-coasts-ready="{{ coast_preparation_ready|yesno:'true,false' }}" data-save-url="{{ wizard_save_url }}"{% if desktop_autosave_seconds %} data-autosave-seconds="{{ desktop_autosave_seconds|unlocalize }}"{% endif %}>
+            <ol class="wizard-steps">
+                <li><button type="button" data-go-step="1"><span class="wizard-step-number">1</span><span>{% translate "Last opp kart" %}</span></button></li>
+                <li><button type="button" data-go-step="2"><span class="wizard-step-number">2</span><span>{% translate "Rediger regioner" %}</span></button></li>
+                <li><button type="button" data-go-step="3"><span class="wizard-step-number">3</span><span>{% translate "Land, sjø og kyst" %}</span></button></li>
+                <li><button type="button" data-go-step="4"><span class="wizard-step-number">4</span><span>{% translate "Regionnavn" %}</span></button></li>
+                <li><button type="button" data-go-step="5"><span class="wizard-step-number">5</span><span>{% translate "Forsyningssentre" %}</span></button></li>
+                <li><button type="button" data-go-step="6"><span class="wizard-step-number">6</span><span>{% translate "Kontroller kartet" %}</span></button></li>
+            </ol>
+            <div class="wizard-actions">
+                <button id="wizard-previous" type="button" class="button button-secondary">{% translate "Forrige" %}</button>
+                <button id="wizard-next" type="button" class="button button-primary">{% translate "Neste" %}</button>
+                <button id="wizard-save" type="button" class="button button-secondary">{% translate "Lagre utkast" %}</button>
+                <p id="wizard-save-status" role="status" aria-live="polite">{% translate "Utkast. Steg og redigeringer lagres når du går videre eller tilbake." %}</p>
+            </div>
+        </section>
+
+        <section class="wizard-step-intro" data-wizard-step="1">
+            <p class="eyebrow">{% translate "STEG 1 AV 6" %}</p><h2>{% translate "Last opp og godkjenn kart" %}</h2>
+            {% if wizard_import_ready %}<p>{% translate "Gå videre med kartet ditt, eller last opp et nytt bilde nedenfor. Originalbildet kan vises som hjelpelag." %}</p>{% else %}<p>{% translate "Last opp et bilde nedenfor, juster gjenkjenningen og godkjenn importen før du går videre. Forhåndsvisningen endrer ikke det lagrede kartet." %}</p>{% endif %}
+        </section>
+        <section class="wizard-step-intro" data-wizard-step="2" hidden>
+            <p class="eyebrow">{% translate "STEG 2 AV 6" %}</p><h2>{% translate "Rediger regioner og øyer" %}</h2>
+            <p>{% translate "Velg regioner i sidepanelet og trykk «Åpne regionredigering». Der slår du sammen regioner, knytter øyer til land, overfører eller skiller ut deler og fordeler ufordelte områder. Alt skjer på en kopi som du ser før du godtar." %}</p>
+
+        </section>
+        <section class="wizard-step-intro" data-wizard-step="3" hidden>
+            <p class="eyebrow">{% translate "STEG 3 AV 6" %}</p><h2>{% translate "Velg land, sjø, kyst og hindringer" %}</h2>
+            <p>{% translate "Klikk en region og velg land, sjø eller blokkert område. Land med en felles grense mot sjø blir kyst når du lagrer. En berøring bare i et hjørne gir ikke kyst." %}</p>
+            <p class="field-note">{% translate "Du kan tvinge kyst eller innland for hver landregion. Overstyringen beholdes ved ny beregning. Bruk «Naboer og bevegelsesforbindelser» under kartet for å kontrollere forbindelser og definere separate flåtekyster." %}</p>
+        </section>
+        <section class="wizard-step-intro" data-wizard-step="4" hidden>
+            <p class="eyebrow">{% translate "STEG 4 AV 6" %}</p><h2>{% translate "Gi regionene navn" %}</h2>
+            <p>{% translate "Klikk en region og skriv navnet. Du kan navngi flere regioner før du lagrer." %}</p>
+            <p class="field-note">{% translate "Under «Plassering av navn, enheter og kyster» kan du flytte merkene og navngi separate kyster." %}</p>
+
+        </section>
+        <section class="wizard-step-intro" data-wizard-step="5" hidden>
+            <p class="eyebrow">{% translate "STEG 5 AV 6" %}</p><h2>{% translate "Forsyningssentre" %}</h2>
+            <p>{% translate "Velg en land- eller kystregion, slå SC av eller på og dra merket til en av regionens landdeler. Plassering i sjø og hull avvises. Piltastene kan også flytte et valgt SC-merke." %}</p>
+            <p class="field-note">{% translate "Du kan også bruke «Velg plassering på kartet» og klikke på ønsket landdel. Escape avbryter plasseringen." %}</p>
+        </section>
+        <section class="wizard-step-intro" data-wizard-step="6" hidden>
+            <p class="eyebrow">{% translate "STEG 6 AV 6" %}</p><h2>{% translate "Kontroller og fullfør kartet" %}</h2>
+            <p>{% translate "Kontroller spillbart område, regionflater og direkte forbindelser. Klikk en feil for å markere den på kartet. Du kan alltid lagre som utkast." %}</p>
+            <p class="field-note">{% translate "Et ferdig grunnkart trenger ingen eiere, spillbare land eller startenheter. De velges i startoppsettet etterpå." %}</p>
+        </section>
+
+        <section id="map-completion" class="map-completion" data-wizard-step="6" data-validation-url="{{ map_validation_url }}" data-complete-url="{{ map_complete_url }}" hidden aria-labelledby="completion-heading">
+            <div class="section-heading"><div><p class="eyebrow">{% translate "GRUNNKART" %}</p><h2 id="completion-heading">{% translate "Fullfør kart" %}</h2></div><span id="completion-badge" class="completion-badge">{% translate "Utkast" %}</span></div>
+            <p id="completion-summary">{% translate "Kontrollen undersøker kartet uten å endre geometrien eller originalbildet." %}</p>
+            <p id="completion-version-note" class="field-note"></p>
+            <div id="completion-results" class="completion-results" hidden>
+                <section class="completion-errors" aria-labelledby="completion-errors-heading"><h3 id="completion-errors-heading">{% translate "Feil som må løses" %}</h3><ul id="completion-errors"></ul></section>
+                <section class="completion-warnings" aria-labelledby="completion-warnings-heading"><h3 id="completion-warnings-heading">{% translate "Advarsler" %}</h3><ul id="completion-warnings"></ul><p class="field-note">{% translate "Advarsler hindrer ikke godkjenning. En region trenger ikke være tilgjengelig for begge enhetstyper." %}</p></section>
+            </div>
+            <section id="completion-coast-proposals" class="completion-coast-proposals" hidden aria-labelledby="completion-coast-heading"><h3 id="completion-coast-heading">{% translate "Forslag til spillmessige kyster" %}</h3><p class="field-note">{% translate "Øydeler kan dele én kyst; reelle kystskiller beholdes. Forslagene og forbindelsene lagres når du trykker «Fullfør kart». Geometri, navn, SC og manuelle valg beholdes. Bruk forbindelsespanelet nedenfor hvis du vil velge andre kystnavn først." %}</p><ul id="completion-coast-list"></ul></section>
+            <p id="completion-done" class="field-note" role="status" hidden>{% translate "Kartet er fullført. Du kan publisere grunnkartet uten å lage et startoppsett." %}</p>
+            <div class="completion-actions"><button id="completion-check" type="button" class="button button-secondary">{% translate "Kontroller kart" %}</button><button id="completion-finish" type="button" class="button button-primary" disabled>{% translate "Fullfør kart" %}</button><a id="completion-publish" class="button button-secondary" href="{% url 'catalog_detail' kind='map' target_id=map_template.id %}#catalog-publication-map-{{ map_template.id }}" data-save-before-follow hidden>{% translate "Vis publiseringsvalg" %}</a><a id="completion-setup" class="button button-primary" href="#" hidden>{% translate "Lag startoppsett" %}</a><button id="completion-clear-highlight" type="button" class="button button-secondary" hidden>{% translate "Fjern feilmarkering" %}</button></div>
+            <p id="completion-status" class="field-note" role="status" aria-live="polite">{% translate "Åpne steg 6 for å kontrollere kartutkastet." %}</p>
+        </section>
+
+        <noscript><p class="message message-error">{% translate "Veiviseren krever JavaScript. Slå på JavaScript for å navigere og lagre utkast." %}</p></noscript>
+        <div id="wizard-map-layout" class="editor-layout" data-wizard-steps="2,3,4,5,6" hidden>
+            <section class="map-panel" aria-labelledby="map-heading">
+                <div class="panel-heading">
+                    <div>
+                        <p class="eyebrow">{% translate "GEOMETRI" %}</p>
+                        <h2 id="map-heading">{% translate "Kart" %}</h2>
+                    </div>
+                    <span class="map-dimension">{% blocktranslate with map_data_regions=map_data.regions|length %}{{ map_data_regions }} regioner{% endblocktranslate %}</span>
+                </div>
+                <div class="map-layer-controls">
+                    {% if source_image_url %}
+                        <label class="layer-toggle"><input id="show-original-image" type="checkbox"> {% translate "Originalbilde (hjelpelag)" %}</label>
+                        <label class="layer-opacity" for="original-opacity">{% translate "Gjennomsiktighet" %} <input id="original-opacity" type="range" min="0" max="100" value="35"><output id="original-opacity-value">35 %</output></label>
+                    {% endif %}
+                    <label class="layer-toggle"><input id="show-map-labels" type="checkbox" checked> {% translate "Navn" %}</label>
+                    <label class="layer-toggle"><input id="show-map-borders" type="checkbox" checked> {% translate "Grenser" %}</label>
+                </div>
+                <div class="map-frame">
+                    {% if svg_regions %}
+                        <div class="imported-map-stage" style="aspect-ratio: {{ geometry_width }} / {{ geometry_height }}">
+                            <svg id="test-map-svg" class="imported-map-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {{ geometry_width }} {{ geometry_height }}" data-map-zoom="" data-map-full-viewbox="0 0 {{ geometry_width }} {{ geometry_height }}" role="group" aria-label="{% translate "Kart med redigerbare regioner" %}">
+                                <defs><pattern id="unassigned-hatch" width="12" height="12" patternUnits="userSpaceOnUse"><rect class="hatch-ground" width="12" height="12" fill="#fff0e7"/><path class="hatch-line" d="M-3 3 3-3M0 12 12 0M9 15 15 9" stroke="#b85e43" stroke-width="2"/></pattern></defs>
+                                <g data-layer="background" class="map-decoration"><rect width="{{ geometry_width }}" height="{{ geometry_height }}" class="map-background" fill="white"/></g>
+                                <g data-layer="regions">
+                                {% for region in svg_regions %}
+                                    <path id="{{ region.id }}" class="map-region terrain-{{ region.terrain }}" data-region-id="{{ region.id }}" d="{{ region.path }}" fill-rule="evenodd" tabindex="0" role="button" aria-label="{{ region.name }}" />
+                                {% endfor %}
+                                </g>
+                                <g data-layer="water" class="map-decoration" aria-hidden="true">
+                                {% for region in svg_regions %}{% for water in region.water %}<path class="map-water-area" d="{{ water }}" fill-rule="evenodd" aria-hidden="true" data-water-for="{{ region.id }}"/>{% endfor %}{% endfor %}
+                                </g>
+                                <g data-layer="texture" class="map-decoration" aria-hidden="true"></g>
+                                {% if source_image_url %}<g data-layer="original-image" class="map-decoration" hidden aria-hidden="true"><image data-src="{{ source_image_url }}" width="{{ geometry_width }}" height="{{ geometry_height }}" opacity=".35"/></g>{% endif %}
+                                <g data-layer="borders" class="map-decoration"><path class="map-borders" d="{{ border_path }}"/></g>
+                                <g data-layer="unassigned" class="map-decoration">
+                                {% for area in unassigned_regions %}<path class="unassigned-area" data-unassigned-id="{{ area.id }}" d="{{ area.path }}" fill-rule="evenodd"><title>{% blocktranslate with area_reason=area.reason %}Ufordelt område: {{ area_reason }}{% endblocktranslate %}</title></path>{% endfor %}
+                                </g>
+                                <g data-layer="symbols">
+                                {% for region in svg_regions %}
+                                    {% include 'home/map_region_label.html' %}
+                                    <g class="supply-marker" data-supply-for="{{ region.id }}" data-sc-default-x="{{ region.sc_default_x|default:region.sc_x|unlocalize }}" data-sc-default-y="{{ region.sc_default_y|default:region.sc_y|unlocalize }}" data-sc-x="{{ region.sc_x|unlocalize }}" data-sc-y="{{ region.sc_y|unlocalize }}" data-sc-manual="{{ region.sc_manual|yesno:'true,false' }}" transform="translate({{ region.sc_x|unlocalize }} {{ region.sc_y|unlocalize }})" aria-label="{% blocktranslate with region_name=region.name %}Flytt forsyningssenter for {{ region_name }}{% endblocktranslate %}" {% if not region.supply_center %}hidden{% endif %}>{% include 'home/map_sc_star.html' %}</g>
+                                {% endfor %}
+                                </g>
+                                <g data-layer="selection" class="map-decoration"><path id="selected-region-outline" class="selected-region-outline" fill-rule="evenodd"/></g>
+                            </svg>
+                        </div>
+                    {% else %}
+                        {% include "home/test_map_svg.html" %}
+                    {% endif %}
+                </div>
+                <div class="map-legend" aria-label="{% translate "Kartforklaring" %}">
+                    <span><i class="legend-swatch swatch-land"></i>{% translate "Land" %}</span>
+                    <span><i class="legend-swatch swatch-coast"></i>{% translate "Kyst" %}</span>
+                    <span><i class="legend-swatch swatch-sea"></i>{% translate "Sjø" %}</span>
+                    <span><i class="legend-swatch swatch-blocked"></i>{% translate "Blokkert" %}</span>
+                    <span><svg class="legend-star" viewBox="-16 -16 32 32" aria-hidden="true">{% include 'home/map_sc_star.html' %}</svg>{% translate "Forsyningssenter" %}</span>
+                    {% if unassigned_regions %}<span><i class="legend-swatch swatch-unassigned"></i>{% blocktranslate with unassigned_regions=unassigned_regions|length %}{{ unassigned_regions }} ufordelte områder{% endblocktranslate %}</span>{% endif %}
+                </div>
+                {% if unassigned_regions %}<p class="preview-help geometry-warning">{% translate "Skravering viser geometri som ennå ikke tilhører en region. Gå til steg 2 og trykk «Åpne regionredigering» for å fordele områdene." %}</p>{% endif %}
+                <div id="connection-quick" class="connection-quick" data-wizard-steps="3,4,6" hidden>
+                    <button id="connection-quick-recompute" type="button" class="button button-primary">{% translate "Beregn kyster og forbindelser på nytt" %}</button>
+                    <p id="connection-quick-status" class="field-note" role="status" aria-live="polite">{% translate "Bruk knappen etter endringer i grenser eller terreng. Utkastet lagres først, og manuelle valg beholdes." %}</p>
+                </div>
+                <details id="map-connections" class="connection-inspector" data-wizard-steps="3,4,6" data-url="{{ connections_url }}" data-export-url="{{ godip_export_url }}" hidden>
+                    <summary>{% translate "Naboer og bevegelsesforbindelser" %}</summary>
+                    <p class="field-note">{% translate "Forbindelsene tilhører kartmalen og brukes av alle startoppsett. Velg en region på kartet eller i listen. Hjørneberøring gir ingen automatisk forbindelse." %}</p>
+                    <label for="connection-region">{% translate "Valgt region" %}</label><select id="connection-region"></select>
+                    <div class="connection-layer-controls" aria-label="{% translate "Vis forbindelser på kartet" %}">
+                        <label class="connection-key connection-key-geographic"><input id="connection-show-geographic" type="checkbox" checked> {% translate "Geografiske naboer" %}</label>
+                        <label class="connection-key connection-key-army"><input id="connection-show-army" type="checkbox" checked> {% translate "Hær" %}</label>
+                        <label class="connection-key connection-key-fleet"><input id="connection-show-fleet" type="checkbox" checked> {% translate "Flåte" %}</label>
+                    </div>
+                    <p id="connection-selected-summary" class="field-note"></p>
+                    <div class="connection-lists">
+                        <section><h3>{% translate "Geografiske naboer" %}</h3><ul id="connection-geographic-list"></ul></section>
+                        <section><h3>{% translate "Direkte hærtrekk" %}</h3><ul id="connection-army-list"></ul></section>
+                        <section><h3>{% translate "Direkte flåtetrekk" %}</h3><label for="connection-inspect-coast">{% translate "Fra sjø / flåtekyst" %}</label><select id="connection-inspect-coast"></select><ul id="connection-fleet-list"></ul></section>
+                    </div>
+                    <p class="field-note">{% translate "Flåter følger riktig sammenhengende kyst. Separate øyer eller kyster gir ikke automatisk flåteforbindelse mellom alle delene. Konvoi gir ingen fast hærforbindelse over sjø." %}</p>
+                    <details class="connection-edit-section"><summary>{% translate "Korriger en direkte forbindelse" %}</summary>
+                        <form id="connection-override-form" class="connection-edit-form">
+                            <label for="connection-mode">{% translate "Enhetstype" %}</label><select id="connection-mode"><option value="army">{% translate "Hær" %}</option><option value="fleet">{% translate "Flåte" %}</option></select>
+                            <label for="connection-from">{% translate "Fra valgt region / kyst" %}</label><select id="connection-from"></select>
+                            <label for="connection-to">{% translate "Til region / kyst" %}</label><select id="connection-to"></select>
+                            <label for="connection-action">{% translate "Manuelt valg" %}</label><select id="connection-action"><option value="add">{% translate "Legg til forbindelse" %}</option><option value="remove">{% translate "Fjern forbindelse" %}</option><option value="auto">{% translate "Tilbake til automatisk" %}</option></select>
+                            <p id="connection-edit-note" class="field-note"></p>
+                            <button id="connection-override-save" class="button button-secondary" type="submit">{% translate "Lagre forbindelsesvalg" %}</button>
+                        </form>
+                        <ul id="connection-override-list" class="connection-override-list"></ul>
+                        <p class="field-note">{% translate "Manuelle forbindelser beholdes ved ny beregning. Eventuelle konflikter må løses før kartet kan brukes." %}</p>
+                    </details>
+                    <details id="connection-coast-section" class="connection-edit-section"><summary>{% translate "Kontroller spillmessige flåtekyster" %}</summary>
+                        <p class="field-note">{% translate "Hver rad viser en kystdel. Bruk «Vis del» for å finne den på kartet. Øydeler kan dele samme flåtekyst, og kystnavn kan endres her." %}</p>
+                        <div id="connection-coast-components" class="connection-coast-components"></div>
+                        <label class="checkbox-label"><input id="connection-coast-group-confirm" type="checkbox"> {% translate "Jeg bekrefter at deler med samme flåtekyst skal kunne brukes av én flåte, for eksempel gjennom en kanal." %}</label>
+                        <p class="field-note">{% translate "Entydige øydeler med samme direkte flåtemål kan samles uten å endre bevegelsesmulighetene. Reelle kystskiller på samme landdel beholdes. Annen gruppering krever bekreftelse av kartregelen; geometrien endres aldri her." %}</p>
+                        <p id="connection-coast-note" class="field-note"></p>
+                        <div class="connection-actions"><button id="connection-coast-suggest" type="button" class="button button-secondary" hidden>{% translate "Samle entydige øykyster" %}</button><button id="connection-coast-preview" type="button" class="button button-secondary">{% translate "Forhåndsvis kystvalg" %}</button><button id="connection-coast-clear" type="button" class="button button-secondary" hidden>{% translate "Fjern gamle kystdefinisjoner" %}</button><button id="connection-coast-cancel" type="button" class="button button-secondary">{% translate "Avbryt kystendring" %}</button></div>
+                        <div id="connection-coast-confirmation" class="connection-confirmation" hidden>
+                            <h3>{% translate "Kontroller før du godtar" %}</h3><ul id="connection-coast-summary"></ul>
+                            <p class="field-note">{% translate "Regionens form, navn og SC beholdes. Eksisterende forbindelser til kyster som endres, kan bli konflikter og må korrigeres." %}</p>
+                            <button id="connection-coast-accept" type="button" class="button button-primary">{% translate "Godta kystvalg" %}</button>
+                        </div>
+                    </details>
+                    <section id="connection-diagnostics" class="connection-diagnostics" aria-labelledby="connection-diagnostics-heading"><h3 id="connection-diagnostics-heading">{% translate "Kontroll av forbindelser" %}</h3><ul id="connection-conflicts"></ul><ul id="connection-warnings"></ul></section>
+                    <div class="connection-actions"><button id="connection-recompute" type="button" class="button button-secondary">{% translate "Beregn forslag på nytt" %}</button><a id="connection-export" class="button button-secondary" href="{{ godip_export_url }}" download hidden>{% translate "Last ned kartregler" %}</a></div>
+                    <p id="connection-export-note" class="field-note"></p>
+                    <p id="connection-status" class="field-note" role="status" aria-live="polite">{% translate "Åpne panelet for å kontrollere forbindelsene." %}</p>
+                </details>
+            </section>
+
+            <aside class="inspector" aria-labelledby="inspector-heading" data-wizard-steps="2,3,4,5">
+                <section id="step2-selection" class="region-selection-panel" aria-labelledby="step2-heading" data-wizard-step="2" hidden>
+                    <h2 id="step2-heading">{% translate "Rediger regioner" %}</h2>
+                    <ol class="step2-howto">
+                        <li>{% translate "Velg regioner på kartet eller i listen. Slå på «Velg flere» for å velge to eller flere." %}</li>
+                        <li>{% translate "Trykk «Åpne regionredigering»." %}</li>
+                        <li>{% translate "Velg hva som skal skje: slå sammen, del en region i to, knytt øyer til land, overfør eller skill ut en del, eller fordel ufordelte områder. Se resultatet på en kopi og godta." %}</li>
+                    </ol>
+                    <label>{% translate "Valgmodus" %}<select data-selection="mode"><option value="regions">{% translate "Hele regioner" %}</option><option value="parts">{% translate "Isolert områdedel" %}</option></select></label>
+                    <label class="layer-toggle selection-multi" data-selection="multi-row"><input data-selection="multi" type="checkbox"> {% translate "Velg flere" %}</label>
+                    <p data-selection="help" class="field-note" aria-live="polite"></p>
+                    <div class="selection-summary"><strong data-selection="count" aria-live="polite">{% translate "0 regioner valgt" %}</strong><button type="button" class="selection-clear" data-selection="clear">{% translate "Tøm utvalg" %}</button></div>
+                    <ul data-selection="chosen" class="selection-chosen"></ul>
+                    <form id="step2-edit-form" class="step2-edit-card" method="post" action="{% url 'geometry_preview' map_id=map_template.id %}" data-save-before-submit data-progress-title="{% translate "Åpner regionredigering" %}" data-progress-expected="15">
+                        {% csrf_token %}
+                        <div id="step2-selected-inputs"></div><input id="step2-selection-mode" type="hidden" name="selection_mode" value="regions"><input id="step2-selected-part" type="hidden" name="selected_part_id">
+                        <button id="step2-preview" class="button button-primary" type="submit">{% translate "Åpne regionredigering" %}</button>
+                        <p id="step2-action-help" class="field-note">{% translate "Velg regioner for å vise relevante handlinger." %}</p>
+                        {% if active_geometry_draft %}
+                            {% if geometry_draft_stale %}<p class="field-note">{% translate "Et eldre redigeringsutkast er laget før kartet ble endret. Knappen ovenfor lager et nytt utkast fra det lagrede kartet." %} <a href="{% url 'geometry_review' map_id=map_template.id draft_id=active_geometry_draft.id %}" data-save-before-follow>{% translate "Se det eldre utkastet" %}</a></p>
+                            {% else %}<p class="step2-resume">{% translate "Du har en regionredigering som ikke er godtatt ennå." %} <a href="{% url 'geometry_review' map_id=map_template.id draft_id=active_geometry_draft.id %}" data-save-before-follow>{% translate "Fortsett der du slapp" %}</a></p>{% endif %}
+                        {% endif %}
+                        {% if unassigned_regions %}<p class="field-note step2-unassigned">{% blocktranslate with count=unassigned_regions|length %}Kartet har {{ count }} ufordelte områder (skravert). De fordeles i regionredigeringen.{% endblocktranslate %}</p>{% endif %}
+                        <details class="selection-analysis-settings"><summary>{% translate "Analyseinnstillinger" %}</summary><p class="field-note">{% translate "Analysen gjenfinner utelatte områder og undersøker gamle grenselinjer. Det lagrede kartet endres først når du godtar hele utkastet." %}</p>
+                        <div class="import-options">
+                            <div><label for="geometry-threshold">{% translate "Mørkhetsgrense" %}</label><input id="geometry-threshold" name="line_threshold" type="number" min="1" max="254" value="{{ repair_threshold|default:90 }}" required><p class="field-note">{% translate "Grensen brukes til å finne rester av originalens mørke linjer, ikke til å avgjøre hva som er land eller sjø." %}</p></div>
+                            <div><label for="geometry-smoothing">{% translate "Forsiktig grenseforenkling (piksler)" %}</label><input id="geometry-smoothing" name="smoothing" type="number" min="0" max="2" step=".05" value="{{ repair_smoothing|unlocalize }}" required><p class="field-note">{% translate "Felles grenser forenkles sammen. Velg 0 for å beholde allerede bearbeidede grenser uten ny forenkling." %}</p></div>
+                            <div><label for="geometry-minimum-area">{% translate "Grense for små områder (piksler)" %}</label><input id="geometry-minimum-area" name="minimum_area" type="number" min="1" max="16000000" value="{{ repair_minimum_area|default:100 }}" required><p class="field-note">{% translate "Brukes til å skille små kandidater i undersøkelsen. Områder slettes ikke automatisk." %}</p></div>
+                        </div>
+                        </details>
+                    </form>
+                    <label>{% translate "Søk i regionlisten" %}<input data-selection="search" type="search" placeholder="{% translate "Navn eller region-ID" %}" autocomplete="off"></label>
+                    <div data-selection="list" class="selection-region-list" aria-label="{% translate "Søkbar regionliste" %}"></div>
+                </section>
+                <section id="paint-tools" class="paint-tools" data-wizard-steps="3,5" aria-labelledby="paint-tools-heading" hidden>
+                    <h3 id="paint-tools-heading">{% translate "Mal på kartet" %}</h3>
+                    <p class="field-note" data-wizard-step="3" hidden>{% translate "Velg terreng og klikk eller dra over regionene på kartet. Hver region du treffer, får terrenget med en gang. Åpent hav og åpent land velges fortsatt én region om gangen." %}</p>
+                    <p class="field-note" data-wizard-step="5" hidden>{% translate "Velg SC på eller av og klikk eller dra over regionene på kartet. Sjø, åpent land og blokkerte områder hoppes over når SC slås på." %}</p>
+                    <div class="paint-tool-buttons" role="radiogroup" aria-labelledby="paint-tools-heading">
+                        <label class="paint-tool"><input type="radio" name="paint-tool" value="" checked><span>{% translate "Velg region" %}</span></label>
+                        <label class="paint-tool" data-wizard-step="3" hidden><input type="radio" name="paint-tool" value="land"><span>{% translate "Land" %}</span></label>
+                        <label class="paint-tool" data-wizard-step="3" hidden><input type="radio" name="paint-tool" value="sea"><span>{% translate "Sjø" %}</span></label>
+                        <label class="paint-tool" data-wizard-step="3" hidden><input type="radio" name="paint-tool" value="blocked"><span>{% translate "Blokkert" %}</span></label>
+                        <label class="paint-tool" data-wizard-step="5" hidden><input type="radio" name="paint-tool" value="sc_on"><span>{% translate "SC på" %}</span></label>
+                        <label class="paint-tool" data-wizard-step="5" hidden><input type="radio" name="paint-tool" value="sc_off"><span>{% translate "SC av" %}</span></label>
+                    </div>
+                    <p class="field-note">{% translate "Escape går tilbake til «Velg region». Midtknappen eller «Flytt kartet» flytter fortsatt kartet." %}</p>
+                    <button id="paint-undo" type="button" class="button button-secondary" disabled>{% translate "Angre siste maling" %}</button>
+                    <p id="paint-status" class="field-note" role="status" aria-live="polite"></p>
+                </section>
+                <div class="panel-heading inspector-heading">
+                    <div>
+                        <p class="eyebrow">{% translate "VALGT REGION" %}</p>
+                        <h2 id="inspector-heading">{% translate "Region" %}</h2>
+                    </div>
+                </div>
+                <div id="empty-inspector" class="inspector-empty" {% if selected_region_id %}hidden{% endif %}>
+                    <span class="selection-icon" aria-hidden="true">+</span>
+                    <p>{% translate "Velg en region i kartet. Sidepanelet viser verktøyene for dette steget." %}</p>
+                </div>
+                <form id="region-form" class="region-form" method="post" {% if not selected_region_id %}hidden{% endif %}>
+                    {% csrf_token %}
+                    <input id="region-id" name="region_id" type="hidden" value="{{ selected_region_id }}">
+                    <input id="sc-position-x" name="sc_position_x" type="hidden">
+                    <input id="sc-position-y" name="sc_position_y" type="hidden">
+                    <input id="reset-sc-position" name="reset_sc_position" type="hidden">
+                    <p class="region-id-line">{% translate "Region-ID" %} <code id="region-id-label">{{ selected_region_id }}</code></p>
+                    <p id="selected-region-summary" class="selected-region-summary"></p>
+                    <div data-wizard-step="2">
+                        <p class="field-note">{% translate "Trykk «Åpne regionredigering» i sidepanelet. Kontroller berørte regioner, navn og SC før du godtar endringer." %}</p>
+                    </div>
+                    <div class="region-field-group" data-wizard-step="4">
+                        <label for="region-name">{% translate "Navn" %}</label>
+                        <input id="region-name" name="name" type="text" maxlength="100">
+                        <p id="region-name-warning" class="field-note" aria-live="polite"></p>
+                        <button id="layout-merge-toggle" type="button" class="button button-secondary" hidden>{% translate "Slå sammen kyster" %}</button>
+                        <button id="layout-canal-toggle" type="button" class="button button-secondary" hidden>{% translate "Lag kanal mellom to kyster" %}</button>
+                        <details id="map-layout-tools" class="map-layout-tools">
+                            <summary>{% translate "Plassering av navn, enheter og kyster" %}</summary>
+                            <p class="field-note">{% translate "Velg merke eller navn, og trykk «Velg plassering på kartet». Klikket flytter bare dette merket. Lagre med «Lagre utkast». Eksisterende startoppsett og partier beholder sin låste kartversjon." %}</p>
+                            <p class="field-note">{% translate "Automatiske hærmerker ligger i den romslige delen av regionen. Flåtemerker ligger nær riktig kyst, et stykke innenfor kystlinjen. Manuelle plasseringer beholdes." %}</p>
+                            <p id="layout-coast-note" class="field-note" role="status"></p>
+                            <button id="layout-edit-coasts" type="button" class="button button-secondary" hidden>{% translate "Kontroller kyster og navn" %}</button>
+                            <section id="layout-merge-panel" class="connection-edit-section" hidden aria-label="{% translate "Slå sammen kyster" %}">
+                                <p class="field-note">{% translate "Velg kystene som skal bli én. Hvis bare én kyst gjenstår i regionen, brukes regionnavnet uten et eget kystnavn." %}</p>
+                                <fieldset><legend>{% translate "Kyster som skal slås sammen" %}</legend><div id="layout-merge-sources"></div></fieldset>
+                                <label for="layout-merge-target">{% translate "Behold flåtemerket fra" %}</label><select id="layout-merge-target"></select>
+                                <label class="checkbox-row" for="layout-merge-canal"><input id="layout-merge-canal" type="checkbox"> <span>{% translate "Koble de to kystene med en kanal" %}</span></label>
+                                <p class="field-note">{% translate "En kanal krever nøyaktig to kyster. Den tegnes på kartet, og en flåte kan seile inn på den ene siden og ut på den andre, som Kiel på det klassiske kartet. Begge kystsidene beholder alle sine bevegelser." %}</p>
+                                <p class="field-note">{% translate "Hvis regionen fortsatt har flere kyster etterpå, beholdes også navnet og ID-en til den valgte målkysten." %}</p>
+                                <button id="layout-merge-preview" type="button" class="button button-secondary">{% translate "Forhåndsvis sammenslåing" %}</button>
+                                <button id="layout-merge-cancel" type="button" class="button button-secondary">{% translate "Avbryt sammenslåing" %}</button>
+                                <div id="layout-merge-review" class="connection-confirmation" hidden>
+                                    <h3>{% translate "Kontroller før du godtar" %}</h3><ul id="layout-merge-summary"></ul>
+                                    <button id="layout-merge-accept" type="button" class="button button-primary">{% translate "Godta sammenslåing" %}</button>
+                                </div>
+                                <p id="layout-merge-status" class="field-note" role="status" aria-live="polite"></p>
+                            </section>
+                            <label for="layout-item">{% translate "Rediger" %}</label><select id="layout-item"><option value="label">{% translate "Regionnavn" %}</option><option value="unit">{% translate "Hær / enhet i sjø" %}</option><option value="fleet">{% translate "Flåte ved kyst" %}</option></select>
+                            <div id="layout-coast-name-field" hidden>
+                                <label for="layout-coast-name">{% translate "Kystnavn" %}</label><input id="layout-coast-name" type="text" maxlength="100" autocomplete="off">
+                                <p class="field-note">{% translate "Endre navnet og trykk «Lagre utkast». Kystens ID, forbindelser og merkeplassering beholdes." %}</p>
+                            </div>
+                            <div id="layout-name-style"><label for="layout-font-size">{% translate "Tekststørrelse (kartpiksler)" %}</label><input id="layout-font-size" type="number" min="6" max="60" step="1" placeholder="{% translate "Automatisk" %}"><label for="layout-rotation">{% translate "Rotasjon (−45° til 45°)" %}</label><input id="layout-rotation" type="number" min="-45" max="45" step="1" value="0"></div>
+                            <div id="layout-canal-tools" class="layout-canal-tools" hidden>
+                                <p class="field-note">{% translate "Dra de runde punktene på kartet for å bestemme hvor kanalen går. Klikk på kanalen for å legge til et knekkpunkt, og dobbeltklikk på et knekkpunkt for å fjerne det. Endene bør ligge ved hver sin kyst." %}</p>
+                                <p class="field-note">{% translate "Med tastaturet: gå til et punkt med Tab, flytt det med piltastene (Shift flytter lenger) og fjern et knekkpunkt med Delete. Lagre med «Lagre utkast»." %}</p>
+                                <div class="layout-canal-buttons">
+                                    <button id="layout-canal-add" type="button" class="button button-secondary">{% translate "Legg til knekkpunkt" %}</button>
+                                    <button id="layout-canal-remove" type="button" class="button button-secondary" disabled>{% translate "Fjern valgt knekkpunkt" %}</button>
+                                    <button id="layout-canal-straight" type="button" class="button button-secondary">{% translate "Rett linje mellom endene" %}</button>
+                                    <button id="layout-canal-auto" type="button" class="button button-secondary">{% translate "Finn rute automatisk" %}</button>
+                                    <button id="layout-canal-undo" type="button" class="button button-secondary" disabled>{% translate "Angre siste kanalendring" %}</button>
+                                </div>
+                                <p id="layout-canal-warning" class="field-note save-error" role="alert" hidden>{% translate "Den røde delen av kanalen går utenfor regionen. Flytt punktene slik at hele kanalen ligger over regionen før du lagrer." %}</p>
+                            </div>
+                            <button id="layout-place" type="button" class="button button-secondary">{% translate "Velg plassering på kartet" %}</button>
+                            <button id="layout-cancel" type="button" class="button button-secondary" hidden>{% translate "Avbryt plassering" %}</button>
+                            <button id="layout-reset" type="button" class="button button-secondary">{% translate "Tilbakestill valgt merke/navn" %}</button>
+                            <p id="layout-status" class="field-note" role="status">{% translate "Automatisk plassering brukes til du velger en egen." %}</p>
+                        </details>
+                    </div>
+                    <div class="region-field-group" data-wizard-step="3">
+                        <label for="region-kind">{% translate "Regiontype" %}</label>
+                        <select id="region-kind" name="region_kind" required><option value="land">{% translate "Land" %}</option><option value="open_land">{% translate "Åpent land – flere nummererte sirkler" %}</option><option value="sea">{% translate "Sjø" %}</option><option value="open_sea">{% translate "Åpent hav – flere nummererte sirkler" %}</option><option value="blocked">{% translate "Blokkert / utilgjengelig" %}</option></select>
+                        <div id="open-area-tools" class="open-sea-tools" hidden>
+                            <label for="region-open-slots">{% translate "Antall sirkler" %}</label>
+                            <input id="region-open-slots" type="number" min="2" max="12" step="1" value="4">
+                            <p id="open-sea-note" class="field-note">{% translate "Et åpent hav har sjøfarge med en samlet gruppe små nummererte sirkler midt i området. Hver sirkel holder én flåte. En flåte i en region som grenser til havet kan flytte til hvilken som helst sirkel, og fra en sirkel videre til alle havets naboer. Selve havflaten brukes ikke av enheter." %}</p>
+                            <p id="open-land-note" class="field-note" hidden>{% translate "Et åpent landområde har landfarge med en samlet gruppe små nummererte sirkler midt i området. Hver sirkel holder én enhet. En hær i en region som grenser til området kan flytte til hvilken som helst sirkel, og fra en sirkel videre til alle områdets naboer. Har området én kyst, kan flåter også bruke sirklene. Selve landflaten brukes ikke av enheter, og området kan ikke ha SC." %}</p>
+                            <p class="field-note">{% translate "Sirklene tegnes når du lagrer. Numrene gjør det lett å si hvilken sirkel du mener, for eksempel «Nordhavet 2»." %}</p>
+                        </div>
+                        <p id="blocked-region-note" class="field-note" hidden>{% translate "Området vises på kartet, men er stengt for hærer og flåter. Det kan ikke eies, være SC eller brukes til start, bygging eller retrett. Geografiske naboer får ingen bevegelsesforbindelse gjennom hindringen." %}</p>
+                        <p id="blocked-region-conflict" class="field-note region-conflict" role="status" hidden>{% translate "Regionen har et forsyningssenter. Ved lagring må du uttrykkelig godta hvordan konflikten løses, eller fjerne SC selv i steg 5. Eksisterende låste kartversjoner og partier endres ikke." %}</p>
+                        <label for="coast-override">{% translate "Kyststatus" %}</label>
+                        <select id="coast-override" name="coast_override"><option value="auto">{% translate "Automatisk" %}</option><option value="coast">{% translate "Tving kyst" %}</option><option value="inland">{% translate "Tving innland" %}</option></select>
+                        <p id="calculated-terrain" class="field-note" aria-live="polite"></p>
+                        <p class="field-note">{% translate "Sjøregioner kan ikke ha SC. Hvis du setter en SC-region til sjø, blir SC slått av." %}</p>
+                    </div>
+                    <div data-wizard-step="5">
+                        <label class="checkbox-row" for="region-supply-center">
+                            <input id="region-supply-center" name="supply_center" type="checkbox">
+                            <span>{% translate "Forsyningssenter" %}</span>
+                        </label>
+                        <div id="sc-position-tools" class="sc-position-tools" hidden>
+                            <p class="field-note">{% translate "Dra SC-merket innenfor en av regionens landdeler. Lagre med «Lagre utkast» eller gå til et annet steg." %}</p>
+                            <button id="place-sc-position-button" class="button button-secondary" type="button" aria-pressed="false">{% translate "Velg plassering på kartet" %}</button>
+                            <button id="reset-sc-position-button" class="button button-secondary" type="button">{% translate "Tilbakestill plassering" %}</button>
+                            <p id="sc-position-status" class="field-note" role="status" aria-live="polite"></p>
+                        </div>
+                        <p id="sc-terrain-note" class="field-note"></p>
+                    </div>
+                    <button class="button button-primary save-button" type="submit" data-wizard-steps="3,4,5">{% translate "Lagre utkast" %}</button>
+                </form>
+                <section id="names-table-section" class="names-table-section" data-wizard-step="4" hidden aria-labelledby="names-table-heading">
+                    <h3 id="names-table-heading">{% translate "Alle regionnavn" %}</h3>
+                    <p class="field-note">{% translate "Rett skrivefeil direkte i tabellen. Endringene vises på kartet med en gang og lagres med «Lagre utkast» eller når du bytter steg." %}{% if desktop_autosave_seconds %} {% translate "På PC-en lagres de også av seg selv." %}{% endif %} {% translate "Enter går til neste navn, Shift+Enter til forrige." %}</p>
+                    <div class="names-table-tools">
+                        <label class="sr-only" for="names-table-filter">{% translate "Søk i regionnavn" %}</label>
+                        <input id="names-table-filter" type="search" placeholder="{% translate "Søk etter navn eller ID" %}" autocomplete="off">
+                        <label class="checkbox-row" for="names-table-problems"><input id="names-table-problems" type="checkbox"> <span>{% translate "Bare navn som bør sjekkes" %}</span></label>
+                        <label class="checkbox-row" for="names-table-spellcheck" title="{% translate "Nettleseren streker under ord den ikke kjenner. Stedsnavn står ofte ikke i ordlisten, så en understreking betyr ikke alltid en feil." %}"><input id="names-table-spellcheck" type="checkbox" checked> <span>{% translate "Stavekontroll" %}</span></label>
+                        <button id="names-table-fix-spaces" type="button" class="button button-secondary" hidden>{% translate "Rett mellomrom i alle navn" %}</button>
+                    </div>
+                    <p id="names-table-count" class="field-note" role="status" aria-live="polite"></p>
+                    <div class="names-table-scroll">
+                        <table class="names-table">
+                            <thead><tr><th scope="col">{% translate "Navn" %}</th><th scope="col">{% translate "Type" %}</th><th scope="col"><span class="sr-only">{% translate "Vis på kartet" %}</span></th></tr></thead>
+                            <tbody id="names-table-body"></tbody>
+                        </table>
+                    </div>
+                </section>
+                <p class="inspector-footnote">{% translate "Når du bytter steg, lagres alle redigerte regioner og hvilket steg du er på. «Lagre utkast» gjør det samme uten å bytte steg." %}</p>
+            </aside>
+        </div>
+
+        <section class="image-import-section" aria-labelledby="image-import-heading" data-wizard-step="1">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">{% translate "FRA BILDE" %}</p>
+                    <h2 id="image-import-heading">{% translate "Importer regioner" %}</h2>
+                </div>
+            </div>
+            <p class="import-intro">{% translate "Velg et svart-hvitt PNG- eller JPG-kart. Mørke linjer brukes som grenser. Dette lager en forhåndsvisning; kartet endres først når du godkjenner den." %}</p>
+            {% if latest_import_draft %}<p class="wizard-resume">{% translate "Du har en import som ikke er godkjent." %} <a href="{% url 'image_import_review' map_id=map_template.id draft_id=latest_import_draft.id %}" data-save-before-follow>{% translate "Fortsett i importforhåndsvisningen" %}</a>.</p>{% endif %}
+            <form class="image-import-form" method="post" action="{% url 'image_import_preview' map_id=map_template.id %}" enctype="multipart/form-data" data-save-before-submit data-progress-title="{% translate "Leser kartbildet" %}" data-progress-expected="15">
+                {% csrf_token %}
+                <div class="import-file-field">
+                    <label for="map-image">{% translate "Kartbilde" %}</label>
+                    <input id="map-image" name="image" type="file" accept=".png,.jpg,.jpeg,image/png,image/jpeg" required>
+                    <p class="field-note">{% translate "Bruk PNG eller JPG på maks 8 MB, 8 000 piksler per side og 16 megapiksler totalt. Beskjær eller reduser større bilder før opplasting. «Lagre utkast» åpner forhåndsvisningen." %}</p>
+                </div>
+                <div class="import-options">
+                    <div>
+                        <label for="line-threshold">{% translate "Mørkhetsgrense" %} <output id="line-threshold-value" for="line-threshold">90</output></label>
+                        <input id="line-threshold" name="line_threshold" type="range" min="1" max="254" step="1" value="90">
+                        <p class="field-note">{% translate "Piksler mørkere enn grensen regnes som grenselinjer." %}</p>
+                    </div>
+                    <div>
+                        <label for="minimum-area">{% translate "Minste regionstørrelse (piksler)" %}</label>
+                        <input id="minimum-area" name="minimum_area" type="number" min="1" max="16000000" step="1" value="100" required>
+                        <p class="field-note">{% translate "Små lyse flater under grensen vises som ufordelte for kontroll. De blir ikke fylt eller klassifisert som land eller sjø." %}</p>
+                    </div>
+                    <div>
+                        <label for="import-detail">{% translate "Grenseforenkling (kartpiksler)" %}</label>
+                        <input id="import-detail" name="detail_tolerance" type="number" min="0" max="2" step="0.05" value="0.75" required>
+                        <p class="field-note">{% translate "0,75 reduserer pikselhakk forsiktig og beskytter små eller følsomme former. 0 beholder alle pikselhakk. Høyere verdi fjerner flere punkter i felles grenser. Sammenlign før godkjenning." %}</p>
+                    </div>
+                </div>
+                <details class="import-boundary-settings">
+                    <summary>{% translate "Spillbart område og bredde på grensestreker" %}</summary>
+                    <p class="field-note">{% translate "Fyll ut alle fire avgrensningsfelt, eller la alle stå tomme for hele bildet. Koordinatene regnes fra øvre venstre hjørne i originalbildet. Området utenfor avgrensningen inngår ikke i kartet." %}</p>
+                    <div class="import-boundary-fields">
+                        <div><label for="import-boundary-x">{% translate "Venstre (x)" %}</label><input id="import-boundary-x" name="boundary_x" type="number" min="0" step="1" placeholder="0"></div>
+                        <div><label for="import-boundary-y">{% translate "Topp (y)" %}</label><input id="import-boundary-y" name="boundary_y" type="number" min="0" step="1" placeholder="0"></div>
+                        <div><label for="import-boundary-width">{% translate "Bredde" %}</label><input id="import-boundary-width" name="boundary_width" type="number" min="1" step="1" placeholder="{% translate "Hele bildet" %}"></div>
+                        <div><label for="import-boundary-height">{% translate "Høyde" %}</label><input id="import-boundary-height" name="boundary_height" type="number" min="1" step="1" placeholder="{% translate "Hele bildet" %}"></div>
+                    </div>
+                    <label for="import-border-limit">{% translate "Største avstand inn i mørke streker (piksler)" %}</label>
+                    <input id="import-border-limit" name="border_limit" type="number" min="1" max="128" step="1" value="32" required>
+                    <p class="field-note">{% translate "Begrenser hvor langt en region kan utvides inn i mørke piksler. Store mørke felt og tvetydige konturer blir stående for kontroll." %}</p>
+                </details>
+                <button class="button button-primary" type="submit">{% translate "Lag forhåndsvisning" %}</button>
+            </form>
+        </section>
+        <section class="wizard-overview" data-wizard-step="6" hidden aria-labelledby="overview-heading">
+            <h3 id="overview-heading">{% translate "Regionoversikt" %}</h3>
+            <p id="wizard-overview-count"></p>
+            <p class="field-note">{% translate "Sluttkontrollen ovenfor avgjør om kartet kan fullføres. Oversikten viser regionnavn, terreng og SC." %}</p>
+            <div class="wizard-overview-scroll"><table class="wizard-overview-table"><thead><tr><th scope="col">{% translate "Region" %}</th><th scope="col">{% translate "Terreng" %}</th><th scope="col">{% translate "SC" %}</th></tr></thead><tbody id="wizard-region-overview"></tbody></table></div>
+        </section>
+    </main>
+    {{ map_data|json_script:"map-data" }}
+    {{ wizard_state|json_script:"wizard-state" }}
+    {{ step2_parts|json_script:"step2-part-data" }}
+    {{ connection_graph|json_script:"connection-graph" }}
+    {{ completion_state|json_script:"completion-state" }}
+    {{ coast_display|json_script:"map-layout-coasts" }}
+    {{ unit_anchors|json_script:"map-layout-anchors" }}
+    {{ open_sea_slots|json_script:"open-sea-slot-data" }}
+    <input id="initial-region" type="hidden" value="{{ selected_region_id }}">
+    {% include 'home/info_footer.html' with save_before_follow=True %}
+</body>
+</html>

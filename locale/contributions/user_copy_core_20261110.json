@@ -1,0 +1,15 @@
+{
+  "Alle regioner må ha en gyldig form. Fordel ufordelte områder før kartet kan brukes.": "Every region needs a valid shape. Assign unallocated areas before using the map.",
+  "Fordel alle ufordelte områder før kartet kan brukes.": "Assign all unallocated areas before using the map.",
+  "Rett ugyldige regionformer før kartet kan brukes.": "Fix invalid region shapes before using the map.",
+  "Alle regioner må ha en gyldig land- eller sjøform før kartet kan brukes.": "Every region needs a valid land or sea shape before the map can be used.",
+  "Kartet har glipper eller ufordelte områder. Fordel dem før kartet kan brukes.": "The map has gaps or unallocated areas. Assign them before using the map.",
+  "Regionene overlapper. Rett overlappene før kartet kan brukes.": "Regions overlap. Fix the overlaps before using the map.",
+  "Forbindelsene må avklares før kartet kan brukes: %(messages)s": "Resolve the connections before using the map: %(messages)s",
+  "Endringen kunne ikke lagres akkurat nå. Arbeidet ditt er bevart i denne fanen; prøv å lagre igjen.": "The change could not be saved just now. Your work is still in this tab; try saving again.",
+  "Markeringen er ikke bekreftet. Prøv igjen om et øyeblikk.": "Your selection has not been confirmed. Try again in a moment.",
+  "Kunne ikke lagre endringen. Last vennelisten på nytt og prøv igjen.": "The change could not be saved. Reload your friends list and try again.",
+  "Handlingen eller samtalen ble ikke gjenkjent. Last samtalen på nytt.": "The action or conversation was not recognised. Reload the conversation.",
+  "En annen endring lagres. Prøv igjen om et øyeblikk.": "Another change is being saved. Try again in a moment.",
+  "Forespørselen kunne ikke leses. Prøv igjen.": "The request could not be read. Try again."
+}

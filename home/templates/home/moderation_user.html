@@ -1,0 +1,7 @@
+{% extends 'home/party_base.html' %}{% load i18n %}
+{% block title %}{% translate "Moderering av bruker" %}{% endblock %}
+{% block content %}<section class="party-card"><p><a href="{% url 'moderation_sanctions' %}">{% translate "Tiltak og historikk" %}</a> · <a href="{% url 'moderation_user_cosmetics' target_user.pk %}">{% translate "Kosmetikk for brukeren" %}</a></p><h1>{% blocktranslate with target_user_username=target_user.username %}Moderering: {{ target_user_username }}{% endblocktranslate %}</h1>
+<p>{% translate "Chat-timeout stanser meldinger, men tillater spillordre. Kontosperrer stanser eksisterende økter. Ingen av tiltakene sletter historikk, land eller enheter. Advarsler og begrunnelser er tilgjengelige på brukerens kontoside. Profilbilde fjernes uten å endre kontoen. Krav om nytt navn erstatter straks det upassende visningsnavnet og ber brukeren velge et nytt." %}</p>
+<form method="post" class="party-form">{% csrf_token %}{{ form.as_div }}<button class="button button-primary">{% translate "Registrer tiltak" %}</button></form>
+<h2>{% translate "Tidligere tiltak" %}</h2>{% for item in history %}<p>{{ item.created_at }} · {{ item.get_kind_display }} · {{ item.reason }}{% if item.reversal %} {% translate "· Opphevet" %}{% endif %}</p>{% empty %}<p>{% translate "Ingen registrerte tiltak." %}</p>{% endfor %}
+</section>{% endblock %}

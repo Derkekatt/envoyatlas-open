@@ -1,0 +1,7 @@
+{% extends 'home/party_base.html' %}{% load i18n %}
+{% block title %}{% translate "Bekreft e-post | Diplomacy" %}{% endblock %}
+{% block content %}
+<section class="party-card party-account-card"><h1>{% translate "Bekreft e-post" %}</h1>
+{% if error %}<p role="alert">{{ error }}</p><p><a href="{% url 'account_email' %}">{% translate "Be om ny bekreftelseslenke" %}</a></p>
+{% elif valid %}<p>{% translate "Bekreft at denne e-postadressen skal brukes for kontoen din. Lenken logger deg ikke inn." %}</p><form method="post">{% csrf_token %}<button class="button button-primary" type="submit">{% translate "Bekreft e-postadresse" %}</button></form>{% endif %}
+</section>{% endblock %}
