@@ -1,13 +1,14 @@
 """Private normal orders and explicitly separate administrator test controls."""
 from django.utils.translation import gettext, gettext_lazy
 from copy import copy, deepcopy
-from functools import wraps
+from functools import lru_cache, wraps
 import json
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.db import OperationalError
+from django.db.models.fields.json import KeyTextTransform
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.functional import SimpleLazyObject
@@ -43,8 +44,12 @@ def admin_only(view):
 
 
 def _play_context(party, nation, *, is_test=False, practice=None, full_view=False):
-    from .play_screen import outcome_text
+    from .play_screen import coast_names_only, outcome_text
     from .fog import fog_active, fog_coring, fog_mode, fog_position, fog_territories, order_visible, visible_regions
+    # The page is mostly place names, the same ones again and again.
+    coast_names = SimpleLazyObject(lambda: coast_names_only(party))
+    place_name = lru_cache(maxsize=None)(lambda location: location_label(party.map_snapshot, coast_names, location))
+    outcome = lru_cache(maxsize=None)(outcome_text)
     nations = party.setup_snapshot.get("nations", [])
     names = {item["id"]: item["name"] for item in nations}
     key = phase_key(party)
@@ -94,7 +99,7 @@ def _play_context(party, nation, *, is_test=False, practice=None, full_view=Fals
             choices = [("", gettext('Ingen enhet')), ("Army|" + base, gettext('Hær'))]
             if regions[base]["terrain"] == "coast":
                 for loc in [base + "/" + code for code in regions[base].get("coasts", [])] or [base]:
-                    choices.append(("Fleet|" + loc, gettext('Flåte · ') + location_label(party.map_snapshot, party.geometry_snapshot, loc)))
+                    choices.append(("Fleet|" + loc, gettext('Flåte · ') + place_name(loc)))
             start_rows.append({"id": base, "name": regions[base]["name"], "choices": choices, "selected": selected.get(base, "")})
     from django.utils import timezone
     from .party_service import start_selection_status
@@ -102,18 +107,17 @@ def _play_context(party, nation, *, is_test=False, practice=None, full_view=Fals
     from .party_results import result_context
     return {**result_context(party), "party": party, "nation": nation, "nation_name": names.get(nation, gettext('Ingen spillerplass')),
             "nations": nations, "is_test": is_test, "practice": practice, "solo": solo, "phase_key": key, "phase": phase,
-            "source_options": [{"id": key, "name": location_label(party.map_snapshot, party.geometry_snapshot, key),
+            "source_options": [{"id": key, "name": place_name(key),
                                 "unit_type": value["type"], "can_core": can_core(party, nation, key), "core_progress": core_progress(party, nation, key),
                                 "terrain": next(r["terrain"] for r in party.map_snapshot["regions"] if r["id"] == key.split("/")[0])} for key, value in sources.items()],
-            "location_options": [{"id": loc, "name": location_label(party.map_snapshot, party.geometry_snapshot, loc)} for loc in locations],
+            "location_options": [{"id": loc, "name": place_name(loc)} for loc in locations],
             "order_kinds": [{"id": kind, "name": ORDER_NAMES[kind]} for kind in ORDER_PRIORITY if kind in KINDS.get(phase, set()) and (kind != "core" or any(can_core(party, nation, place) for place in sources))],
             "coring": public_core_context(view), "battles": battles.screen(party, decides=full_view or solo),
             "orders": [{"province": row.province, "nation": names.get(row.nation, row.nation),
-                        "text": _order_text(row.order, party)} for row in rows],
+                        "text": _order_text(row.order, place_name)} for row in rows],
             "history": [{"phase": display_phase(party, r.before.get("phase")),
-                         "orders": [_order_text(o, party) for o in (r.shown_orders if fog else r.orders)],
-                         "resolutions": [{"location": location_label(party.map_snapshot, party.geometry_snapshot, location),
-                                          "text": outcome_text(result)}
+                         "orders": [_order_text(o, place_name) for o in (r.shown_orders if fog else r.orders)],
+                         "resolutions": [{"location": place_name(location), "text": outcome(result)}
                                          for location, result in (r.shown_resolutions if fog else r.after.get("resolutions", {})).items()],
                          "battles": battles.screen(party, record=r), "at": r.processed_at} for r in history_rows],
             "fog": fog,
@@ -135,15 +139,15 @@ def _play_context(party, nation, *, is_test=False, practice=None, full_view=Fals
                                "nation": nation, "is_test": is_test, "practice": bool(practice), "solo": solo}}
 
 
-def _order_text(order, party):
+def _order_text(order, place_name):
     if "units" in order and "kind" not in order:
-        units = [gettext("%(unit)s i %(location)s") % {"unit": gettext('Flåte') if unit['type'] == 'Fleet' else gettext('Hær'), "location": location_label(party.map_snapshot, party.geometry_snapshot, unit['region'])}
+        units = [gettext("%(unit)s i %(location)s") % {"unit": gettext('Flåte') if unit['type'] == 'Fleet' else gettext('Hær'), "location": place_name(unit['region'])}
                  for unit in order.get("units", [])]
         return gettext("Startenheter: %(units)s") % {"units": ", ".join(units)}
     parts = [ORDER_NAMES.get(order["kind"], order["kind"])]
     for key in ("from", "supported_from", "target", "to"):
         if order.get(key):
-            parts.append(location_label(party.map_snapshot, party.geometry_snapshot, order[key]))
+            parts.append(place_name(order[key]))
     if order.get("unit_type"):
         parts.append(gettext('Hær') if order["unit_type"] == "Army" else gettext('Flåte'))
     return " · ".join(str(part) for part in parts)
@@ -166,7 +170,7 @@ def _save_action(request, party, nation, *, test_admin=False):
 
 @login_required
 def party_play(request, party_id):
-    party = get_object_or_404(Party, pk=party_id, is_test=False)
+    party = get_object_or_404(Party.objects.defer("geometry_snapshot"), pk=party_id, is_test=False)
     participant = party.participants.filter(user=request.user).first()
     if not participant and party.owner_id != request.user.id:
         raise PermissionDenied(gettext('Bare deltakere og arrangøren kan åpne dette partiet.'))
@@ -209,9 +213,11 @@ def test_games(request):
             messages.error(request, str(error))
         else:
             return redirect("test_game", party_id=party.id)
-    return render(request, "home/test_games.html", {"test_games": Party.objects.filter(is_test=True, practice__isnull=True),
-        "setups": StartSetup.objects.select_related("owner").order_by("-updated_at", "-id"),
-        "source_parties": Party.objects.filter(is_test=False)})
+    # Names only: with every game's map in memory at once the site would stop.
+    return render(request, "home/test_games.html", {"test_games": Party.objects.filter(is_test=True, practice__isnull=True).only("name", "status"),
+        "setups": StartSetup.objects.select_related("owner").only("name", "map_name", "owner__username").annotate(
+            map_version=KeyTextTransform("version", "map_rules")).order_by("-updated_at", "-id"),
+        "source_parties": Party.objects.filter(is_test=False).only("name")})
 
 
 @admin_only

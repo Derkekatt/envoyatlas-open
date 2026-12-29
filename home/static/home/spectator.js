@@ -1,8 +1,8 @@
 (() => {
     "use strict";
-    const bootstrap = document.getElementById("spectator-bootstrap");
-    if (!bootstrap) return;
-    let data = JSON.parse(bootstrap.textContent), view, drag, selected = "", timer;
+    if (!document.getElementById("spectator-status")) return;
+    // The page comes without the map: refresh() asks for it at once.
+    let data = null, shown = "", view, drag, selected = "";
     const svg = document.getElementById("spectator-map"), ns = "http://www.w3.org/2000/svg";
     const text = (id, value) => { document.getElementById(id).textContent = value; };
     function node(tag, attributes = {}, value = null) {
@@ -12,6 +12,7 @@
         return item;
     }
     function applyView() {
+        if (!view) return;
         svg.setAttribute("viewBox", `${view.x} ${view.y} ${view.width} ${view.height}`);
         const matrix = svg.getScreenCTM(), scale = matrix ? Math.hypot(matrix.a, matrix.b) : 1;
         // Units and supply centres grow and shrink with the zoom, within the
@@ -127,12 +128,14 @@
         const outcomes = document.getElementById("spectator-outcomes");outcomes.replaceChildren();
         text("spectator-outcomes-help", data.fog ? gettext("Partiet spilles med tåke i krigen. Stillingen, ordrene og utfallene vises når partiet er ferdig.") : historic ? gettext("Offentlige ordre og utfall fra den valgte, ferdigbehandlede fasen.") : gettext("Velg en ferdigbehandlet fase over kartet for å lese offentlige ordre og utfall. Nåværende ordre er hemmelige."));
         data.outcomes.forEach(outcome => {const li = document.createElement("li");li.textContent = `${outcome.text} — ${outcome.explanation}`;outcomes.append(li);});
-        const select = document.getElementById("spectator-record"), current = select.value;
+        const select = document.getElementById("spectator-record"), current = select.dataset.record ?? select.value;
+        delete select.dataset.record;  // The phase in the address; after that, what the visitor has chosen.
         select.replaceChildren(new Option(gettext("Gjeldende offentlig stilling"), ""), ...data.history.map(record => new Option(record.label, record.id)));
         select.value = current;
         map();
     }
     function zoom(factor, anchor) {
+        if (!view) return;
         const width = Math.max(data.map.width / 20, Math.min(data.map.width, view.width * factor));
         const ratio = width / view.width;
         const center = anchor || {x: view.x + view.width / 2, y: view.y + view.height / 2};
@@ -142,7 +145,7 @@
     }
     document.getElementById("spectator-zoom-in").addEventListener("click", () => zoom(.75));
     document.getElementById("spectator-zoom-out").addEventListener("click", () => zoom(1.33));
-    document.getElementById("spectator-zoom-reset").addEventListener("click", () => {view = {x: 0, y: 0, width: data.map.width, height: data.map.height};applyView();});
+    document.getElementById("spectator-zoom-reset").addEventListener("click", () => {if (!data) return;view = {x: 0, y: 0, width: data.map.width, height: data.map.height};applyView();});
     svg.addEventListener("wheel", event => {
         if (!event.ctrlKey || !view || drag) return;
         const matrix = svg.getScreenCTM();
@@ -151,21 +154,30 @@
         zoom(event.deltaY < 0 ? .8 : 1.25,
             new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse()));
     }, {passive: false});
-    svg.addEventListener("pointerdown", event => {if (event.button !== 0) return;drag = {x: event.clientX, y: event.clientY, original: {...view}, moved: false};});
+    svg.addEventListener("pointerdown", event => {if (event.button !== 0 || !view) return;drag = {x: event.clientX, y: event.clientY, original: {...view}, moved: false};});
     window.addEventListener("pointermove", event => {if (!drag || !event.buttons) return;const matrix = svg.getScreenCTM();if (!matrix) return;const dx = (event.clientX - drag.x) / matrix.a, dy = (event.clientY - drag.y) / matrix.d;if (Math.abs(event.clientX - drag.x) + Math.abs(event.clientY - drag.y) > 5) drag.moved = true;if (drag.moved) {view.x = drag.original.x - dx;view.y = drag.original.y - dy;applyView();}});
     window.addEventListener("pointerup", () => {setTimeout(() => {drag = null;}, 0);});
     window.addEventListener("resize", applyView);
     async function refresh() {
-        if (document.hidden) return;
+        // One request at a time; sooner again while there is no map yet.
+        const again = () => setTimeout(refresh, data ? 10000 : 3000);
+        if (document.hidden && data) return again();
         try {
             const url = new URL(document.getElementById("spectator-status").dataset.url, location.origin);url.search = location.search;
             // Revalidate with the ETag: an unchanged public position costs a 304.
             const response = await fetch(url, {credentials: "same-origin", cache: "no-cache"});
-            if (!response.ok) {if ([403, 404].includes(response.status)) {clearInterval(timer);svg.replaceChildren();text("spectator-status", gettext("Dette partiet er ikke lenger tilgjengelig for offentlige tilskuere."));}return;}
-            // A huge map that the map worker is drawing again (status 202): keep the old picture.
-            if (response.status === 202) {text("spectator-status", gettext("Kartet tegnes … Store kart tar litt tid første gang, og kartet kommer av seg selv."));return;}
-            data = await response.json();render();text("spectator-status", gettext("Offentlig stilling oppdatert."));
+            if ([403, 404].includes(response.status)) {svg.replaceChildren();text("spectator-status", gettext("Dette partiet er ikke lenger tilgjengelig for offentlige tilskuere."));return;}
+            if (!response.ok) throw new Error(response.status);
+            // A huge map that the map worker is drawing (status 202): keep the old picture.
+            if (response.status === 202) text("spectator-status", gettext("Kartet tegnes … Store kart tar litt tid første gang, og kartet kommer av seg selv."));
+            else {
+                // Draw again only when something is new: a large map takes a moment, and the chosen region would lose its focus.
+                const tag = response.headers.get("ETag") || "";
+                if (!data || !tag || tag !== shown) {data = await response.json();render();shown = tag;}
+                text("spectator-status", gettext("Offentlig stilling oppdatert."));
+            }
         } catch (_) {text("spectator-status", gettext("Kunne ikke oppdatere akkurat nå. Prøver igjen automatisk."));}
+        again();
     }
-    render();timer = setInterval(refresh, 10000);
+    refresh();
 })();

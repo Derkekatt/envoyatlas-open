@@ -21,6 +21,9 @@ from .moderation_service import (active_actions, administer_party, issue_action,
                                   quarantine_content, revoke_action)
 from .models import MapTemplate, Party, StartSetup
 
+# What a list of actions never shows of the games in it; megabytes for each.
+PARTY_CONTENT = tuple(f"party__{field.name}" for field in Party._meta.fields if field.get_internal_type() == "JSONField")
+
 
 def administrator(view):
     @login_required
@@ -63,7 +66,7 @@ class ActionForm(forms.Form):
 
     def __init__(self, *args, user, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["party"].queryset = Party.objects.filter(participants__user=user, is_test=False).distinct()
+        self.fields["party"].queryset = Party.objects.filter(participants__user=user, is_test=False).only("name").distinct()
 
     def clean(self):
         values = super().clean()
@@ -77,7 +80,7 @@ class ActionForm(forms.Form):
 @administrator
 @require_GET
 def sanctions(request):
-    query = ModerationAction.objects.select_related("user", "actor", "party", "reversal").exclude(kind="revoke")
+    query = ModerationAction.objects.select_related("user", "actor", "party", "reversal").defer(*PARTY_CONTENT).exclude(kind="revoke")
     q = request.GET.get("q", "").strip()[:100]
     if q:
         query = query.filter(Q(user__username__icontains=q) | Q(user__public_profile__display_name__icontains=q) |
@@ -111,7 +114,7 @@ def user_action(request, user_id):
             messages.success(request, gettext('Tiltaket er registrert. Spillhistorikk og enheter er bevart.'))
             return redirect("moderation_sanctions")
     return render(request, "home/moderation_user.html", {"target_user": target, "form": form,
-        "history": target.moderation_history.select_related("actor", "party", "reversal")[:30]})
+        "history": target.moderation_history.select_related("actor", "party", "reversal").defer(*PARTY_CONTENT)[:30]})
 
 
 class ConfirmationForm(forms.Form):
@@ -159,7 +162,7 @@ def quarantine(request, kind, target_id):
 @administrator
 @require_GET
 def parties(request):
-    query = Party.objects.filter(status__in=["waiting", "running"]).order_by("name")
+    query = Party.objects.filter(status__in=["waiting", "running"]).only("name", "status", "is_test", "position_data").order_by("name")
     q = request.GET.get("q", "").strip()[:100]
     if q:
         query = query.filter(name__icontains=q)

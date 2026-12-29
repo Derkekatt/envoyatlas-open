@@ -14,6 +14,8 @@ import logging
 
 from django.conf import settings
 from django.db import IntegrityError, transaction
+from django.db.models import F, OuterRef, Subquery
+from django.db.models.functions import Coalesce
 from django.urls import reverse
 from django.utils import timezone, translation
 from django.utils.translation import gettext, gettext_lazy
@@ -39,6 +41,7 @@ CHANNELS = ("email", "push", "discord")
 DISCORD_DEFAULTS = {"game_start": True, "new_phase": True, "deadline": True, "battles": True, "game_end": True, "chat": False, "social": True}
 FRESH = timedelta(minutes=30)
 CHAT_DELAY = timedelta(minutes=2)
+EMAIL_WAIT = timedelta(hours=6)
 KEEP = timedelta(days=30)
 
 
@@ -114,19 +117,26 @@ def _players(party, *, active_only=True):
     return [row for row in rows if row.user.is_active]
 
 
-def _phase_started_at(party):
-    latest = party.phase_history.order_by("-processed_at").values_list("processed_at", flat=True).first()
-    return latest or party.started_at
+def _running():
+    """Running games with ``phase_began``, for the checks every ten seconds.
+
+    Without the locked map: read for every running game at once it would soon
+    be more than the game worker's memory, and then no deadline is kept. A
+    game that needs its map after all reads it alone (Django does that).
+    """
+    from .models import Party, PhaseRecord
+    latest = PhaseRecord.objects.filter(party=OuterRef("pk")).order_by("-processed_at").values("processed_at")[:1]
+    return (Party.objects.filter(status="running", is_test=False).defer("map_snapshot", "geometry_snapshot")
+            .annotate(phase_began=Coalesce(Subquery(latest), F("started_at"))))
 
 
 def detect_party_events(now):
     """New phases, starts and finished games, each notified once."""
     from .gameplay import phase_action_nations, phase_key
     from .models import Party
-    for party in Party.objects.filter(status="running", is_test=False, started_at__isnull=False):
+    for party in _running().filter(started_at__isnull=False, phase_began__gte=now - FRESH):
         key = phase_key(party)
-        began = _phase_started_at(party)
-        if not began or now - began > FRESH or not _mark(f"phase:{party.pk}:{key}"):
+        if not _mark(f"phase:{party.pk}:{key}"):
             continue
         first = not party.phase_history.exists()
         if first:
@@ -138,7 +148,7 @@ def detect_party_events(now):
             if seat.nation in acting:
                 enqueue(seat.user, "new_phase", f"phase:{party.pk}:{key}:{seat.user_id}", party=party, data={"phase_key": key})
     recent = now - FRESH
-    for party in Party.objects.filter(status="finished", is_test=False, updated_at__gte=recent):
+    for party in Party.objects.filter(status="finished", is_test=False, updated_at__gte=recent).defer("map_snapshot", "geometry_snapshot"):
         finished = (party.result or {}).get("finished_at")
         if not finished or not _mark(f"end:{party.pk}"):
             continue
@@ -150,19 +160,20 @@ def detect_party_events(now):
             enqueue(seat.user, "game_end", f"end:{party.pk}:{seat.user_id}", party=party)
 
 
+LONGEST_REMINDER = timedelta(hours=3)
+
+
 def reminder_window(duration):
     """How long before the deadline the reminder comes: a sixth of the phase,
     at least 10 minutes and at most 3 hours (24-hour phases: 3 hours)."""
-    return min(max(duration / 6, timedelta(minutes=10)), timedelta(hours=3))
+    return min(max(duration / 6, timedelta(minutes=10)), LONGEST_REMINDER)
 
 
 def schedule_deadline_reminders(now):
     from .gameplay import phase_action_nations, phase_key, readiness
     from .gameplay_models import PartyOrder
-    from .models import Party
-    for party in Party.objects.filter(status="running", is_test=False, phase_deadline__gt=now):
-        began = _phase_started_at(party)
-        if not began or now < party.phase_deadline - reminder_window(party.phase_deadline - began):
+    for party in _running().filter(phase_deadline__gt=now, phase_deadline__lte=now + LONGEST_REMINDER, phase_began__isnull=False):
+        if now < party.phase_deadline - reminder_window(party.phase_deadline - party.phase_began):
             continue
         key = phase_key(party)
         if not _mark(f"deadline:{party.pk}:{key}"):
@@ -265,6 +276,18 @@ def render(notification):
 
 # Sending ---------------------------------------------------------------------
 
+def _orders_missing(notification):
+    """The reminder may have waited for room in the hour's e-mail: look again."""
+    from .gameplay_models import PartyOrder
+    party, key = notification.party, notification.data.get("phase_key")
+    seat = party.participants.filter(user=notification.user, surrendered_at__isnull=True).first()
+    ready = party.phase_meta.get("readiness") or {}
+    if seat is None or (ready.get("phase_key") == key and seat.nation in ready.get("nations", {})):
+        return False
+    given = PartyOrder.objects.filter(party=party, phase_key=key, nation=seat.nation).count()
+    return given < max(notification.data.get("needed") or 0, 1)
+
+
 def still_relevant(notification):
     party = notification.party
     if notification.kind in {"game_start", "new_phase", "deadline", "battles", "game_end"} and party is None:
@@ -273,6 +296,8 @@ def still_relevant(notification):
         from .gameplay import phase_key
         if party.status != "running" or phase_key(party) != notification.data.get("phase_key"):
             return False
+    if notification.kind == "deadline" and not _orders_missing(notification):
+        return False
     if notification.kind == "chat":
         from .chat_models import ChatMembership
         member = ChatMembership.objects.filter(conversation_id=notification.data.get("conversation"),
@@ -289,9 +314,10 @@ def send_email(user, subject, body):
     if delivery_mode() not in {"provider", "test"} or not user.email:
         return "off"
     # A separate budget: notices must never use up the one for login codes.
-    if (not consume_limit("mail:notify", "site", limit=settings.NOTIFICATION_EMAILS_PER_HOUR, seconds=3600)
-            or not consume_limit("mail:notify-recipient", user.email.casefold(),
-                                 limit=settings.NOTIFICATION_EMAILS_PER_RECIPIENT_HOUR, seconds=3600)):
+    if not consume_limit("mail:notify", "site", limit=settings.NOTIFICATION_EMAILS_PER_HOUR, seconds=3600):
+        return "waiting"  # deliver() tries again when the hour is over
+    if not consume_limit("mail:notify-recipient", user.email.casefold(),
+                         limit=settings.NOTIFICATION_EMAILS_PER_RECIPIENT_HOUR, seconds=3600):
         return "limited"
     config = email_configuration()
     sender = formataddr((config.from_name or config.site_name, config.from_email)) if config.from_email else settings.DEFAULT_FROM_EMAIL
@@ -337,9 +363,11 @@ def _email_allowed(user):
 
 def deliver(now, *, limit=25, budget_seconds=20):
     import time
+    from .account_security import limit_opens
     started = time.monotonic()
     due = list(Notification.objects.filter(processed_at__isnull=True, send_after__lte=now)
-               .select_related("user", "party").order_by("send_after", "pk")[:limit])
+               .select_related("user", "party").defer("party__map_snapshot", "party__geometry_snapshot")
+               .order_by("send_after", "pk")[:limit])
     for notification in due:
         # Slow push services or e-mail must not hold up the next deadlines:
         # what is left waits for the next round.
@@ -349,9 +377,10 @@ def deliver(now, *, limit=25, budget_seconds=20):
         if not Notification.objects.filter(pk=notification.pk, processed_at__isnull=True).update(processed_at=now):
             continue
         user = notification.user
+        waited = notification.email_status == "waiting"  # push and Discord have had it
         if not user.is_active or not still_relevant(notification):
-            Notification.objects.filter(pk=notification.pk).update(email_status="skipped", push_status="skipped",
-                                                                   discord_status="skipped")
+            Notification.objects.filter(pk=notification.pk).update(
+                email_status="skipped", **({} if waited else {"push_status": "skipped", "discord_status": "skipped"}))
             continue
         wanted = choices_for(user).get(notification.kind, {"email": False, "push": True, "discord": False})
         row = NotificationSettings.objects.filter(user=user).first()
@@ -360,6 +389,18 @@ def deliver(now, *, limit=25, budget_seconds=20):
             footer = gettext('Endre varslene dine: %(url)s') % {"url": _absolute(reverse("account_notifications"))}
             email_status = (send_email(user, title, f"{text}\n\n{_absolute(path)}\n\n{footer}\n")
                             if wanted["email"] and _email_allowed(user) else "off")
+        later = {}
+        if email_status == "waiting":
+            # The whole site's e-mail for this hour is used up; one game with a
+            # hundred countries does that when it starts. The rest wait for the next.
+            if now - notification.created_at < EMAIL_WAIT:
+                opens = limit_opens("mail:notify", "site") or now
+                later = {"processed_at": None, "send_after": max(opens, now + timedelta(minutes=1))}
+            else:
+                email_status = "limited"
+        if waited:
+            Notification.objects.filter(pk=notification.pk).update(email_status=email_status, **later)
+            continue
         push_status = (send_push(user, {"title": title, "body": text, "url": path, "tag": notification.kind}, now=now)
                        if wanted["push"] or notification.kind == "test" else "off")
         discord_status = "off"
@@ -371,7 +412,7 @@ def deliver(now, *, limit=25, budget_seconds=20):
                 logger.exception("Discord notification failed")
                 discord_status = "failed"
         Notification.objects.filter(pk=notification.pk).update(email_status=email_status, push_status=push_status,
-                                                               discord_status=discord_status)
+                                                               discord_status=discord_status, **later)
 
 
 def purge(now):

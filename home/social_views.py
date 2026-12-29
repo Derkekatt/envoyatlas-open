@@ -4,13 +4,13 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.db import IntegrityError, OperationalError
 from django.core.exceptions import ValidationError
-from django.db.models import Q
+from django.db.models import Exists, OuterRef, Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_GET, require_POST
 
-from .models import Party
+from .models import Party, PartyParticipant
 from .profiles import heartbeat, public_profile
 from .social_models import FriendshipRequest, UserBlock
 from . import social_service as service
@@ -44,8 +44,11 @@ def friends(request):
     friends = [_contact_row(other) for other in service.friendship_users(user)]
     incoming = FriendshipRequest.objects.filter(recipient=user, status="pending").select_related("sender")
     outgoing = FriendshipRequest.objects.filter(sender=user, status="pending").select_related("recipient")
-    invitations = service.pending_party_invitations(user).select_related("party", "sender__public_profile")
-    eligible = Party.objects.filter(Q(owner=user) | Q(participants__user=user), status="waiting", is_test=False).distinct()
+    invitations = (service.pending_party_invitations(user).select_related("party", "sender__public_profile")
+                   .defer("party__map_snapshot", "party__geometry_snapshot"))
+    seats = PartyParticipant.objects.filter(party=OuterRef("pk"), user=user)
+    eligible = (Party.objects.filter(Q(owner=user) | Exists(seats), status="waiting", is_test=False)
+                .defer("map_snapshot", "geometry_snapshot"))
     parties = [party for party in eligible if service.may_invite(user, party) and not service.admission_problem(party)]
     return render(request, "home/friends.html", {"query": query, "search_rows": rows, "friend_rows": friends,
         "incoming": [{"id": row.pk, **_contact_row(row.sender)} for row in incoming],

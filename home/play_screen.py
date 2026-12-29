@@ -11,14 +11,15 @@ from django.utils.translation import gettext, gettext_lazy
 from collections import OrderedDict
 from copy import copy, deepcopy
 from functools import lru_cache
-import gzip
 import json
 import threading
 
 from django.utils import timezone
+from django.utils.functional import SimpleLazyObject
 
 from . import battles
 from .coast_names import location_label
+from .compression import pack
 from .gameplay import KINDS, controls_every_country, order_sources, phase_action_nations, phase_key
 from .party_rules import party_rules, victory_description
 from .party_views import map_preview, region_colours
@@ -36,9 +37,51 @@ _STATIC_LOCK = threading.Lock()
 _STATIC_LIMIT = 8
 
 
+class _MapFacts(OrderedDict):
+    """Something small worked out from a party's map, kept per process.
+
+    A drawing is most of what a game weighs, and a party's map never changes
+    after the party is made. With these kept, neither the page that opens a
+    game nor the question for news every 15 seconds has to read the drawing.
+    """
+
+    def __init__(self, make, limit=512):
+        super().__init__()
+        self.make, self.limit = make, limit
+
+    def of(self, party):
+        key = str(party.pk)
+        with _STATIC_LOCK:
+            if key in self:
+                self.move_to_end(key)
+                return self[key]
+        value = self.make(party)
+        with _STATIC_LOCK:
+            self[key] = value
+            while len(self) > self.limit:
+                self.popitem(last=False)
+        return value
+
+
+def _coast_names(party):
+    shapes = party.geometry_snapshot.get("objects", {}).get("regions", {}).get("geometries", [])
+    return {"objects": {"regions": {"geometries": [
+        {"id": shape.get("id"), "properties": {"coast_names": shape["properties"]["coast_names"]}}
+        for shape in shapes if (shape.get("properties") or {}).get("coast_names")]}}}
+
+
+_COAST_NAMES = _MapFacts(_coast_names)
+_FINGERPRINTS = _MapFacts(lambda party: layout_fingerprint(party.map_snapshot, party.geometry_snapshot))
+
+
+def coast_names_only(party):
+    """The drawn map with nothing but the names of its coasts, for ``location_label``."""
+    return _COAST_NAMES.of(party)
+
+
 def map_fingerprint(party):
-    """Content key of the locked map; about 9 ms for the Europe map."""
-    return layout_fingerprint(party.map_snapshot, party.geometry_snapshot)
+    """Content key of the locked map; about 9 ms to work out for the Europe map."""
+    return _FINGERPRINTS.of(party)
 
 
 def static_map_key(party, fingerprint=None):
@@ -75,7 +118,7 @@ def static_map_payload(party, fingerprint=None):
                "locations": list(locations.values()),
                "warnings": layout["warnings"]}
     body = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode()
-    entry = {"fingerprint": fingerprint, "key": cache_key, "body": body, "gzip": gzip.compress(body, compresslevel=6)}
+    entry = {"fingerprint": fingerprint, "key": cache_key, "body": body, "gzip": pack(body)}
     with _STATIC_LOCK:
         _STATIC_MAPS[cache_key] = entry
         while len(_STATIC_MAPS) > _STATIC_LIMIT:
@@ -236,6 +279,16 @@ def _country_rows(party, rows):
     return result
 
 
+def finished_phases(party):
+    """(id, phase, skipped, time) of every finished phase, newest first.
+
+    The database picks these out: the records hold the whole position before
+    and after each phase, and a long game has more than a hundred of them.
+    """
+    rows = party.phase_history.order_by("-id").values_list("id", "before__phase", "after__processing__skipped", "processed_at")
+    return [(record_id, phase or {}, skipped, processed_at) for record_id, phase, skipped, processed_at in rows]
+
+
 def screen_data(party, nation, *, is_test=False, record=None, stage="after", compact=False, full_view=False):
     """Screen state. ``compact`` omits the static map; clients merge it locally.
 
@@ -243,8 +296,12 @@ def screen_data(party, nation, *, is_test=False, record=None, stage="after", com
     and every field changed for a history view is replaced, never mutated.
     With fog of war (home/fog.py) everything ``nation`` cannot see is removed
     here; ``full_view`` (the game master) shows the whole board.
+
+    The compact state is asked for all the time, so it reads neither the drawn
+    map (play_api leaves it out) nor the full records of earlier phases.
     """
     now = timezone.now()
+    coast_names = SimpleLazyObject(lambda: coast_names_only(party))
     solo = controls_every_country(party)
     view = copy(party)
     history_view = None
@@ -268,8 +325,8 @@ def screen_data(party, nation, *, is_test=False, record=None, stage="after", com
         view.phase_deadline = None
         history_view = {"id": record.id, "stage": stage, "label": phase_label(display_phase(party, record.before.get("phase", {}))),
                         "phase_type": record.before.get("phase", {}).get("type"),
-                        "outcomes": [{"location": location, "name": location_label(party.map_snapshot, party.geometry_snapshot, location),
-                                      "result": result, "text": location_label(party.map_snapshot, party.geometry_snapshot, location) + ": " + outcome_text(result)} for location, result in record.after.get("resolutions", {}).items()]}
+                        "outcomes": [{"location": location, "name": location_label(party.map_snapshot, coast_names, location),
+                                      "result": result, "text": location_label(party.map_snapshot, coast_names, location) + ": " + outcome_text(result)} for location, result in record.after.get("resolutions", {}).items()]}
     from .fog import fog_active, fog_coring, fog_mode, fog_position, fog_territories, order_visible, visible_regions
     fog = fog_mode(party.rules) if fog_active(party) and not full_view else None
     fog_view = None
@@ -306,7 +363,7 @@ def screen_data(party, nation, *, is_test=False, record=None, stage="after", com
     region_terrain = {region["id"]: region.get("terrain") for region in party.map_snapshot.get("regions", [])}
 
     def place_name(location):
-        return location_label(party.map_snapshot, party.geometry_snapshot, location) if compact else locations.get(location, {}).get("name", location)
+        return location_label(party.map_snapshot, coast_names, location) if compact else locations.get(location, {}).get("name", location)
 
     def place_terrain(location):
         return ("coast" if "/" in location else region_terrain.get(location)) if compact else locations.get(location, {}).get("terrain")
@@ -381,7 +438,7 @@ def screen_data(party, nation, *, is_test=False, record=None, stage="after", com
     description_position = record.before if record else view.position_data
     description_units = description_position.get("dislodged" if description_position.get("phase", {}).get("type") == "Retreat" else "units", {})
     orders = [dict(row, nation=names.get(row["nation_id"], row["nation_id"]),
-                   text=order_text(row["order"], party.map_snapshot, party.geometry_snapshot, description_units)) for row in rows]
+                   text=order_text(row["order"], party.map_snapshot, coast_names, description_units)) for row in rows]
     for row in orders:
         raw = record.after.get("resolutions", {}).get(row["order"].get("from"), "OK") if record else None
         row.update(result=raw, succeeded=raw in {"OK", "CoreProgress:1/2", "CoreProgress:2/2", "CoreCompleted"} if record else None,
@@ -392,7 +449,7 @@ def screen_data(party, nation, *, is_test=False, record=None, stage="after", com
                                    for place, unit in record.after.get("dislodged", {}).items())
             if row["dislodged"]:
                 attacker = next((place for place, victim in record.after.get("dislodgers", {}).items() if victim.split("/")[0] == base), None)
-                row["explanation"] += gettext(' Enheten ble fordrevet') + (gettext(' av angrepet fra ') + location_label(party.map_snapshot, party.geometry_snapshot, attacker) if attacker else gettext(' av et sterkere angrep')) + gettext(' og må trekke seg tilbake eller fjernes.')
+                row["explanation"] += gettext(' Enheten ble fordrevet') + (gettext(' av angrepet fra ') + location_label(party.map_snapshot, coast_names, attacker) if attacker else gettext(' av et sterkere angrep')) + gettext(' og må trekke seg tilbake eller fjernes.')
     if history_view:
         by_source = {row["order"].get("from"): row for row in orders}
         for outcome in history_view["outcomes"]:
@@ -439,14 +496,14 @@ def screen_data(party, nation, *, is_test=False, record=None, stage="after", com
                      "year": display_phase(party, actual_phase).get("year"), "season": actual_phase.get("season"), "can_edit": actual_can_edit,
                      "deadline": party.phase_deadline.isoformat() if party.phase_deadline else None, "server_now": now.isoformat(),
                      "battles": battles.pending(party) is not None}
-    history = [{"id": row.id, "phase_type": row.before.get("phase", {}).get("type"),
-                "label": phase_label(display_phase(party, row.before.get("phase", {}))) + (gettext(' (automatisk uten handlinger)') if row.after.get("processing", {}).get("skipped") else ""),
-                "processed_at": row.processed_at.isoformat()} for row in party.phase_history.order_by("-id")]
+    history = [{"id": record_id, "phase_type": earlier.get("type"),
+                "label": phase_label(display_phase(party, earlier)) + (gettext(' (automatisk uten handlinger)') if skipped else ""),
+                "processed_at": processed_at.isoformat()} for record_id, earlier, skipped, processed_at in finished_phases(party)]
     newest_movement = next((row for row in history if row["phase_type"] == "Movement"), None)
     from .leaderboard import leaderboard_data
     coring = public_core_context(view)
     for item in coring.get("last_results", []):
-        item.update(name=location_label(view.map_snapshot, view.geometry_snapshot, item["region"]),
+        item.update(name=location_label(view.map_snapshot, coast_names, item["region"]),
                     nation_name=names.get(item["nation"], item["nation"]), text=outcome_text(item["status"]))
     skins, unit_skins = nation_cosmetics(party)
     response = {"coring": coring, "leaderboard": leaderboard_data(party, None if solo else nation, record=record, stage=stage), "party": {"id": str(party.id), "name": party.name, "status": party.status, "is_test": is_test,
@@ -570,9 +627,18 @@ def legal_options(party, nation, source, kind, *, supported_from="", unit_type="
     locations = {r["id"] for r in party.map_snapshot["regions"]}
     locations.update(r["id"] + "/" + code for r in party.map_snapshot["regions"] for code in r.get("coasts", []))
     base_order = {"kind": kind, "from": source}
-    def checked(order):
-        result = resolve_position(party.map_snapshot, party.setup_rules, party.position_data, [order], validate=True, **engine_rights(party))
-        return result.get("validations", {}).get(order["from"]) == "OK"
+    def allowed(orders):
+        """The orders the rules allow. GoDip is started once and judges each order alone."""
+        if not orders:
+            return []
+        rights = engine_rights(party)
+        def ask(some):
+            return resolve_position(party.map_snapshot, party.setup_rules, party.position_data, some, validate=True, **rights)
+        statuses = ask(orders).get("order_validations", [])
+        if len(statuses) != len(orders):
+            # An older engine program answers per place only, so ask one at a time.
+            statuses = [ask([order]).get("validations", {}).get(order["from"]) for order in orders]
+        return [order for order, status in zip(orders, statuses) if status == "OK"]
     def reachable(unit, *, support=False):
         mode = "army" if sources[source]["type"] == "Army" else "fleet"
         result = set()
@@ -591,7 +657,8 @@ def legal_options(party, nation, source, kind, *, supported_from="", unit_type="
                 "explanation": gettext('Velg enheten som skal støttes.') if kind == "support_move" else gettext('Velg hæren som skal konvoieres.')}
     if kind == "support_hold":
         candidates = [place for place in party.position_data.get("units", {}) if place != source and place.split("/")[0] in reachable(source, support=True)]
-        return {"stage": "unit", "units": [place for place in candidates if checked(dict(base_order, target=place))], "targets": [], "explanation": gettext('Velg enheten som skal støttes mens den holder.')}
+        return {"stage": "unit", "units": [order["target"] for order in allowed([dict(base_order, target=place) for place in candidates])],
+                "targets": [], "explanation": gettext('Velg enheten som skal støttes mens den holder.')}
     if kind in {"hold", "disband"}:
         return {"stage": "none", "units": [], "targets": [], "explanation": gettext('Lagre ordren. Utfallet avgjøres ved samlet behandling.')}
     if kind == "build":
@@ -599,7 +666,7 @@ def legal_options(party, nation, source, kind, *, supported_from="", unit_type="
             raise ValueError(gettext('Velg hær eller flåte.'))
         base = source.split("/")[0]
         candidates = [base] if unit_type == "Army" else [base + "/" + code for code in region_map[base].get("coasts", [])] or [base]
-        targets = [place for place in candidates if checked({"kind": "build", "from": place, "unit_type": unit_type})]
+        targets = [order["from"] for order in allowed([{"kind": "build", "from": place, "unit_type": unit_type} for place in candidates])]
     else:
         if kind in {"move", "retreat"}:
             candidates = reachable(source)
@@ -609,12 +676,8 @@ def legal_options(party, nation, source, kind, *, supported_from="", unit_type="
             candidates = reachable(source, support=True)
         else:
             candidates = [r["id"] for r in party.map_snapshot["regions"] if r["terrain"] == "coast" and r["id"] != source.split("/")[0]]
-        targets = []
-        for place in sorted(candidates):
-            order = dict(base_order, to=place)
-            if supported_from:
-                order["supported_from"] = supported_from
-            if checked(order):
-                targets.append(place)
+        if supported_from:
+            base_order["supported_from"] = supported_from
+        targets = [order["to"] for order in allowed([dict(base_order, to=place) for place in sorted(candidates)])]
     return {"stage": "target", "units": [], "targets": targets,
             "explanation": gettext('Markerte mål kan brukes i en ordre. Andre spilleres ordre avgjør om den lykkes.')}

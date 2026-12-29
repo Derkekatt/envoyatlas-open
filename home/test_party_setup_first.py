@@ -4,7 +4,7 @@ import re
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
-from django.urls import reverse
+from django.urls import resolve, reverse
 from django.utils import timezone, translation
 
 from .catalog import published_setup
@@ -29,9 +29,12 @@ class SetupFirstPartyWizardTests(NorwegianTestCase):
         return reverse("party_wizard", kwargs={"draft_id": draft.pk})
 
     def create_empty(self):
-        response = self.client.get(reverse("party_new"))
+        return self.opened(self.client.get(reverse("party_new")))
+
+    def opened(self, response):
+        """The draft a redirect leads to. Two drafts can be made in the same clock tick."""
         self.assertEqual(response.status_code, 302)
-        draft = PartyDraft.objects.latest("created_at")
+        draft = PartyDraft.objects.get(pk=resolve(response.url).kwargs["draft_id"])
         self.assertEqual(response.url, self.url(draft))
         return draft
 
@@ -127,9 +130,7 @@ class SetupFirstPartyWizardTests(NorwegianTestCase):
                 self.assertEqual(draft.step, int(draft.settings_data["name"].split()[-1]))
 
     def test_starting_from_existing_setup_still_opens_settings_directly(self):
-        response = self.client.post(reverse("setup_party", kwargs={"setup_id": self.setup.pk}))
-        self.assertEqual(response.status_code, 302)
-        draft = PartyDraft.objects.latest("created_at")
+        draft = self.opened(self.client.post(reverse("setup_party", kwargs={"setup_id": self.setup.pk})))
         self.assertEqual((draft.setup_id, draft.map_template_id, draft.step), (self.setup.pk, self.board.pk, 3))
         self.assert_three_steps(self.client.get(self.url(draft)), 2)
 
@@ -152,8 +153,7 @@ class SetupFirstPartyWizardTests(NorwegianTestCase):
         self.assertEqual(fresh.settings_data, {})
         self.assertEqual(fresh.password_hash, "")
 
-        self.assertEqual(self.client.post(reverse("setup_party", args=[self.setup.pk])).status_code, 302)
-        direct = PartyDraft.objects.latest("created_at")
+        direct = self.opened(self.client.post(reverse("setup_party", args=[self.setup.pk])))
         self.assertNotEqual(direct.pk, fresh.pk)
         self.assertEqual((direct.setup_id, direct.step), (self.setup.pk, 3))
         self.assertEqual(direct.settings_data, {})

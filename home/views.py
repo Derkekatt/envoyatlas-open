@@ -12,11 +12,12 @@ from django.http import HttpResponseBadRequest, JsonResponse
 from django.utils import timezone
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-from django.views.decorators.gzip import gzip_page
 from django.views.decorators.http import require_POST, require_http_methods
 from django.views.decorators.cache import never_cache
 from django.conf import settings
 
+from .access import limits_new_content
+from .compression import compressed_page
 from .desktop_versions import enabled as desktop_versions_enabled
 from .image_import import MAX_IMAGE_BYTES, ImageImportError, analyze_image, build_topology
 from .models import MapImportDraft, MapTemplate
@@ -55,6 +56,7 @@ def home(request):
 
 @never_cache
 @login_required
+@compressed_page
 def workshop(request):
 	from .catalog import catalog_context
 	context = catalog_context(request, "map")
@@ -66,6 +68,7 @@ def workshop(request):
 
 @login_required
 @require_http_methods(["GET", "POST"])
+@limits_new_content("workshop")
 def create_map(request):
 	if request.method == "GET":
 		return redirect("workshop")
@@ -131,9 +134,7 @@ def map_rename(request, map_id):
 	return redirect("map_editor", map_id=map_id)
 
 
-# Detailed maps make this page large. Django's gzip adds random padding against
-# BREACH-style attacks; the CSRF token in the page is also masked per request.
-@gzip_page
+@compressed_page
 def map_editor(request, map_id):
 	map_template = get_object_or_404(MapTemplate, id=map_id)
 	regions = map_template.map_data.get("regions", [])

@@ -13,7 +13,12 @@ def build_database_settings(environment, base_dir, *, debug):
         path = environment.get("DJANGO_SQLITE_PATH", "").strip()
         if path and not Path(path).is_absolute():
             raise ImproperlyConfigured("DJANGO_SQLITE_PATH må være en absolutt sti.")
-        return {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": Path(path) if path else Path(base_dir) / "db.sqlite3"}}
+        # Saves that meet each other wait their turn (29 December 2026). SQLite's
+        # ordinary transaction asks to write only when it gets that far, and is
+        # refused at once if another one was first («database is locked»), however
+        # long the waiting time is.
+        return {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": Path(path) if path else Path(base_dir) / "db.sqlite3",
+                            "OPTIONS": {"timeout": 20, "transaction_mode": "IMMEDIATE"}}}
     if engine != "postgresql":
         raise ImproperlyConfigured("DJANGO_DATABASE_ENGINE må være sqlite eller postgresql.")
 

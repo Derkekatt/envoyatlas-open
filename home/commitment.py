@@ -40,7 +40,9 @@ def commitment_history(user, limit=10):
     from .commitment_models import CommitmentRecord
     from .play_screen import display_phase, phase_label
     rows = []
-    for record in CommitmentRecord.objects.filter(user=user).select_related("party").order_by("-id")[:limit]:
+    records = CommitmentRecord.objects.filter(user=user).select_related("party").only(
+        "phase", "party_name", "change", "score", "reason", "created_at", "party__name", "party__start_year")  # Never the maps.
+    for record in records.order_by("-id")[:limit]:
         phase = display_phase(record.party, record.phase) if record.party else record.phase
         rows.append({"party": record.party.name if record.party else (record.party_name or gettext('Slettet parti')),
                      "round": phase_label(phase) if phase else "", "change": record.change, "score": record.score,

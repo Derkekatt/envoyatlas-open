@@ -3,13 +3,13 @@ from django.utils.translation import gettext, gettext_lazy
 from collections import OrderedDict
 import threading
 from django.core.paginator import Paginator
-from django.db.models import Count, F, IntegerField, Q, Value
+from django.db.models import Count, Exists, F, IntegerField, OuterRef, Q, Subquery, Value
 from django.db.models.fields.json import KeyTransform
 from django.db.models.functions import Cast, Coalesce, NullIf
 from django.urls import reverse
 
 from .catalog import JsonArrayLength, _url, catalog_filters
-from .models import Party, PartyDraft
+from .models import Party, PartyDraft, PartyParticipant
 from .party_timing import duration_labels, phase_duration
 from .profiles import party_is_anonymous, public_profile
 
@@ -79,8 +79,8 @@ def _decorate(request, party, *, spectator_only=False):
     if party_is_anonymous(party):
         party.catalog_owner = gettext('Skjult arrangør')
     party.catalog_own = own
-    party.player_count, party.filled_count = party._players, party._participants
-    party.free_count = max(0, party._players - party._participants)
+    party.player_count, party.filled_count = len(party.setup_snapshot.get("nations", [])), party._participants
+    party.free_count = max(0, party.player_count - party.filled_count)
     party.catalog_duration = max(1, int(phase_duration(party, "Movement").total_seconds()) // 60)
     party.catalog_duration_label = duration_labels(party)["movement"]
     # A running game with a country waiting for a substitute (home/substitutes.py).
@@ -127,8 +127,6 @@ def _decorate(request, party, *, spectator_only=False):
 
 
 def party_catalog_context(request, *, spectator_only=False, mine_only=False):
-    from django.db.models import Exists, OuterRef
-    from .models import PartyParticipant
     own = Q(owner=request.user) | Q(_member=True) if request.user.is_authenticated else Q(pk__in=[])
     public = Q(public_spectators=True, access="open") & ~Q(status="cancelled")
     # Discord games take players from their own server only, so they are not
@@ -138,13 +136,14 @@ def party_catalog_context(request, *, spectator_only=False, mine_only=False):
     from .substitutes import seeking_q
     seeking = seeking_q() & Q(access="open")
     accessible = public if spectator_only or not request.user.is_authenticated else own | public | open_seats | seeking
-    member = Exists(PartyParticipant.objects.filter(party_id=OuterRef("pk"), user=request.user)) if request.user.is_authenticated else Value(False)
-    # The drawn map (up to several megabytes a game) is only read the first
-    # time a card is made, see party_thumbnail.
-    query = Party.objects.defer("geometry_snapshot").annotate(_member=member).filter(accessible, is_test=False).distinct().select_related("owner__public_profile").annotate(
-        _participants=Count("participants", distinct=True),
-        _players=Coalesce(JsonArrayLength(KeyTransform("nations", "setup_snapshot")), Value(0)),
-        _regions=Coalesce(JsonArrayLength(KeyTransform("regions", "map_snapshot")), Value(0)),
+    seats = PartyParticipant.objects.filter(party=OuterRef("pk"))
+    counted = {"_member": Exists(seats.filter(user=request.user)) if request.user.is_authenticated else Value(False),
+               "_participants": Coalesce(Subquery(seats.order_by().values("party").annotate(count=Count("pk")).values("count")), Value(0))}
+    # Every game on the site goes through this query, a few times for each
+    # page. So it only finds out which games to show, and never opens a map or
+    # a setup unless somebody sorts or filters by what is in it. ``cards``
+    # below then reads the few games on the page.
+    query = Party.objects.annotate(**counted).filter(accessible, is_test=False).annotate(
         _publisher=Coalesce(NullIf(F("owner__public_profile__display_name"), Value("")), F("owner__username")),
         _minutes=Coalesce(Cast(F("rules__timers__movement"), IntegerField()) / Value(60), F("movement_days") * Value(1440)))
     if mine_only:
@@ -155,6 +154,17 @@ def party_catalog_context(request, *, spectator_only=False, mine_only=False):
         filters["status"] = ""
     if mine_only:
         filters["category"] = "mine"
+    order = {"participants": "-_participants", "players_desc": "-_players", "players_asc": "_players",
+             "regions_desc": "-_regions", "regions_asc": "_regions", "phase_asc": "_minutes", "phase_desc": "-_minutes",
+             "deadline": "registration_deadline", "updated": "-updated_at", "name": "name"}
+    sort = request.GET.get("sort", "updated" if mine_only else "participants")
+    if sort not in order:
+        sort = "participants"
+    free = request.GET.get("free") == "yes"
+    if "_players" in order[sort] or filters["players"] != "" or free:
+        query = query.annotate(_players=Coalesce(JsonArrayLength(KeyTransform("nations", "setup_snapshot")), Value(0)))
+    if "_regions" in order[sort] or any(filters[key] != "" for key in ("regions", "min_regions", "max_regions")):
+        query = query.annotate(_regions=Coalesce(JsonArrayLength(KeyTransform("regions", "map_snapshot")), Value(0)))
     anonymous = Q()
     for key in ANONYMOUS_KEYS:
         anonymous |= Q(**{"rules__" + key: True}) | Q(**{"rules__privacy__" + key: True})
@@ -172,7 +182,6 @@ def party_catalog_context(request, *, spectator_only=False, mine_only=False):
     for key, expression in (("players", "_players"), ("regions", "_regions"), ("min_regions", "_regions__gte"), ("max_regions", "_regions__lte")):
         if filters[key] != "":
             query = query.filter(**{expression: filters[key]})
-    free = request.GET.get("free") == "yes"
     spectators = request.GET.get("spectators", "")
     minimum = request.GET.get("min_participants", "")
     max_minutes = request.GET.get("max_minutes", "")
@@ -193,12 +202,6 @@ def party_catalog_context(request, *, spectator_only=False, mine_only=False):
             setting_active.append({"label": str(label), "value": str(chosen[1])})
         setting_filters.append({"name": key, "label": str(label), "selected": selected if chosen else "",
                                 "options": [{"value": value, "label": str(text)} for value, text, _condition in options]})
-    order = {"participants": "-_participants", "players_desc": "-_players", "players_asc": "_players",
-             "regions_desc": "-_regions", "regions_asc": "_regions", "phase_asc": "_minutes", "phase_desc": "-_minutes",
-             "deadline": "registration_deadline", "updated": "-updated_at", "name": "name"}
-    sort = request.GET.get("sort", "updated" if mine_only else "participants")
-    if sort not in order:
-        sort = "participants"
     groups = [("mine", gettext('Mine partier'), own, ""),
               ("published", gettext('Publiserte partier'), ~own, "")]
     if mine_only:
@@ -210,21 +213,29 @@ def party_catalog_context(request, *, spectator_only=False, mine_only=False):
                    gettext('Avsluttede og avlyste partier.'))]
     if filters["category"]:
         query = query.filter(own if filters["category"] == "mine" else ~own)
-    sections, shown = [], []
+    sections = []
     for key, title, condition, description in groups:
         if filters["category"] and not mine_only and key != filters["category"]:
             continue
-        rows = query.filter(condition).order_by(order[sort], "name", "pk")
-        count = rows.count()
+        rows = query.filter(condition).order_by(order[sort], "name", "pk").values_list("pk", flat=True)
+        paginator = Paginator(rows, 12)
+        count = paginator.count
         page_key = "page_" + key
-        page = Paginator(rows, 12).get_page(request.GET.get(page_key, 1)) if mine_only or page_key in request.GET else None
-        items = [_decorate(request, party, spectator_only=spectator_only) for party in (page.object_list if page else rows[:6])]
-        shown.extend(items)
+        page = paginator.get_page(request.GET.get(page_key, 1)) if mine_only or page_key in request.GET else None
+        items = list(page.object_list if page else rows[:6]) if count else []
         sections.append({"key": key, "title": title, "description": description, "items": items, "count": count, "page": page,
             "more_url": _url(request, **{page_key: 1}) + "#catalog-" + key if count > 6 and page is None else "",
             "previous_url": _url(request, **{page_key: page.previous_page_number()}) + "#catalog-" + key if page and page.has_previous() else "",
             "next_url": _url(request, **{page_key: page.next_page_number()}) + "#catalog-" + key if page and page.has_next() else ""})
-    popular = [] if mine_only else [_decorate(request, party, spectator_only=spectator_only) for party in query.filter(status__in=["waiting", "running"]).order_by("-_participants", "name", "pk")[:6]]
+    popular = [] if mine_only else list(query.filter(status__in=ACTIVE_STATUSES).order_by("-_participants", "name", "pk").values_list("pk", flat=True)[:6])
+    # The drawn map (up to several megabytes a game) is only read the first
+    # time a card is made, see party_thumbnail.
+    games = Party.objects.defer("geometry_snapshot").select_related("owner__public_profile").annotate(**counted).in_bulk(
+        {pk for chosen in (popular, *(section["items"] for section in sections)) for pk in chosen})
+    cards = {pk: _decorate(request, party, spectator_only=spectator_only) for pk, party in games.items()}
+    for section in sections:
+        section["items"] = [cards[pk] for pk in section["items"] if pk in cards]
+    popular = [cards[pk] for pk in popular if pk in cards]
     names = {"q": gettext('Søk'), "creator": gettext('Arrangør'), "category": gettext('Kategori'), "status": gettext('Status'), "players": gettext('Spillbare land'), "regions": gettext('Regioner'), "min_regions": gettext('Minst regioner'), "max_regions": gettext('Høyst regioner')}
     display_values = {"status": {"all": gettext('Alle statuser'), "waiting": gettext('Venter på spillere'),
         "running": gettext('Pågående'), "finished": gettext('Avsluttet'), "cancelled": gettext('Avlyst')},
@@ -239,12 +250,12 @@ def party_catalog_context(request, *, spectator_only=False, mine_only=False):
                 "page_official", "page_mine", "page_published", "page_active", "page_previous"]:
         clear.pop(key, None)
     context = {"catalog_kind": "party", "catalog_sections": sections, "catalog_popular": popular,
-        "catalog_total": query.count(), "catalog_active_filters": active,
+        "catalog_total": sum(section["count"] for section in sections), "catalog_active_filters": active,
         "catalog_clear_url": request.path + ("?" + clear.urlencode() if clear else ""),
         "catalog_sort_options": [{"value": key, "label": label} for key, label in SORTS],
         "catalog_sort": sort, "catalog_free": free, "catalog_spectators": spectators,
         "catalog_min_participants": minimum, "catalog_max_minutes": max_minutes,
-        "catalog_query": filters["q"], "parties": shown, "spectator_only": spectator_only,
+        "catalog_query": filters["q"], "parties": [party for section in sections for party in section["items"]], "spectator_only": spectator_only,
         "catalog_mine_only": mine_only, "own_only": mine_only,
         "catalog_setting_filters": setting_filters, "catalog_settings_active": bool(setting_active)}
     context.update({"catalog_" + key: value for key, value in filters.items() if key != "sort"})

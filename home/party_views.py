@@ -17,6 +17,7 @@ from django.views.decorators.http import require_GET, require_POST
 
 from .models import Party, PartyDraft, StartSetup
 from .party_forms import AdaptSetupForm, JoinPartyForm, MapChoiceForm, PartySettingsForm, SetupChoiceForm
+from .compression import compressed_page
 from . import party_service
 from .party_results import game_map_data, result_context
 from .party_rules import start_triggers
@@ -158,6 +159,7 @@ def party_menu(request):
 
 
 @login_required
+@compressed_page
 def party_mine(request):
     from .party_catalog import party_catalog_context
     return render(request, "home/party_list.html", {"mode": "mine", "title": gettext('Mine partier'),
@@ -165,6 +167,7 @@ def party_mine(request):
 
 
 @login_required
+@compressed_page
 def party_find(request):
     from .party_catalog import party_catalog_context
     return render(request, "home/party_list.html", {"mode": "find", "title": gettext('Finn parti'), **party_catalog_context(request)})
@@ -302,6 +305,7 @@ def _wizard_context(request, draft, step, form=None):
 
 
 @login_required
+@compressed_page
 @serialize_draft
 def party_wizard(request, draft_id):
     draft = get_object_or_404(PartyDraft.objects.select_related("map_template", "setup"), pk=draft_id, owner=request.user)
@@ -668,6 +672,7 @@ def _adapt_form(party, data=None):
 
 
 @login_required
+@compressed_page
 def party_lobby(request, party_id):
     party = get_object_or_404(Party.objects.select_related("owner"), pk=party_id, is_test=False)
     # The party URL is the normal entry point. Its information page remains

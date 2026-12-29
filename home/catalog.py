@@ -3,15 +3,16 @@ from django.utils.translation import gettext, gettext_lazy
 from copy import deepcopy
 
 from django.core.paginator import Paginator
-from django.db.models import (BooleanField, Case, CharField, Count, Exists, F, Func, IntegerField,
-                              JSONField, Max, OuterRef, Q, Subquery, Value, When)
-from django.db.models.fields.json import KeyTextTransform, KeyTransform
-from django.db.models.functions import Cast, Coalesce, NullIf, Replace
+from django.db.models import (BooleanField, Case, CharField, Count, Exists, F, IntegerField,
+                              JSONField, OuterRef, Q, Subquery, Value, When)
+from django.db.models.fields.json import KeyTransform
+from django.db.models.functions import Cast, Coalesce, NullIf
 from django.urls import reverse
 from django.utils.dateparse import parse_datetime
 
+from .catalog_facts import JsonArrayLength, Seen, each_row, facts_of, usage  # noqa: F401 (JsonArrayLength: party_catalog)
 from .map_access import available_maps, can_edit_map, local_workshop
-from .models import MapTemplate, MapVersion, Party, StartSetup
+from .models import MapTemplate, MapVersion, StartSetup
 from .catalog_models import CatalogReaction
 
 
@@ -19,14 +20,6 @@ from .catalog_models import CatalogReaction
 # needs them: it shows a name and a stored preview.
 MAP_JSON = ("map_data", "geometry_data", "published_data", "editor_state")
 SETUP_JSON = ("map_rules", "map_geometry", "published_data", "setup_data")
-
-
-class JsonArrayLength(Func):
-    function = "JSON_ARRAY_LENGTH"
-    output_field = IntegerField()
-
-    def as_postgresql(self, compiler, connection, **extra_context):
-        return self.as_sql(compiler, connection, function="JSONB_ARRAY_LENGTH", **extra_context)
 
 
 def _with_source_maps(setups):
@@ -61,28 +54,26 @@ def setup_choices(user):
     if not user.is_authenticated:
         from .moderation_service import public_content_queryset
         query = _with_source_maps(public_content_queryset(StartSetup.objects.filter(is_builtin=True, archived_at__isnull=True), "setup"))
-    return query.defer(*SETUP_JSON).annotate(_name=_text("name", user)).order_by("-is_builtin", "_name", "pk")
+    return query.defer(*SETUP_JSON).annotate(_name=Seen("setup", query, user).text("name")).order_by("-is_builtin", "_name", "pk")
 
 
 def with_country_count(user, setups):
-    return setups.alias(_data=_effective("setup_data", user)).annotate(
-        _players=Coalesce(JsonArrayLength(KeyTransform("nations", "_data")), Value(0)))
+    return setups.annotate(_players=Seen("setup", setups, user).number("players"))
 
 
 def chosen_setup(user, setups, setup_id):
-    """One of ``setup_choices`` with its countries, still without the map.
-
-    ``_published_at`` gives the same content stamp as in the catalogue, so the
-    two share one stored preview.
-    """
-    return setups.annotate(_published_at=KeyTextTransform("published_at", "published_data"), _description=_text("description", user),
-                           _setup_data=_effective("setup_data", user)).filter(pk=setup_id).first()
+    """One of ``setup_choices`` with its countries, still without the map."""
+    if setup_id is None:
+        return None
+    return setups.annotate(_setup_data=_effective("setup_data", user)).filter(pk=setup_id).first()
 
 
 def published_setup(setup):
-    return deepcopy(setup.published_data or {"name": setup.name, "description": setup.description,
+    data = setup.published_data or {"name": setup.name, "description": setup.description,
         "map_name": setup.map_name, "map_rules": setup.map_rules, "map_geometry": setup.map_geometry,
-        "setup_data": setup.setup_data, "revision": setup.revision})
+        "setup_data": setup.setup_data, "revision": setup.revision}
+    # The drawn map is large and nobody changes it in place: shared, not copied.
+    return {key: value if key == "map_geometry" else deepcopy(value) for key, value in data.items()}
 
 
 def owns_setup(user, setup):
@@ -122,20 +113,12 @@ def copy_attribution(source):
             "source_id": str(source.pk)} if source.owner_id else {}
 
 
-def _normal_id(expression):
-    return Replace(Cast(expression, CharField()), Value("-"), Value(""))
-
-
-def _effective(field, user, *, public_key=None):
-    public = Coalesce(KeyTransform(public_key or field, "published_data"), F(field), output_field=JSONField())
+def _effective(field, user):
+    """The owner's own value, or the published one. Opens the publication: for one row, not for a list."""
+    public = Coalesce(KeyTransform(field, "published_data"), F(field), output_field=JSONField())
     if user.is_authenticated:
         return Case(When(Q(owner_id=user.pk) & Q(is_builtin=False), then=F(field)), default=public, output_field=JSONField())
     return public
-
-
-def _text(field, user):
-    public = Coalesce(KeyTextTransform(field, "published_data"), F(field), output_field=CharField())
-    return Case(When(Q(owner_id=user.pk) & Q(is_builtin=False), then=F(field)), default=public, output_field=CharField()) if user.is_authenticated else public
 
 
 def _newest_finished(map_field):
@@ -143,60 +126,62 @@ def _newest_finished(map_field):
                     output_field=IntegerField())
 
 
-def catalog_queryset(request, kind, *, section_scope=None, apply_filters=True):
-    """No geometry is decoded here; all discovery and slicing remain SQL."""
-    if kind not in {"map", "setup"}:
-        raise ValueError(gettext('Ukjent katalogtype.'))
+def _accessible(request, kind, *, section_scope=None, archived=False):
+    """What this person may see at all, before any search."""
     user = request.user
-    archived = apply_filters and request.GET.get("status") == "archived"
     if archived:
         model = MapTemplate if kind == "map" else StartSetup
         query = model.objects.filter(owner=user, archived_at__isnull=False) if user.is_authenticated else model.objects.none()
     else:
         query = available_maps(request) if kind == "map" else available_setups(user)
-    if section_scope is not None:
-        if isinstance(section_scope, dict):
-            query = query.filter(**section_scope)
-        elif isinstance(section_scope, Q):
-            query = query.filter(section_scope)
-        else:
-            query = query.filter(pk__in=section_scope.values("pk"))
-    usage = Party.objects.filter(is_test=False, started_at__isnull=False).annotate(
-        _used_target=_normal_id(KeyTextTransform("id", "map_snapshot" if kind == "map" else "setup_rules")))
-    usage = usage.filter(_used_target=_normal_id(OuterRef("pk"))).order_by().values("_used_target").annotate(
-        n=Count("pk", distinct=True)).values("n")
+    if isinstance(section_scope, dict):
+        return query.filter(**section_scope)
+    if isinstance(section_scope, Q):
+        return query.filter(section_scope)
+    return query if section_scope is None else query.filter(pk__in=section_scope.values("pk"))
+
+
+def catalog_queryset(request, kind, *, section_scope=None, seen=None):
+    """No map is opened here; all discovery and slicing remain SQL.
+
+    The heavy JSON stays in the database: cards use stored previews, and the few
+    words a list needs about each map come from ``catalog_facts``. ``seen`` is
+    for a caller that already has them.
+    """
+    if kind not in {"map", "setup"}:
+        raise ValueError(gettext('Ukjent katalogtype.'))
+    user, filters = request.user, catalog_filters(request, kind)
+    archived = filters["status"] == "archived"
+    query = _accessible(request, kind, section_scope=section_scope, archived=archived)
+    if seen is None or archived:
+        seen = Seen(kind, query, user)
+    uses = {pk: count for pk, count in usage(kind).items() if pk in seen.rows} if seen.rows else {}
     reactions = CatalogReaction.objects.filter(kind=kind, target_id=OuterRef("pk"))
     likes = reactions.filter(liked=True).order_by().values("target_id").annotate(n=Count("pk")).values("n")
-    # Heavy map JSON stays in the database; cards use stored previews instead.
-    query = query.defer(*(MAP_JSON if kind == "map" else SETUP_JSON)).annotate(_published_at=KeyTextTransform("published_at", "published_data"))
-    query = query.select_related("owner__public_profile").annotate(
-        _name=_text("name", user), _description=_text("description", user),
-        _publisher=Coalesce(NullIf(F("owner__public_profile__display_name"), Value("")), F("owner__username"), Value(gettext('Eldre lokalt kart'))),
-        _usage=Coalesce(Subquery(usage, output_field=IntegerField()), Value(0)),
+    query = query.defer(*(MAP_JSON if kind == "map" else SETUP_JSON)).select_related("owner__public_profile").alias(
+        _description=seen.text("description"),
+        _publisher=Coalesce(NullIf(F("owner__public_profile__display_name"), Value("")), F("owner__username"), Value(gettext('Eldre lokalt kart')))).annotate(
+        _name=seen.text("name"),
+        _usage=each_row(uses, Value(0), IntegerField()),
         _likes=Coalesce(Subquery(likes, output_field=IntegerField()), Value(0)),
         _liked=Exists(reactions.filter(user=user, liked=True)) if user.is_authenticated else Value(False, output_field=BooleanField()),
-        _favorite=Exists(reactions.filter(user=user, favorite=True)) if user.is_authenticated else Value(False, output_field=BooleanField()),
-        _published=Coalesce(KeyTextTransform("published_at", "published_data"), Cast(F("created_at"), CharField()), output_field=CharField()))
-    own_updated = Cast(F("updated_at"), CharField())
-    query = query.annotate(_updated=(Case(When(Q(owner_id=user.pk) & Q(is_builtin=False), then=own_updated),
-        default=F("_published"), output_field=CharField()) if user.is_authenticated else F("_published")))
+        _favorite=Exists(reactions.filter(user=user, favorite=True)) if user.is_authenticated else Value(False, output_field=BooleanField()))
     if kind == "map":
-        query = query.alias(_data=_effective("map_data", user))
-        query = query.annotate(_regions=Coalesce(JsonArrayLength(KeyTransform("regions", "_data")), Value(0)),
-            _approved=Exists(MapVersion.objects.filter(map_template_id=OuterRef("pk"))),
-            _public_version=KeyTextTransform("version", KeyTransform("map_data", "published_data")),
-            _finished_version=_newest_finished("pk"))
+        query = query.annotate(_approved=Exists(MapVersion.objects.filter(map_template_id=OuterRef("pk"))),
+                               _finished_version=_newest_finished("pk"))
     else:
-        query = query.alias(_data=_effective("setup_data", user), _rules=_effective("map_rules", user))
-        query = query.annotate(_regions=Coalesce(JsonArrayLength(KeyTransform("regions", "_rules")), Value(0)),
-            _players=Coalesce(JsonArrayLength(KeyTransform("nations", "_data")), Value(0)),
-            _public_version=KeyTextTransform("revision", "published_data"),
-            # Only for your own map: another creator's unpublished version is private.
-            _finished_version=(Case(When(map_template__owner_id=user.pk, then=_newest_finished("map_template_id")),
-                output_field=IntegerField()) if user.is_authenticated else Value(None, output_field=IntegerField())))
-    if not apply_filters:
-        return query
-    filters = catalog_filters(request, kind)
+        # Only for your own map: another creator's unpublished version is private.
+        query = query.annotate(_finished_version=(Case(When(map_template__owner_id=user.pk, then=_newest_finished("map_template_id")),
+            output_field=IntegerField()) if user.is_authenticated else Value(None, output_field=IntegerField())))
+    # What only some searches and sort orders need.
+    if filters["sort"].startswith("regions_") or any(filters[key] != "" for key in ("regions", "min_regions", "max_regions")):
+        query = query.alias(_regions=seen.number("regions"))
+    if filters["sort"].startswith("players_") or filters["players"] != "":
+        query = query.alias(_players=seen.number("players"))
+    if filters["sort"] in {"published", "updated"}:
+        query = query.alias(_published=seen.published_at(Cast(F("created_at"), CharField())))
+        query = query.alias(_updated=Case(When(Q(owner_id=user.pk) & Q(is_builtin=False), then=Cast(F("updated_at"), CharField())),
+            default=F("_published"), output_field=CharField()) if user.is_authenticated else F("_published"))
     if filters["category"]:
         predicate = next(group[2] for group in catalog_groups(request, kind) if group[0] == filters["category"])
         query = query.filter(predicate)
@@ -245,10 +230,9 @@ def catalog_filters(request, kind):
     return filters
 
 
-def region_range_context(query, filters):
+def region_range_context(seen, filters):
     """Slider limits come only from accessible content, before its search filter."""
-    ceiling = max(2, query.aggregate(value=Max("_regions"))["value"] or 2,
-                  filters["min_regions"] or 0, filters["max_regions"] or 0)
+    ceiling = max(2, *seen.numbers("regions").values(), filters["min_regions"] or 0, filters["max_regions"] or 0)
     return {"catalog_region_limit": ceiling, "catalog_region_from": filters["min_regions"] or 1,
             "catalog_region_to": filters["max_regions"] or ceiling,
             "catalog_region_active": filters["min_regions"] != "" or filters["max_regions"] != ""}
@@ -381,12 +365,17 @@ def prefetch_card_data(request, kind, items):
 
 def decorate_catalog_item(request, kind, item, *, preview=True, cached=None):
     own, _ = _card_scope(request, item)
-    deferred = item.get_deferred_fields()
-    public = item.published_data if not own and "published_data" not in deferred else {}
-    item.catalog_name = getattr(item, "_name", None) or public.get("name", item.name)
-    item.catalog_description = getattr(item, "_description", None)
-    if item.catalog_description is None:
-        item.catalog_description = public.get("description", item.description)
+    public = {}
+    if "published_data" in item.get_deferred_fields():
+        # From a list: the whole publication must stay in the database.
+        facts = facts_of(kind, [(item.pk, item.updated_at)]).get(item.pk, {})
+        item._published_at, item._public_version = facts.get("published_at"), facts.get("public_version")
+        if not own:
+            public = {key: facts[key] for key in ("name", "description", "published_at") if facts.get(key) is not None}
+    elif not own:
+        public = item.published_data
+    item.catalog_name = public.get("name", item.name)
+    item.catalog_description = public.get("description", item.description)
     item.catalog_owner = public_name(item.owner) if item.owner_id else gettext('Eldre lokalt kart')
     item.catalog_creator = item.attribution.get("creator", "") if isinstance(item.attribution, dict) else ""
     item.catalog_own = own
@@ -399,8 +388,7 @@ def decorate_catalog_item(request, kind, item, *, preview=True, cached=None):
     item.catalog_may_official = bool(request.user.is_authenticated and request.user.is_active and
         request.user.is_superuser and item.archived_at is None and
         (item.owner_id == request.user.pk or item.is_shared or item.is_builtin))
-    published_at = getattr(item, "_published_at", None) if hasattr(item, "_published_at") else public.get("published_at", "")
-    item.catalog_published_at = parse_datetime(published_at or "") if not own else None
+    item.catalog_published_at = parse_datetime(public.get("published_at") or "") if not own else None
     item.catalog_updated_at = item.updated_at if own else item.catalog_published_at
     card = catalog_card_data(kind, item, own, cached=cached)
     item.catalog_preview = card.get("preview") if preview else None
@@ -470,7 +458,8 @@ def attach_missing(item):
 
 def catalog_context(request, kind, *, selector=None, section_scope=None):
     filters = catalog_filters(request, kind)
-    query = catalog_queryset(request, kind, section_scope=section_scope)
+    seen = Seen(kind, _accessible(request, kind, section_scope=section_scope), request.user)
+    query = catalog_queryset(request, kind, section_scope=section_scope, seen=seen)
     groups = catalog_groups(request, kind)
     sections = []
     selected_items = []
@@ -502,12 +491,14 @@ def catalog_context(request, kind, *, selector=None, section_scope=None):
     cards = prefetch_card_data(request, kind, popular)
     for item in popular:
         decorate_catalog_item(request, kind, item, cached=cards)
-    labels = {"q": gettext('Søk'), "creator": "Skaper/publisist", "status": gettext('Status'), "players": gettext('Spillbare land'), "regions": gettext('Regioner'),
+    labels = {"q": gettext('Søk'), "creator": gettext('Utgiver'), "status": gettext('Status'), "players": gettext('Spillbare land'), "regions": gettext('Regioner'),
         "min_regions": gettext('Minst regioner'), "max_regions": gettext('Høyst regioner'), "favorite": gettext('Mine favoritter'), "category": gettext('Kategori')}
-    active = [{"label": labels[key], "value": gettext('Ja') if key == "favorite" else value} for key, value in filters.items() if key in labels and value != "" and value is not False]
-    for item in active:
-        if item["label"] == "Kategori":
-            item["value"] = next(title for key, title, _ in groups if key == filters["category"])
+    # The address holds codes; show the words of the search form.
+    words = {"favorite": {True: gettext('Ja')}, "category": {key: title for key, title, _ in groups},
+             "status": {"official": gettext('Offisielle'), "published": gettext('Publiserte'), "shared": gettext('Publiserte'),
+                        "private": gettext('Private'), "archived": gettext('Mine arkiverte')}}
+    active = [{"label": labels[key], "value": words.get(key, {}).get(value, value)}
+              for key, value in filters.items() if key in labels and value != "" and value is not False]
     clear = request.GET.copy()
     for key in [*filters, "favorites", "page_official", "page_mine", "page_favorites", "page_published", "tab"]:
         clear.pop(key, None)
@@ -518,5 +509,5 @@ def catalog_context(request, kind, *, selector=None, section_scope=None):
         "catalog_archived": filters["status"] == "archived", "catalog_sort_options": [{"value": key, "label": label} for key, label in SORT_OPTIONS if kind == "setup" or not key.startswith("players_")]}
     context.update({"catalog_" + key: value for key, value in filters.items()})
     context["catalog_query"] = filters["q"]
-    context.update(region_range_context(catalog_queryset(request, kind, section_scope=section_scope, apply_filters=False), filters))
+    context.update(region_range_context(seen, filters))
     return context

@@ -13,6 +13,7 @@ from django.db.models import F
 from django.utils import timezone
 from django.utils.crypto import constant_time_compare, salted_hmac
 
+from .access import check_new_content
 from .models import Party, PartyDraft, PartyParticipant, StartSetup
 from .party_forms import PartySettingsForm
 from .setup_service import export_setup, validate_setup
@@ -254,6 +255,7 @@ def open_registration(draft_id, user):
         # cannot be initialized. Starting later still obtains a fresh position.
         from .engine_runtime import initialize_position
         initialize_position(board, rules)
+        check_new_content(user)
         party = Party.objects.create(owner=user,
             **{field: values[field] for field in SETTINGS_FIELDS},
             registration_deadline=values["registration_deadline"],
@@ -357,14 +359,18 @@ def leave_party(party_id, user):
         if party.status != "waiting":
             raise ValueError(gettext('Du kan bare forlate et parti som venter på start.'))
         participant = party.participants.filter(user=user).first()
-        if participant and participant.nation in party.start_selections:
+        if participant is None:
+            # The lock above counts as a change of the game. Somebody who is
+            # not in it must not make the organiser confirm the start again.
+            transaction.set_rollback(True)
+            return
+        if participant.nation in party.start_selections:
             party.start_selections = deepcopy(party.start_selections)
             party.start_selections.pop(participant.nation, None)
             party.save(update_fields=["start_selections", "updated_at"])
-        if participant:
-            from .chat_service import revoke_party_memberships
-            revoke_party_memberships(party, user)
-            participant.delete()
+        from .chat_service import revoke_party_memberships
+        revoke_party_memberships(party, user)
+        participant.delete()
 
 
 def update_settings(party_id, user, data):
@@ -753,7 +759,9 @@ def tick_auto_starts(*, now=None):
     import logging
     now = now or timezone.now()
     started, errors = 0, []
-    for party in Party.objects.filter(status="waiting", is_test=False).exclude(start_mode="manual"):
+    # Every ten seconds, for every waiting party: start_party reads the locked map itself.
+    waiting = Party.objects.filter(status="waiting", is_test=False).exclude(start_mode="manual")
+    for party in waiting.defer("map_snapshot", "geometry_snapshot"):
         try:
             if "full" not in start_triggers(party) and party.registration_deadline > now:
                 continue

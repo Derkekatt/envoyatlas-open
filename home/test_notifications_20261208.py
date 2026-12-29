@@ -17,7 +17,7 @@ from django.utils import timezone
 from . import notifications
 from . import social_service as social
 from . import test_parties as fixtures
-from .account_models import AccountSecurity
+from .account_models import AccountRateLimit, AccountSecurity
 from .chat_service import act, overview
 from .gameplay import phase_key
 from .gameplay_models import PartyOrder, PhaseRecord
@@ -197,6 +197,56 @@ class DeliveryTests(Fixture):
         notifications.deliver(timezone.now())
         self.assertEqual(mail.outbox, [])
         self.assertEqual(set(Notification.objects.values_list("email_status", flat=True)), {"off"})
+
+    def test_emails_over_the_hourly_limit_wait_for_the_next_hour(self):
+        # A game with a hundred countries uses up the hour when it starts.
+        self.running()
+        for user, end in ((self.alice, "a"), (self.bob, "b")):
+            PushSubscription.objects.create(user=user, endpoint=ENDPOINT + end, p256dh=device_keys()[0], auth=device_keys()[1])
+        notifications.detect_party_events(timezone.now())
+        now = timezone.now()
+        with override_settings(NOTIFICATION_EMAILS_PER_HOUR=1), patch("home.web_push.send", return_value=201) as push:
+            notifications.deliver(now)
+            self.assertEqual((len(mail.outbox), push.call_count), (1, 2))
+            waiting = Notification.objects.get(email_status="waiting")
+            self.assertEqual((waiting.processed_at, waiting.push_status), (None, "sent"))
+            notifications.deliver(now + timedelta(minutes=30))
+            self.assertEqual(len(mail.outbox), 1)
+            AccountRateLimit.objects.update(reset_at=now)  # the hour is over
+            notifications.deliver(now + timedelta(minutes=61))
+        # Everyone got one e-mail, and nobody a second push message.
+        self.assertEqual(sorted(item.to[0] for item in mail.outbox), ["alice@example.test", "bob@example.test"])
+        self.assertEqual(push.call_count, 2)
+        waiting.refresh_from_db()
+        self.assertEqual((waiting.email_status, waiting.push_status), ("sent", "sent"))
+        self.assertIsNotNone(waiting.processed_at)
+
+    def test_an_email_that_never_gets_room_is_given_up_after_six_hours(self):
+        self.running()
+        notifications.detect_party_events(timezone.now())
+        now = timezone.now()
+        with patch("home.account_security.consume_limit", return_value=False):
+            notifications.deliver(now)
+            self.assertEqual(set(Notification.objects.values_list("email_status", "processed_at")), {("waiting", None)})
+            notifications.deliver(now + timedelta(hours=7))
+        self.assertEqual(set(Notification.objects.values_list("email_status", flat=True)), {"limited"})
+        self.assertFalse(Notification.objects.filter(processed_at__isnull=True).exists())
+        self.assertEqual(mail.outbox, [])
+
+    def test_a_reminder_that_waited_is_dropped_when_the_orders_have_come(self):
+        party = self.running()
+        key = phase_key(party)
+        mine = [province for province, unit in party.position_data["units"].items() if unit["nation"] == "country0"]
+        row = notifications.enqueue(self.alice, "deadline", "waited", party=party,
+                                    data={"phase_key": key, "given": 0, "needed": len(mine)})
+        self.assertTrue(notifications.still_relevant(row))
+        for province in mine:
+            PartyOrder.objects.create(party=party, phase_key=key, province=province, nation="country0",
+                                      order={"kind": "hold", "from": province}, submitted_by=self.alice)
+        self.assertFalse(notifications.still_relevant(row))
+        PartyOrder.objects.all().delete()
+        party.phase_meta = {**party.phase_meta, "readiness": {"phase_key": key, "nations": {"country0": "now"}}}
+        self.assertFalse(notifications.still_relevant(row))
 
     def test_withdrawn_devices_are_removed_and_failing_ones_counted(self):
         PushSubscription.objects.create(user=self.alice, endpoint=ENDPOINT, p256dh=device_keys()[0], auth=device_keys()[1])

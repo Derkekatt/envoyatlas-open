@@ -38,13 +38,14 @@ def deletion_blockers(user):
     blockers = []
     if user.is_staff or user.is_superuser:
         blockers.append({"text": gettext("Administrator- og moderatorkontoer kan ikke slettes her. Be en annen administrator om å fjerne tilgangen først."), "url": ""})
-    waiting = Party.objects.filter(is_test=False, status="waiting").filter(Q(owner=user) | Q(participants__user=user)).distinct()
+    # Only what the list shows: a whole game holds megabytes of map.
+    games = Party.objects.filter(is_test=False).only("name", "owner_id", "created_at")
+    waiting = games.filter(status="waiting").filter(Q(owner=user) | Q(participants__user=user)).distinct()
     for party in waiting.order_by("created_at"):
         text = (gettext("Avlys partiet «%(name)s», som du arrangerer.") if party.owner_id == user.pk
                 else gettext("Forlat partiet «%(name)s» før det starter."))
         blockers.append({"text": text % {"name": party.name}, "url": reverse("party_lobby", args=[party.pk])})
-    running = Party.objects.filter(is_test=False, status="running", participants__user=user,
-                                   participants__surrendered_at__isnull=True).distinct()
+    running = games.filter(status="running", participants__user=user, participants__surrendered_at__isnull=True).distinct()
     for party in running.order_by("created_at"):
         blockers.append({"text": gettext("Overgi deg i partiet «%(name)s», eller vent til det er ferdig.") % {"name": party.name},
                          "url": reverse("party_lobby", args=[party.pk])})
@@ -76,6 +77,7 @@ def _remove_or_archive(rows, now, image_names=None):
 @_retry_busy_write
 def delete_account(user):
     from .account_models import AccountSecurity, GoogleIdentity
+    from .catalog import MAP_JSON, SETUP_JSON
     from .catalog_models import CatalogReaction
     from .chat_models import ChatInvitation, ChatMembership, ChatSendQuota
     from .commitment_models import CommitmentRecord
@@ -123,15 +125,16 @@ def delete_account(user):
                      DiscordAccount.objects.filter(user=current)):
             rows.delete()
         # Games against the computer hold no other player's history.
-        Party.objects.filter(is_test=True, practice__user=current).delete()
+        Party.objects.filter(is_test=True, practice__user=current).defer("map_snapshot", "geometry_snapshot").delete()
         own_ids = [str(pk) for pk in (*MapTemplate.objects.filter(owner=current).values_list("pk", flat=True),
                                      *StartSetup.objects.filter(owner=current).values_list("pk", flat=True))]
-        # Setups first: they lock the maps they are built on.
-        _remove_or_archive(list(StartSetup.objects.filter(owner=current, is_builtin=False)), now)
-        _remove_or_archive(list(MapTemplate.objects.filter(owner=current, is_builtin=False)), now)
+        # Setups first: they lock the maps they are built on. The maps themselves
+        # are not read: somebody with many maps could not be deleted otherwise.
+        _remove_or_archive(list(StartSetup.objects.filter(owner=current, is_builtin=False).defer(*SETUP_JSON)), now)
+        _remove_or_archive(list(MapTemplate.objects.filter(owner=current, is_builtin=False).defer(*MAP_JSON)), now)
         # Other players' copies keep their content, but no longer name the creator.
-        for model_class in (MapTemplate, StartSetup):
-            for copy in model_class.objects.filter(attribution__source_id__in=own_ids):
+        for model_class, heavy in ((MapTemplate, MAP_JSON), (StartSetup, SETUP_JSON)):
+            for copy in model_class.objects.filter(attribution__source_id__in=own_ids).defer(*heavy):
                 copy.attribution = {**copy.attribution, "creator": ""}
                 copy.save(update_fields=["attribution", "updated_at"])
         current.username = DELETED_PREFIX + secrets.token_hex(8)

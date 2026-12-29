@@ -17,7 +17,7 @@ from django.urls import reverse
 
 from .models import MapImportDraft, MapTemplate, StartSetup
 from .map_source_storage import lock_source_map, remove_unused_source_after_commit
-from .access import login_for_action
+from .access import limits_new_content, login_for_action
 
 
 def local_workshop(request):
@@ -82,6 +82,7 @@ def editor_access(view):
 
 @login_for_action(lambda request, map_id: reverse("catalog_detail", kwargs={"kind": "map", "target_id": map_id}))
 @require_POST
+@limits_new_content("workshop")
 def map_copy(request, map_id):
     source = get_object_or_404(available_maps(request), id=map_id)
     with transaction.atomic():

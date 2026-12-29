@@ -14,7 +14,6 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
-from django.views.decorators.gzip import gzip_page
 from django.views.decorators.http import require_GET, require_POST
 from django.views.decorators.cache import never_cache
 
@@ -26,7 +25,8 @@ from .map_snapshots import snapshot_map
 from .map_symbols import geometry_analysis, render_geometry, svg_region_context, symbol_context, unique_border_path
 from .models import MapTemplate, MapVersion, Party, PartyDraft, StartSetup
 from .catalog import available_setups, catalog_context, copy_attribution, published_setup
-from .access import login_for_action
+from .access import check_new_content, limits_new_content, login_for_action
+from .compression import compressed_page
 from .setup_service import empty_setup, export_setup, publication_issues, setup_counts, setup_issues, suggested_start_units_mode, validate_setup
 
 
@@ -63,6 +63,7 @@ def _setup_map_context(setup, geometry):
 
 @never_cache
 @login_required
+@compressed_page
 @require_GET
 def setup_list(request):
     context = catalog_context(request, "setup")
@@ -109,6 +110,7 @@ def new_setup_name(user, map_name):
 
 
 @login_required
+@compressed_page
 def setup_create(request):
     maps = available_maps(request).prefetch_related("approved_versions")
     next_url = _safe_next(request)
@@ -164,6 +166,7 @@ def setup_create(request):
             # gets the map's name and can be renamed in the setup editor.
             name = name or new_setup_name(request.user, map_template.name)
             try:
+                check_new_content(request.user)
                 version = int(selected_version) if selected_version else None
                 if request.POST.get("action") == "complete" and request.POST.get("preview_map") != str(map_template.id):
                     raise ValueError(gettext('Du har valgt et annet kart. Kontroller det valgte kartet før du bekrefter.'))
@@ -220,7 +223,7 @@ def setup_create(request):
     return render(request, "home/setup_create.html", context)
 
 
-@gzip_page
+@compressed_page
 @login_required
 @require_GET
 def setup_editor(request, setup_id):
@@ -346,6 +349,7 @@ def _save_setup(request, setup_id, body):
 
 @login_for_action(lambda request, setup_id: reverse("catalog_detail", kwargs={"kind": "setup", "target_id": setup_id}))
 @require_POST
+@limits_new_content("setup_list")
 def setup_copy(request, setup_id):
     source = get_object_or_404(available_setups(request.user), id=setup_id)
     copy = copy_setup_for_user(request.user, source)
@@ -430,7 +434,7 @@ def _export_download(request, setup_id, page, make_zip, zip_name):
 
 @never_cache
 @login_required
-@gzip_page
+@compressed_page
 @require_GET
 def setup_5d(request, setup_id):
     """«Bruk i 5D Diplomacy»."""
@@ -462,7 +466,7 @@ def setup_5d_download(request, setup_id):
 
 @never_cache
 @login_required
-@gzip_page
+@compressed_page
 @require_GET
 def setup_diplomacygm(request, setup_id):
     """«Bruk i DiplomacyGM»."""

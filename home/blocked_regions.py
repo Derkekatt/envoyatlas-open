@@ -51,16 +51,16 @@ def prepare_blocked_regions(map_template, candidate, *, confirmation_token=""):
     The token covers the current map revision and every displayed conflict.
     A changed review cannot be approved by an earlier confirmation.
     """
+    from .catalog_facts import games_on_map
     from .connections import archive_blocked_connections
-    from .models import Party, StartSetup
+    from .models import StartSetup
     old = {region["id"]: region for region in map_template.map_data.get("regions", [])}
     pending = [region for region in candidate.get("regions", []) if region_settings(region)[0] == "blocked" and
                (region_settings(old.get(region["id"], region))[0] != "blocked" or region.get("supply_center") or region.get("coasts"))]
     if not pending:
         return candidate
     setups = list(StartSetup.objects.filter(map_template=map_template).order_by("id").values("name", "owner_id"))
-    party_count = sum(str(party.map_snapshot.get("id")) == str(map_template.map_data.get("id"))
-                      for party in Party.objects.only("map_snapshot"))
+    party_count = games_on_map(map_template.map_data.get("id"))
     state = candidate.get("connection_state", {})
     authored = state.get("authored_connections", [edge for edge in candidate.get("connections", [])
                                                 if not edge.get("geometry_generated") and not edge.get("manual_override")])

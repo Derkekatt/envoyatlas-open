@@ -23,3 +23,10 @@ class DependencySecurityFloorTests(SimpleTestCase):
         floor = re.search(r"(?m)^certifi>=(\d+)\.(\d+)\.(\d+)$", requirements)
         self.assertIsNotNone(floor)
         self.assertGreaterEqual(tuple(map(int, floor.groups())), (2026, 10, 18))
+
+    def test_indirect_sql_formatter_stays_above_the_known_vulnerable_versions(self):
+        # CVE-2026-112307, found by scripts/check_vulnerabilities.py on 28 December 2026.
+        requirements = (Path(settings.BASE_DIR) / "requirements.txt").read_text(encoding="utf-8")
+        floor = re.search(r"(?m)^sqlparse>=(\d+)\.(\d+)\.(\d+)$", requirements)
+        self.assertIsNotNone(floor)
+        self.assertGreaterEqual(tuple(map(int, floor.groups())), (0, 6, 1))

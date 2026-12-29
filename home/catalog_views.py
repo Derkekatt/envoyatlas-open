@@ -15,6 +15,7 @@ from django.views.decorators.cache import never_cache
 from .catalog import (available_setups, catalog_queryset, decorate_catalog_item)
 from .catalog_models import CatalogReaction
 from .map_access import available_maps
+from .compression import compressed_page
 from .models import MapTemplate, StartSetup
 from .moderation_views import administrator
 from .access import login_for_action
@@ -33,11 +34,12 @@ def _accessible(request, kind):
 
 @never_cache
 @login_required
+@compressed_page
 @require_GET
 def catalog_detail(request, kind, target_id):
     if kind not in {"map", "setup"}:
         raise Http404(gettext('Ukjent katalogtype.'))
-    item = get_object_or_404(catalog_queryset(request, kind), pk=target_id)
+    item = get_object_or_404(catalog_queryset(request, kind, section_scope={"pk": target_id}))
     decorate_catalog_item(request, kind, item)
     if kind == "setup" and item.catalog_own and item.archived_at is None and not item.catalog_ready:
         # Show what is missing before «Publiser» is tried, not after.

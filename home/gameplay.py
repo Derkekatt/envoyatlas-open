@@ -171,7 +171,8 @@ def set_ready(party_id, user, nation, expected_phase, *, ready=True, test_admin=
 def lock_party(party_id):
     if not Party.objects.filter(pk=party_id).update(admission_revision=F("admission_revision") + 1):
         raise ValueError(gettext('Partiet finnes ikke.'))
-    return Party.objects.get(pk=party_id)
+    # The rules use map_snapshot. The drawn map is only read if someone asks for it.
+    return Party.objects.defer("geometry_snapshot").get(pk=party_id)
 
 
 def is_practice(party):

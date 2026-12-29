@@ -131,7 +131,7 @@ class PlayStateEfficiencyTests(TestCase):
             again = self.client.get(url, HTTP_IF_NONE_MATCH=first["ETag"])
         self.assertEqual(again.status_code, 304)
         self.party.position_data["units"] = {"r1": {"nation": "country0", "type": "Army"}, "r2": {"nation": "country1", "type": "Army"}}
-        self.party.save(update_fields=["position_data"])
+        self.party.save(update_fields=["position_data", "updated_at"])  # Both, as when a phase is processed.
         changed = self.client.get(url, HTTP_IF_NONE_MATCH=first["ETag"])
         self.assertEqual(changed.status_code, 200)
         self.assertNotEqual(changed["ETag"], first["ETag"])

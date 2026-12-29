@@ -12,7 +12,7 @@ from .cosmetics import nation_cosmetics
 from .display_time import display_phase
 from .leaderboard import leaderboard_data
 from .party_views import map_preview, region_colours
-from .play_screen import map_fingerprint, order_text, outcome_text, phase_label
+from .play_screen import finished_phases, map_fingerprint, order_text, outcome_text, phase_label
 from .stored_layout import current_language, static_layout
 
 # Geometry-derived parts of the locked map are identical for every request.
@@ -109,8 +109,8 @@ def spectator_data(party, *, record=None, stage="after"):
                           "type": unit.get("type", ""), "color": colors.get(unit.get("nation"), "#555555"),
                           "x": point.get("fleet_x" if fleet else "x", point.get("x", 0)),
                           "y": point.get("fleet_y" if fleet else "y", point.get("y", 0)), "dislodged": displaced})
-    history = [{"id": row.pk, "label": _phase(party, row.before.get("phase", {}))["label"],
-                "processed_at": row.processed_at.isoformat()} for row in party.phase_history.order_by("-id")]
+    history = [{"id": record_id, "label": _phase(party, phase)["label"],
+                "processed_at": processed_at.isoformat()} for record_id, phase, _skipped, processed_at in finished_phases(party)]
     # Only completed records may contribute orders. No PartyOrder query is
     # made, and no caller-supplied phase key can select current secret orders.
     outcomes = []

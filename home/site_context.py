@@ -29,11 +29,13 @@ def site_context(request):
     from .google_login import google_login_available
     from .support_us import support_url
     from .community_links import community_links
+    from .script_texts import script_texts_url
     return {"site_name": config.site_name, "can_moderate_site": moderator,
             "site_beta": settings.SITE_BETA,
             "desktop_workshop": getattr(settings, "DESKTOP_WORKSHOP", False),
             "local_admin_2fa_bypass": hasattr(request, "user") and local_admin_bypass(request),
             "site_theme": "dark" if dark_mode else "light",
+            "script_texts_url": script_texts_url(),
             "google_login_available": google_login_available(),
             # «Støtt oss» in the menu only when an administrator has saved the link.
             "support_us_url": support_url(config),

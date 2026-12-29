@@ -41,14 +41,17 @@ def _if_none_match(request):
 
 
 def _access(request, party_id, *, is_test=False, practice=False, requested_nation=""):
+    # Without the drawn map: it is most of what a game weighs, only play_map
+    # and the full format use it, and Django then reads it by itself.
+    games = Party.objects.defer("geometry_snapshot")
     if practice:
         # A game against the computer belongs to one person; for anyone else,
         # administrators included, it does not exist.
-        party = get_object_or_404(Party.objects.select_related("practice"), pk=party_id, is_test=True, practice__user=request.user)
+        party = get_object_or_404(games.select_related("practice"), pk=party_id, is_test=True, practice__user=request.user)
         if party.practice.solo and requested_nation in {item["id"] for item in party.setup_snapshot.get("nations", [])}:
             return party, requested_nation
         return party, party.participants.values_list("nation", flat=True).first()
-    party = get_object_or_404(Party, pk=party_id, is_test=is_test, practice__isnull=True)
+    party = get_object_or_404(games, pk=party_id, is_test=is_test, practice__isnull=True)
     if is_test:
         if not (request.user.is_staff and request.user.is_active):
             raise PermissionDenied(gettext('Bare administrator kan bruke testpartier.'))

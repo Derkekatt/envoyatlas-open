@@ -4,7 +4,7 @@
     if (!root || root.dataset.initialized) return;
     root.dataset.initialized = "true";
     const $ = suffix => document.getElementById(`party-chat-${suffix}`);
-    const state = {data: null, selected: "", conversation: null, messages: new Map(), open: false, loading: false, busy: false, sending: false, hasMore: false, create: false, chosen: new Set(), invite: false, revision: 0, known: new Set(), pending: null, reading: false, readAgain: false, initialSelection: false, seen: null, toasts: new Map()};
+    const state = {data: null, selected: "", conversation: null, messages: new Map(), open: false, loading: false, busy: false, sending: false, hasMore: false, create: false, chosen: new Set(), invite: false, revision: 0, known: new Set(), pending: null, reading: false, readAgain: false, initialSelection: false, seen: null, toasts: new Map(), cursor: 0, behind: false};
     const TOAST_SECONDS = 12;
     const MAX_TOASTS = 3;
     const list = $("messages");
@@ -129,6 +129,12 @@
         markRead();
     }
     function lastMessageId() { return Math.max(0, ...[...state.messages.keys()].map(Number)); }
+    // Everything up to the cursor is fetched. A message of your own does not move
+    // it: somebody else may have written just before you.
+    function fetched(response) {
+        state.cursor = Math.max(state.cursor, ...(response.messages || []).map(item => Number(item.id)));
+        state.behind = Boolean(response.has_more);
+    }
     function clearConversation(removeDraft = false) {
         if (removeDraft && state.selected) clearStored(state.selected);
         state.revision += 1; state.selected = ""; state.conversation = null; state.messages.clear(); state.pending = null;
@@ -372,6 +378,7 @@
     // and in the list until the messages are read.
     function applyData(data) {
         state.data = data;
+        state.behind = true;  // The open conversation may have new messages too.
         notifyNew();
         renderOverview();
     }
@@ -460,6 +467,7 @@
         state.revision += 1;
         const revision = state.revision;
         state.selected = id; state.messages.clear(); list.replaceChildren(); state.create = false;
+        state.cursor = 0; state.behind = true;
         state.conversation = state.data?.conversations?.find(item => String(item.id) === id) || null;
         $("create").hidden = true; $("thread").hidden = false; $("empty").hidden = true;
         $("members").hidden = true; $("members-toggle").setAttribute("aria-expanded", "false");
@@ -474,6 +482,7 @@
             const response = await request(messagesURL(id));
             if (revision !== state.revision) return;
             state.hasMore = Boolean(response.has_more); $("older").hidden = !state.hasMore;
+            fetched({messages: response.messages});
             if (response.conversation) { state.conversation = response.conversation; $("thread-title").textContent = conversationName(state.conversation); }
             mergeMessages(response.messages, "initial");
         } catch (failure) { if (revision !== state.revision) return; if ([401, 403, 404].includes(failure.status)) lostAccess(); else error(failure.message); }
@@ -510,7 +519,7 @@
         try {
             const response = await post({action: "send", conversation_id: conversationId, ...pending});
             clearStored(conversationId);
-            if (response.data) { state.data = response.data; notifyNew(); }
+            if (response.data) { state.data = response.data; state.behind = true; notifyNew(); }
             if (state.selected === conversationId) {
                 state.pending = null; text.value = ""; text.readOnly = false;
                 if (response.message) mergeMessages([response.message], "sent");
@@ -530,6 +539,8 @@
                 }
             }
         } finally { state.sending = false; setComposeState(); }
+        // Somebody wrote just before: show it at once.
+        if (state.data?.conversations?.some(item => String(item.id) === state.selected && Number(item.unread || 0) > 0)) refresh();
     }
     async function refresh() {
         if (state.loading) return;
@@ -538,12 +549,16 @@
         const revision = state.revision;
         let overviewLoaded = false;
         try {
-            const response = await request(root.dataset.chatUrl);
+            const url = new URL(root.dataset.chatUrl, window.location.origin);
+            if (state.data?.mark) url.searchParams.set("seen", state.data.mark);
+            const response = await request(url);
             overviewLoaded = true;
-            $("new").disabled = false; applyData(response.data || response);
-            if (state.selected && state.selected === selected && state.open && !state.create && revision === state.revision) {
-                const messages = await request(messagesURL(selected, {after: lastMessageId()}));
-                if (state.selected === selected && revision === state.revision) { mergeMessages(messages.messages); if (nearBottom()) markRead(); }
+            $("new").disabled = false;
+            if (!response.unchanged) applyData(response);
+            // Nothing new in the overview means no new messages either.
+            if (state.behind && state.selected && state.selected === selected && state.open && !state.create && revision === state.revision) {
+                const messages = await request(messagesURL(selected, {after: state.cursor}));
+                if (state.selected === selected && revision === state.revision) { fetched(messages); mergeMessages(messages.messages); if (nearBottom()) markRead(); }
             }
             if (!state.selected && state.open && !state.create && !state.initialSelection) {
                 const common = state.data.conversations?.find(item => item.kind === "common");

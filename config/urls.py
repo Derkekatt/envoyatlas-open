@@ -16,9 +16,9 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import include, path
-from django.views.i18n import JavaScriptCatalog
 from home.i18n_views import choose_language
 from home.health_views import healthz
+from home.script_texts import script_texts
 from home import notification_views, trust_views
 
 urlpatterns = [
@@ -31,7 +31,7 @@ urlpatterns = [
     path('.well-known/security.txt', trust_views.security_txt, name='security_txt'),
     path('csp-report/', trust_views.csp_report, name='csp_report'),
     path('i18n/setlang/', choose_language, name='set_language'),
-    path('i18n/javascript/', JavaScriptCatalog.as_view(), name='javascript-catalog'),
+    path('i18n/javascript/', script_texts, name='javascript-catalog'),
     path('admin/', admin.site.urls),
     # The Discord bot: Discord's requests, account links and logins.
     path('', include('home.discord_urls')),

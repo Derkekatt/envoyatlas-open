@@ -104,8 +104,12 @@ def official_confirmation(request, item, kind):
     # An administrator can swap an edited copy in for the current official item.
     replaceable = []
     if enabled:
-        for other in model.objects.filter(is_builtin=True, archived_at__isnull=True).exclude(pk=item.pk).only("pk", "name", "published_data").order_by("name", "pk")[:200]:
-            replaceable.append({"id": str(other.pk), "name": (other.published_data or {}).get("name", other.name)})
+        # Only the names: the publications themselves are megabytes each.
+        from .catalog_facts import facts_of
+        rows = list(model.objects.filter(is_builtin=True, archived_at__isnull=True).exclude(pk=item.pk).order_by("name", "pk")
+                    .values_list("pk", "updated_at", "name")[:200])
+        facts = facts_of(kind, [row[:2] for row in rows])
+        replaceable = [{"id": str(pk), "name": facts.get(pk, {}).get("name") or name} for pk, _, name in rows]
     # The same check as change_official_status, shown before the button is pressed.
     missing = _official_missing(publication) if enabled and kind == "setup" else []
     from .setup_service import missing_overflow

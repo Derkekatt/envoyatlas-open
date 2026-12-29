@@ -6,7 +6,7 @@ from django.contrib.auth import get_user_model
 from django.test import RequestFactory
 from .testing_helpers import NorwegianTestCase as TestCase
 from django.urls import reverse
-from django.utils import timezone
+from django.utils import timezone, translation
 
 from .catalog import catalog_context, published_setup
 from .catalog_models import CatalogReaction
@@ -53,6 +53,15 @@ class CatalogUsabilityTests(TestCase):
             found = self.context(category=category)
             self.assertEqual([section["key"] for section in found["catalog_sections"]], [category])
             self.assertEqual([item.pk for item in found["catalog_items"]], [expected.pk])
+
+    def test_the_chosen_filters_are_named_in_words_in_both_languages(self):
+        for language, expected in (("nb", ["Utgiver: Fjord", "Status: Publiserte", "Mine favoritter: Ja", "Kategori: Offisielle kart"]),
+                                   ("en-gb", ["Publisher: Fjord", "Status: Published", "My favourites: Yes", "Category: Official maps"])):
+            with translation.override(language):
+                chosen = self.context(creator="Fjord", status="published", favorite="yes", category="official")["catalog_active_filters"]
+                archived = self.context("setup", status="archived")["catalog_active_filters"]
+            self.assertEqual([f"{row['label']}: {row['value']}" for row in chosen], expected)
+            self.assertNotEqual(archived[0]["value"], "archived")
 
     def test_favorite_does_not_expose_unpublished_or_archived_content(self):
         CatalogReaction.objects.create(user=self.owner, kind="setup", target_id=self.shared_setup.pk, favorite=True)

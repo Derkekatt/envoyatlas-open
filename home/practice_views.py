@@ -14,6 +14,7 @@ from django.views.decorators.http import require_http_methods
 
 from .battles import locked_message
 from .catalog import chosen_setup, decorate_catalog_item, published_setup_view, setup_choices
+from .compression import compressed_page
 from .display_time import display_phase
 from .models import PracticeGame
 from .practice import (KEEP_DAYS, MAX_GAMES, continue_practice, delete_practice, games_for, play_round, player_nation,
@@ -37,6 +38,7 @@ def _countries(data):
 
 
 @never_cache
+@compressed_page
 @require_http_methods(["GET", "POST"])
 def practice_home(request):
     """Choose a map, a country and a level. Everyone can look; playing needs an account."""
@@ -93,7 +95,7 @@ def practice_home(request):
 def practice_game(request, party_id):
     """The ordinary play screen for the one person in a practice game."""
     from .gameplay_views import _play_context, _save_action
-    game = get_object_or_404(PracticeGame.objects.select_related("party"), party_id=party_id, user=request.user)
+    game = get_object_or_404(PracticeGame.objects.select_related("party").defer("party__geometry_snapshot"), party_id=party_id, user=request.user)
     party = game.party
     nation, chosen = player_nation(party), request.POST.get("nation") or request.GET.get("nation", "")
     if game.solo and chosen in {row["id"] for row in party.setup_snapshot.get("nations", [])}:

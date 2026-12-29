@@ -1,7 +1,7 @@
 {% extends 'admin/base_site.html' %}{% load static i18n %}
 {% block extrahead %}{{ block.super }}
 <link rel="stylesheet" href="{% static 'home/language-selector.css' %}">
-<script src="{% url 'javascript-catalog' %}"></script>
+<script src="{{ script_texts_url }}"></script>
 <script src="{% static 'home/language-selector.js' %}" defer></script>
 {% endblock %}
 {% block userlinks %}{{ block.super }}{% include 'home/language_selector.html' %}{% endblock %}

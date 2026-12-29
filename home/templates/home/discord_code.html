@@ -10,6 +10,7 @@
         <h1>{% translate "Koble til Discord" %}</h1>
         <p>{% blocktranslate with discord=discord_name account=user.get_username %}Vil du koble Discord-brukeren «{{ discord }}» til EnvoyAtlas-kontoen «{{ account }}»? Da kan du spille, gi ordre og få varsler på Discord.{% endblocktranslate %}</p>
         {% if existing %}<p class="field-note">{% blocktranslate with old=existing.username %}Kontoen er nå koblet til Discord-brukeren «{{ old }}». Den koblingen erstattes.{% endblocktranslate %}</p>{% endif %}
+        <p class="field-note"><strong>{% translate "Koble bare til hvis du selv ba om denne lenken på Discord." %}</strong> {% translate "Den som eier Discord-brukeren, kan spille for deg og logge inn på kontoen din." %}</p>
         <form method="post" class="party-form">
             {% csrf_token %}
             <button class="button button-primary" type="submit">{% translate "Koble til" %}</button>

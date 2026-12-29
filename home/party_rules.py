@@ -63,14 +63,19 @@ def default_rules(board, setup):
 
 
 def party_rules(party):
-    defaults = default_rules(party.map_snapshot, party.setup_snapshot)
+    # Of the map, only the number of centres is used, and only when no victory
+    # threshold is stored. The map can be megabytes, and the game worker asks
+    # for the rules of every waiting party every ten seconds.
+    victory = party.rules.get("victory")
+    settled = not party.rules or isinstance(victory, dict) and "sc" in victory
+    defaults = default_rules({} if settled else party.map_snapshot, party.setup_snapshot)
     for section, value in party.rules.items():
         if section in defaults and isinstance(value, dict):
             defaults[section].update(deepcopy(value))
     if isinstance(party.rules.get("timers"), dict):
         defaults["timers"] = deepcopy(party.rules["timers"])
     if getattr(party, "status", None) == "waiting":
-        defaults["start_units"]["nations"] = inherited_start_configuration(party.map_snapshot, party.setup_snapshot)
+        defaults["start_units"]["nations"] = inherited_start_configuration({}, party.setup_snapshot)
     # Preserve the old majority threshold on parties created before rule selection.
     if not party.rules:
         defaults["victory"]["sc"] = party.victory_sc

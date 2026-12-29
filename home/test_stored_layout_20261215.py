@@ -317,14 +317,23 @@ class HugeMapPageTests(TestCase):
 
     def test_other_pages_get_the_drawing_page_or_json(self):
         Party.objects.filter(pk=self.party.pk).update(public_spectators=True)
+        address = reverse("spectator_data", kwargs={"party_id": self.party.pk})
         with self.no_computing():
-            page = self.client.get(reverse("spectator_detail", kwargs={"party_id": self.party.pk}), HTTP_ACCEPT="text/html")
-            data = self.client.get(reverse("spectator_data", kwargs={"party_id": self.party.pk}))
+            page = self.client.get(address, HTTP_ACCEPT="text/html")
+            data = self.client.get(address)
         self.assertEqual(page.status_code, 200)
         self.assertContains(page, "Kartet tegnes")
         self.assertEqual(page["Cache-Control"], "no-store")
         self.assertEqual(data.status_code, 202)
         self.assertTrue(data.json()["pending"])
+
+    def test_the_page_for_watching_a_game_opens_before_its_map_is_drawn(self):
+        Party.objects.filter(pk=self.party.pk).update(public_spectators=True)
+        with self.no_computing():
+            page = self.client.get(reverse("spectator_detail", kwargs={"party_id": self.party.pk}), HTTP_ACCEPT="text/html")
+        self.assertContains(page, 'id="spectator-map"')
+        self.assertContains(page, "Henter spillet")
+        self.assertNotContains(page, "Kartet tegnes")
 
     def test_game_cards_wait_for_the_map_worker_too(self):
         def card():

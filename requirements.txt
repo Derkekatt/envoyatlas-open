@@ -11,3 +11,4 @@ geoip2>=5.2,<6
 # Security minimums for indirect packages (scripts/check_vulnerabilities.py).
 # Raising a minimum makes the next deployment replace the pinned version.
 certifi>=2026.10.18
+sqlparse>=0.6.1

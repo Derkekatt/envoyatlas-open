@@ -11,6 +11,7 @@ from django.shortcuts import get_object_or_404
 from django.urls import reverse
 from django.views.decorators.http import require_GET, require_POST
 
+from .compression import compressed_page
 from .map_symbols import geometry_analysis, render_geometry
 from .models import MapTemplate, MapVersion
 
@@ -47,6 +48,7 @@ def completion_payload(board, prepared, geometry, analysis):
 
 
 @require_GET
+@compressed_page
 def map_validation(request, map_id):
     from .map_validation import prepare_completion
     board = get_object_or_404(MapTemplate, id=map_id)

@@ -133,7 +133,9 @@ def tick(now=None):
 
 def sync(now=None):
     from .gameplay import phase_key
-    for game in DiscordGame.objects.select_related("party").filter(finished_posted=False):
+    # Every round, for every game: without the locked map (see notifications._running).
+    for game in (DiscordGame.objects.select_related("party").filter(finished_posted=False)
+                 .defer("party__map_snapshot", "party__geometry_snapshot")):
         party = game.party
         if party.status == "running":
             if not game.map_channel_id:

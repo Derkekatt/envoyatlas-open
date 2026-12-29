@@ -38,7 +38,8 @@ class SocialConcurrencyTests(TransactionTestCase):
 
         timers = []
         def after_first_write_attempt(execute, sql, params, many, context):
-            if sql.lstrip().upper().startswith("UPDATE") and "home_friendshiprequest" in sql and not timers:
+            # A transaction asks for the writer as it begins (config/database_settings.py).
+            if sql == "BEGIN IMMEDIATE" and not timers:
                 timer = Timer(.12, release.set)
                 timers.append(timer)
                 timer.start()

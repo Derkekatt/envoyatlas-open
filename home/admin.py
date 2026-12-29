@@ -59,6 +59,12 @@ class LocalizedAdminMixin:
             self.opts = copy(self.opts)
             self.opts.verbose_name, self.opts.verbose_name_plural = names
 
+    def get_queryset(self, request):
+        """Without maps and positions: they are megabytes each, and a list has a
+        hundred rows. What a form shows of them is read when it is asked for."""
+        return super().get_queryset(request).defer(
+            *(field.name for field in self.model._meta.fields if field.get_internal_type() == "JSONField"))
+
     def get_form(self, request, obj=None, change=False, **kwargs):
         form = super().get_form(request, obj, change=change, **kwargs)
         # AdminReadonlyField also reads these labels, including readonly FKs.

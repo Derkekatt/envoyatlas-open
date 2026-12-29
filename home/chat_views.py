@@ -35,7 +35,7 @@ def chat_json(view):
 @chat_json
 @require_GET
 def chat_data(request, party_id):
-    return JsonResponse(chat_service.overview(party_id, request.user))
+    return JsonResponse(chat_service.overview(party_id, request.user, seen=request.GET.get("seen", "")))
 
 
 @chat_json

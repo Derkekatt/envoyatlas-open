@@ -4,8 +4,14 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
+import threading
+import time
+from unittest.mock import patch
 
 from django.core.exceptions import ImproperlyConfigured
+from django.db import OperationalError, transaction
+from django.db.utils import ConnectionHandler
 from django.test import SimpleTestCase
 
 from config.database_settings import build_database_settings
@@ -22,7 +28,44 @@ class DatabaseConfigurationTests(SimpleTestCase):
     def test_local_default_preserves_existing_sqlite_path(self):
         base_dir = Path(__file__).resolve().parent.parent
         values = build_database_settings({}, base_dir, debug=True)["default"]
-        self.assertEqual(values, {"ENGINE": "django.db.backends.sqlite3", "NAME": base_dir / "db.sqlite3"})
+        self.assertEqual(values, {"ENGINE": "django.db.backends.sqlite3", "NAME": base_dir / "db.sqlite3",
+                                  "OPTIONS": {"timeout": 20, "transaction_mode": "IMMEDIATE"}})
+
+    def test_local_saves_at_the_same_time_are_neither_refused_nor_lost(self):
+        # The map program on the PC answers several requests at once. Each save
+        # reads the map first and writes it afterwards, like the map editor does.
+        with tempfile.TemporaryDirectory() as folder:
+            settings = build_database_settings({"DJANGO_SQLITE_PATH": str(Path(folder) / "maps.sqlite3")}, folder, debug=True)
+            handler = ConnectionHandler({"default": {}, "pc": settings["default"]})
+            refused = []
+
+            def save():
+                try:
+                    for _ in range(10):
+                        with transaction.atomic(using="pc"), handler["pc"].cursor() as cursor:
+                            cursor.execute("SELECT saves FROM board")
+                            saves = cursor.fetchone()[0]
+                            time.sleep(.002)
+                            cursor.execute("UPDATE board SET saves = %s", [saves + 1])
+                except OperationalError as error:
+                    refused.append(str(error))
+                finally:
+                    handler["pc"].close()
+
+            with patch("django.db.transaction.connections", handler):
+                with handler["pc"].cursor() as cursor:
+                    cursor.execute("CREATE TABLE board (saves integer)")
+                    cursor.execute("INSERT INTO board VALUES (0)")
+                threads = [threading.Thread(target=save) for _ in range(3)]
+                for thread in threads:
+                    thread.start()
+                for thread in threads:
+                    thread.join()
+                with handler["pc"].cursor() as cursor:
+                    cursor.execute("SELECT saves FROM board")
+                    saves = cursor.fetchone()[0]
+            handler["pc"].close()
+        self.assertEqual((refused, saves), ([], 30))
 
     def test_public_default_is_postgresql_with_verified_tls(self):
         values = build_database_settings(self.postgres, ".", debug=False)["default"]

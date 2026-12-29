@@ -49,11 +49,20 @@ def needs_verification(user):
                                           email_verified_at__isnull=True).exists()
 
 
+def _limit_key(scope, value):
+    return salted_hmac("diplomacy.account-rate", f"{scope}:{str(value)[:500]}").hexdigest()
+
+
+def limit_opens(scope, value):
+    """When a used-up limit starts again, or None if nothing is counted now."""
+    return AccountRateLimit.objects.filter(key=_limit_key(scope, value)).values_list("reset_at", flat=True).first()
+
+
 @_retry_busy_write
 def consume_limit(scope, value, *, limit, seconds):
     """Reserve the writer before reading; share limits across processes/threads."""
     now = timezone.now()
-    key = salted_hmac("diplomacy.account-rate", f"{scope}:{str(value)[:500]}").hexdigest()
+    key = _limit_key(scope, value)
     with transaction.atomic():
         # Expired counters are removed, not retained as an account activity log.
         AccountRateLimit.objects.filter(reset_at__lte=now).delete()

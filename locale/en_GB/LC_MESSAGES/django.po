@@ -3657,6 +3657,12 @@ msgid "Den siste aktive administratorkontoen må beholdes."
 msgstr "The last active administrator account must be retained."
 
 msgid ""
+"Den som eier Discord-brukeren, kan spille for deg og logge inn på kontoen "
+"din."
+msgstr ""
+"Whoever owns the Discord user can play for you and log in to your account."
+
+msgid ""
 "Den som først eier nok forsyningssentre (SC), vinner. På det vanlige Europa-"
 "kartet er det 18 av 34. Partiet viser alltid hvor mange som trengs."
 msgstr ""
@@ -4555,6 +4561,13 @@ msgstr ""
 
 msgid "Du har ingen registrerte modereringsmeldinger."
 msgstr "You have no moderation notices."
+
+msgid ""
+"Du har laget %(count)s nye kart, startoppsett og partier det siste døgnet. "
+"Vent til i morgen før du lager flere."
+msgstr ""
+"You have made %(count)s new maps, starting setups and games in the last 24 "
+"hours. Please wait until tomorrow before making more."
 
 msgid "Du har laget %(count)s samtaler i dette partiet. Bruk en av dem."
 msgstr "You have made %(count)s conversations in this game. Use one of them."
@@ -10590,6 +10603,9 @@ msgstr "Join the selected separate parts into one region"
 
 msgid "Knytt sammen separate deler (for eksempel en øy og fastlandet)"
 msgstr "Join separate parts (for example an island and the mainland)"
+
+msgid "Koble bare til hvis du selv ba om denne lenken på Discord."
+msgstr "Only connect if you asked for this link on Discord yourself."
 
 msgid "Koble de to kystene med en kanal"
 msgstr "Join the two coasts with a canal"
@@ -18520,6 +18536,9 @@ msgstr ""
 
 msgid "Utforsk kartverkstedet"
 msgstr "Explore the map workshop"
+
+msgid "Utgiver"
+msgstr "Publisher"
 
 msgid "Utgått eller opphevet"
 msgstr "Expired or revoked"

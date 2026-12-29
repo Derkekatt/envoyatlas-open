@@ -6,13 +6,16 @@ for membership purposes, even when the underlying account has not changed.
 """
 from .system_messages import render_system_message
 from django.utils.translation import gettext, gettext_lazy, gettext_noop
+from collections import defaultdict
 from datetime import timedelta
+import time
 import uuid
 
 from django.conf import settings
 from django.db import transaction
-from django.db.models import F, Max, Q
-from django.utils import timezone
+from django.db.models import Count, F, Max, OuterRef, Q, Subquery
+from django.db.models.functions import Coalesce
+from django.utils import timezone, translation
 from django.utils.dateparse import parse_datetime
 
 from .models import Party, PartyParticipant
@@ -103,7 +106,7 @@ def purge_due_chats(*, now=None):
     now = now or timezone.now()
     # Discover older ended parties once, without writing game state. New
     # endings are registered immediately by the gameplay/cancellation hooks.
-    for party in Party.objects.filter(status__in=["finished", "cancelled"]).filter(
+    for party in Party.objects.only(*PARTY_FIELDS).filter(status__in=["finished", "cancelled"]).filter(
             Q(chat_state__isnull=True) | Q(chat_state__closed_at__isnull=True)).iterator():
         update_chat_lifecycle(party, now=now)
     count = 0
@@ -114,9 +117,14 @@ def purge_due_chats(*, now=None):
     return count
 
 
+# What the chat reads of a game. Every open game asks the chat for news every
+# six seconds, and the rest (the locked map above all) can be megabytes.
+PARTY_FIELDS = ("name", "status", "is_test", "rules", "result", "setup_snapshot")
+
+
 def _party(party_id):
     try:
-        return Party.objects.get(pk=party_id)
+        return Party.objects.only(*PARTY_FIELDS).get(pk=party_id)
     except (Party.DoesNotExist, ValueError, TypeError):
         raise ChatError(gettext('Partiet finnes ikke.'), 404)
 
@@ -125,8 +133,28 @@ def _alias(participant):
     return f"p{participant.pk}" if participant else None
 
 
+class _People(dict):
+    """The participants of one game by user ID, read once per answer.
+
+    The same few people are members, senders and participants all through an
+    answer, so each of them is also described once.
+    """
+
+    def __init__(self, party):
+        rows = PartyParticipant.objects.filter(party=party).select_related("user__public_profile")
+        super().__init__((row.user_id, row) for row in rows)
+        self.party, self._shown = party, {}
+
+    def profile(self, user, nation):
+        key = (user.pk, nation)
+        if key not in self._shown:
+            person = self.get(user.pk)
+            self._shown[key] = _profile(self.party, person.user if person else user, nation, participant=person)
+        return dict(self._shown[key])
+
+
 def _people(party):
-    return {row.user_id: row for row in PartyParticipant.objects.filter(party=party).select_related("user")}
+    return _People(party)
 
 
 def _profile(party, user, nation=None, *, participant=None):
@@ -178,12 +206,20 @@ def _membership(party, conversation_id, participant):
         user=participant.user, participant_id=participant.pk, left_at__isnull=True).select_related("conversation").first()
     if not membership:
         raise ChatError(gettext('Du har ikke tilgang til denne samtalen.'), 403)
+    membership.conversation.party = party  # Already read, without the map.
     return membership
 
 
+def _window(conversation, joined_after_id, joined_at):
+    """The one rule for which messages a member may see: from joining on.
+
+    Used with a membership's own values, and with OuterRef for many at once.
+    """
+    return ChatMessage.objects.filter(conversation=conversation, id__gt=joined_after_id, sent_at__gte=joined_at).exclude(text="")
+
+
 def _visible(membership):
-    return membership.conversation.messages.filter(id__gt=membership.joined_after_id,
-        sent_at__gte=membership.joined_at).exclude(text="")
+    return _window(membership.conversation_id, membership.joined_after_id, membership.joined_at)
 
 
 def _message_data(message, party, people):
@@ -192,8 +228,7 @@ def _message_data(message, party, people):
     return {"id": message.pk, "client_id": str(message.client_id) if message.client_id else None,
             "report_url": reverse("report_create", args=["message", message.pk]) if message.kind == "message" else "",
             "kind": message.kind, "text": render_system_message(message.text) if message.kind == "system" else message.text, "sent_at": message.sent_at.isoformat(),
-            "sender": _profile(party, message.sender, message.sender_nation or (person.nation if person else None),
-                               participant=person) if message.sender_id else None}
+            "sender": people.profile(message.sender, message.sender_nation or (person.nation if person else None)) if message.sender_id else None}
 
 
 def _active_members(conversation, people):
@@ -201,13 +236,30 @@ def _active_members(conversation, people):
             if row.user_id in people and row.participant_id == people[row.user_id].pk]
 
 
-def _conversation_data(membership, party, people):
+def _conversations(memberships, party, people):
+    """What the viewer sees of the conversations these memberships are for.
+
+    Three queries however many conversations there are: the memberships with
+    their news, everyone who is in them, and the last messages.
+    """
+    window = _window(OuterRef("conversation"), OuterRef("joined_after_id"), OuterRef("joined_at"))
+    unread = window.filter(id__gt=OuterRef("last_read_id")).exclude(sender=OuterRef("user"))
+    memberships = list(memberships.select_related("conversation").order_by("pk").annotate(
+        last_visible_id=Subquery(window.order_by("-id").values("pk")[:1]),
+        unread=Coalesce(Subquery(unread.order_by().values("conversation").annotate(count=Count("pk")).values("count")), 0)))
+    members = defaultdict(list)
+    for row in ChatMembership.objects.filter(conversation__in=[row.conversation_id for row in memberships], left_at__isnull=True).order_by("pk"):
+        if row.user_id in people and row.participant_id == people[row.user_id].pk:
+            members[row.conversation_id].append(row)
+    last = ChatMessage.objects.select_related("sender__public_profile").in_bulk(
+        [row.last_visible_id for row in memberships if row.last_visible_id])
+    return [_conversation_data(row, party, people, members[row.conversation_id], last.get(row.last_visible_id)) for row in memberships]
+
+
+def _conversation_data(membership, party, people, active, last):
     conversation = membership.conversation
-    members = [{**_profile(party, row.user, people[row.user_id].nation, participant=people[row.user_id]),
-                "role": row.role} for row in _active_members(conversation, people)]
-    visible = _visible(membership)
+    members = [{**people.profile(people[row.user_id].user, people[row.user_id].nation), "role": row.role} for row in active]
     press = chat_press(party)
-    last = visible.order_by("-id").select_related("sender").first()
     name = conversation.name
     if conversation.kind == "common":
         name = gettext('Felles partichat')
@@ -217,13 +269,31 @@ def _conversation_data(membership, party, people):
             # The party's chat choice decides where players may write.
             "writable": conversation.kind in PRESS_KINDS[press], "closed_reason": press_refusal(press, conversation.kind),
             "members": members, "can_manage": conversation.kind == "group" and membership.role == "admin",
-            "unread": visible.filter(id__gt=membership.last_read_id).exclude(sender_id=membership.user_id).count(),
+            "unread": membership.unread,
             "last_message": _message_data(last, party, people) if last else None,
             # Never leak the date of messages before a new membership window.
             "updated_at": (last.sent_at if last else membership.joined_at).isoformat()}
 
 
-def overview(party_id, user):
+# How long a page may wait for what comes without a message: who is online, a
+# new name or picture, the game's rules.
+QUIET_SECONDS = 30
+
+
+def _mark(party, participant, state):
+    """A new value whenever this person's chat may have something new.
+
+    Whatever is written to a chat changes the revision (``act`` and
+    ``_system``); the rest is at most QUIET_SECONDS late.
+    """
+    moment = int(time.time()) + participant.pk  # Not everybody in the same second.
+    return f"{participant.pk}.{state.revision}.{party.status}.{translation.get_language()}.{moment // QUIET_SECONDS}"
+
+
+def overview(party_id, user, *, seen=""):
+    """Everything the chat shows but the messages. A page that has it already
+    says which (``seen``), and hears only that nothing is new: every open
+    game asks each six seconds, and mostly nothing is."""
     party = _party(party_id)
     participant = participant_for(party, user)
     state = update_chat_lifecycle(party)
@@ -232,24 +302,27 @@ def overview(party_id, user):
             PartyChatState.objects.filter(pk=state.pk).update(revision=F("revision") + 1)
             state.refresh_from_db()
             _purge_state(state, timezone.now())
+    # Read before the rest: what is written meanwhile then counts as new.
+    mark = _mark(party, participant, state)
+    if seen == mark:
+        return {"unchanged": True}
     _ensure_common(party, participant)
     people = _people(party)
-    memberships = ChatMembership.objects.filter(user=user, participant_id=participant.pk, conversation__party=party,
-                                               left_at__isnull=True).select_related("conversation")
-    conversations = [_conversation_data(row, party, people) for row in memberships]
+    conversations = _conversations(ChatMembership.objects.filter(user=user, participant_id=participant.pk, conversation__party=party,
+                                                                 left_at__isnull=True), party, people)
     conversations.sort(key=lambda row: (row["kind"] == "common", row["updated_at"]), reverse=True)
     # Group invitations are gone: a group administrator adds participants
     # directly, and anyone can leave a group (see _add_members).
     from .party_rules import press_info
     press = press_info(party.rules or {})
-    return {"party": {"id": str(party.pk), "name": party.name,
+    return {"mark": mark, "party": {"id": str(party.pk), "name": party.name,
             "writable": party.status in {"waiting", "running"} and not state.closed_at,
             "press": press["key"], "press_label": press["label"], "press_description": press["description"],
             "can_private": "private" in PRESS_KINDS[press["key"]], "can_group": "group" in PRESS_KINDS[press["key"]],
             "retention_days": state.retention_days if state.closed_at else _retention_days(),
             "delete_at": state.delete_at.isoformat() if state.delete_at else None,
             "purged": bool(state.purged_at)}, "me": {"user_id": _alias(participant)},
-            "participants": [_profile(party, row.user, row.nation, participant=row) for row in people.values()],
+            "participants": [people.profile(row.user, row.nation) for row in people.values()],
             "conversations": conversations}
 
 
@@ -278,7 +351,7 @@ def messages(party_id, conversation_id, user, *, before=None, after=None, query=
             state.refresh_from_db()
             _purge_state(state, timezone.now())
     people = _people(party)
-    visible = _visible(membership).select_related("sender")
+    visible = _visible(membership).select_related("sender__public_profile")
     if message_id is not None:
         message = visible.filter(pk=message_id).first()
         if not message:
@@ -301,13 +374,14 @@ def messages(party_id, conversation_id, user, *, before=None, after=None, query=
     if after is None:
         rows.reverse()
     return {"messages": [_message_data(row, party, people) for row in rows], "has_more": more,
-            "conversation": _conversation_data(membership, party, people)}
+            "conversation": _conversations(ChatMembership.objects.filter(pk=membership.pk), party, people)[0]}
 
 
 def _system(conversation, text, *, now, actor=None):
     ChatMessage.objects.create(conversation=conversation, kind="system", text=text, sent_at=now,
                               sender=actor.user if actor else None, sender_nation=(actor.nation or "") if actor else "")
     ChatConversation.objects.filter(pk=conversation.pk).update(updated_at=now)
+    PartyChatState.objects.filter(party_id=conversation.party_id).update(revision=F("revision") + 1)
 
 
 def _title(value):
@@ -518,8 +592,10 @@ def act(party_id, user, payload, *, now=None):
                     message = ChatMessage.objects.create(conversation=conversation, sender=user,
                         sender_nation=participant.nation or "", text=text, client_id=client_id, sent_at=now)
                     ChatConversation.objects.filter(pk=conversation.pk).update(updated_at=now)
-                    membership.last_read_id = message.pk
-                    membership.save(update_fields=["last_read_id"])
+                    # Somebody may have written a moment before, and that is not read yet.
+                    if not _visible(membership).filter(id__gt=membership.last_read_id, id__lt=message.pk).exclude(sender=user).exists():
+                        membership.last_read_id = message.pk
+                        membership.save(update_fields=["last_read_id"])
                     # Members who have not read it within a few minutes get a notice.
                     from .notifications import chat_message_sent
                     chat_message_sent(conversation, message, user, now)
