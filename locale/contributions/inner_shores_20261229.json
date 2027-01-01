@@ -1,0 +1,11 @@
+{
+  "Vannet inne i regionen binder sammen kyster med ulike navn. Velg regionen og trykk «Samle entydige øykyster» hvis en flåte skal kunne seile fra den ene kysten til den andre.": "The water inside the region joins coasts that have different names. Select the region and press ‘Group unambiguous island coasts’ if a fleet should be able to sail from one coast to the other.",
+  "%(name)s: vannet inne i regionen binder sammen kyster til én flåtekyst.": "%(name)s: the water inside the region joins coasts into one fleet coast.",
+  "%(name)s: regionen møter vannet i en amfibisk region og er nå kyst.": "%(name)s: the region meets the water in an amphibious region and is now coastal.",
+  "vannet i %(name)s": "the water in %(name)s",
+  "Grenser vannet til et annet landområde, kan flåter seile mellom de to områdene. Et område som bare grenser til slikt vann, blir også kyst.": "If the water borders another land region, fleets can sail between the two. A region that borders only water like this also becomes coastal.",
+  "Går vannet tvers gjennom regionen, er begge sidene én kyst. En flåte kan seile inn på den ene siden og ut på den andre.": "If the water runs right through the region, both sides are one coast. A fleet can sail in on one side and out on the other.",
+  "Mangler disse forbindelsene på et eldre kart, trykker du «Beregn kyster og forbindelser på nytt» i steg 3.": "If an older map lacks these connections, press “Recalculate coasts and connections” in step 3.",
+  "«%(name)s» er nå én amfibisk region: hærer og flåter kan bruke den, og vannet vises fortsatt som vann. Flåter kan også seile til områdene som vannet grenser til. Hav som bare møttes gjennom dette vannet, er ikke lenger naboer.": "«%(name)s» is now one amphibious region: armies and fleets can use it, and the water is still shown as water. Fleets can also sail to the regions that the water borders. Seas that only met through this water are no longer neighbours.",
+  "Naboene får farget omriss på kartet. Velg hva du vil se med «Geografiske naboer», «Hær» og «Flåte».": "The neighbours get a coloured outline on the map. Choose what you want to see with “Geographical neighbours”, “Army” and “Fleet”."
+}

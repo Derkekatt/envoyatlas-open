@@ -29,6 +29,9 @@ from . import social_service as social
 from . import test_parties as fixtures
 
 
+FINISHED_AT = '<time datetime="2026-11-23T14:05:00Z" data-local-time="plain">23.11.2026 15:05</time>'
+
+
 class BrowserForm(HTMLParser):
     """The fields a browser submits for one form on a page (by its action):
     enabled inputs with their values, checked boxes, the selected option."""
@@ -137,34 +140,34 @@ class PartyFixesTests(TestCase):
         winners = re.search(r"data-party-winners>(.*?)</strong>", response.content.decode()).group(1)
         self.assertEqual(winners, "Vinner: fix-alice (Land 0).")
         self.assertNotIn("country0", winners)
-        # 15:05 in Oslo, not the stored ISO text.
-        self.assertContains(response, "Avsluttet 23.11.2026 15:05.")
-        self.assertNotContains(response, "2026-11-23T14:05:00")
+        # 15:05 in Oslo, not the stored ISO text. The browser shows the reader's own time.
+        self.assertContains(response, f"Avsluttet {FINISHED_AT}.")
+        self.assertNotContains(response, "2026-11-23T14:05:00+00:00")
         self.assertContains(response, 'data-lobby-map="final"')
         self.assertContains(response, "Kartet da partiet ble avsluttet")
         self.assertNotContains(response, "Låst kart og startposisjoner")
-        self.assertEqual(self.region(response, "r2")["unit_label"], "H")
-        self.assertEqual(self.region(response, "r0")["unit_label"], "")
+        self.assertEqual(self.region(response, "r2")["unit_type"], "Army")
+        self.assertEqual(self.region(response, "r0")["unit_type"], "")
 
     def test_running_lobby_shows_the_current_map_and_waiting_lobby_the_start(self):
         waiting = self.party(name="Venter")
         self.client.force_login(self.owner)
         response = self.client.get(reverse("party_lobby", kwargs={"party_id": waiting.pk}))
         self.assertContains(response, "Låst kart og startposisjoner")
-        self.assertEqual(self.region(response, "r0")["unit_label"], "H")
+        self.assertEqual(self.region(response, "r0")["unit_type"], "Army")
         running = self.moved(self.running(name="I gang"))
         response = self.client.get(reverse("party_lobby", kwargs={"party_id": running.pk}))
         self.assertContains(response, 'data-lobby-map="current"')
         self.assertContains(response, "Kartet nå")
-        self.assertEqual(self.region(response, "r2")["unit_label"], "H")
-        self.assertEqual(self.region(response, "r0")["unit_label"], "")
+        self.assertEqual(self.region(response, "r2")["unit_type"], "Army")
+        self.assertEqual(self.region(response, "r0")["unit_type"], "")
 
     def test_game_page_and_play_data_name_the_winning_player(self):
         party = self.finished()
         self.client.force_login(self.alice)
         page = self.client.get(reverse("party_play", kwargs={"party_id": party.pk}))
         self.assertContains(page, "Vinner: fix-alice (Land 0).")
-        self.assertContains(page, "Avsluttet 23.11.2026 15:05.")
+        self.assertContains(page, f"Avsluttet {FINISHED_AT}.")
         data = self.client.get(reverse("play_data", kwargs={"party_id": party.pk})).json()
         self.assertEqual(data["result"]["winner_names"], ["fix-alice (Land 0)"])
         self.assertEqual(data["result"]["summary"], "Vinner: fix-alice (Land 0).")

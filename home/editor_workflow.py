@@ -131,7 +131,7 @@ def wizard_save(request, map_id):
 			from .map_validation import coast_preparation_signature, prepare_coasts
 			prepare_shores = terrain_changed or initialize_terrain or (step >= 3 and
 				state.get("coast_preparation") != coast_preparation_signature(map_data, map_template.geometry_data))
-			coast_proposals = []
+			coast_proposals, coast_changes = [], []
 			if prepare_shores or position_changes or coast_names_changed or open_sea_changed:
 				geometry = render_geometry(map_template)
 				analysis = geometry_analysis(geometry)
@@ -149,7 +149,7 @@ def wizard_save(request, map_id):
 			if prepare_shores:
 				from .connections import recompute_connections
 				prepared = prepare_coasts(map_data, geometry, analysis=analysis)
-				map_data, coast_proposals = prepared["map_data"], prepared["coast_proposals"]
+				map_data, coast_proposals, coast_changes = prepared["map_data"], prepared["coast_proposals"], prepared["changes"]
 				map_data = recompute_connections(map_data, geometry, analysis=analysis)
 			# Prepare the final terrain/coast choices first. A mixed request may
 			# place a new coast marker and reclassify the surrounding sea at once.
@@ -252,6 +252,8 @@ def wizard_save(request, map_id):
 				from .connection_views import connection_context
 				response["graph"] = connection_context(map_template, geometry=geometry, analysis=analysis)
 				response["coast_proposals"] = coast_proposals
+				if coast_changes:
+					response["repaired_coasts"] = coast_changes
 			if visual_changed or prepare_shores or coast_names_changed or open_sea_changed:
 				if geometry is None:
 					geometry = render_geometry(map_template)

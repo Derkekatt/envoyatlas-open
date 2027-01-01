@@ -1,5 +1,5 @@
-{% extends 'home/party_base.html' %}{% load i18n %}
+{% extends 'home/party_base.html' %}{% load i18n local_time %}
 {% block title %}{% blocktranslate with case_case_number=case.case_number %}{{ case_case_number }} · Support{% endblocktranslate %}{% endblock %}
 {% block content %}<section class="party-card"><p><a href="{% url 'support_home' %}">{% translate "← Kontakt support" %}</a></p><h1>{{ case.subject }}</h1><p><strong>{{ case.case_number }}</strong> · {{ case.get_status_display }}</p><p class="party-notice">{{ mail_status }}</p><div class="support-message">{{ case.message|linebreaksbr }}</div>
-{% for reply in replies %}<article class="support-reply"><p><strong>{% if reply.author_id == case.user_id %}{% translate "Deg" %}{% else %}{% translate "Support" %}{% endif %}</strong> · {{ reply.created_at|date:'d.m.Y H:i' }}</p><p>{{ reply.body|linebreaksbr }}</p></article>{% endfor %}
+{% for reply in replies %}<article class="support-reply"><p><strong>{% if reply.author_id == case.user_id %}{% translate "Deg" %}{% else %}{% translate "Support" %}{% endif %}</strong> · {% local_time reply.created_at False %}</p><p>{{ reply.body|linebreaksbr }}</p></article>{% endfor %}
 <h2>{% translate "Skriv et svar" %}</h2><p>{% translate "Svar fra support vises her. Oppdater siden for å se nye svar." %}</p><form method="post" class="party-form">{% csrf_token %}{{ form.as_div }}<button class="button button-primary">{% translate "Send svar" %}</button></form></section>{% endblock %}

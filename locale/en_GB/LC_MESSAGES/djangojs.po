@@ -456,6 +456,20 @@ msgstr ""
 "%(region)s is not an allowed starting location for your power. Choose a "
 "highlighted starting location or a location in the list."
 
+msgid ""
+"%(region)s er ikke hjemmesenter for noen nå. Trykk Lagre utkast for å "
+"beholde endringen."
+msgstr ""
+"%(region)s is not a home centre for anyone now. Press Save draft to keep the"
+" change."
+
+msgid ""
+"%(region)s er nå hjemmesenter for: %(countries)s. Trykk Lagre utkast for å "
+"beholde endringen."
+msgstr ""
+"%(region)s is now a home centre for: %(countries)s. Press Save draft to keep"
+" the change."
+
 msgid "%(region)s · %(nation)s: %(count)s av %(required)s bevegelsesfaser."
 msgstr "%(region)s · %(nation)s: %(count)s of %(required)s movement phases."
 
@@ -550,6 +564,12 @@ msgstr ""
 
 msgid "(Mangler navn)"
 msgstr "(Unnamed)"
+
+msgid "(din tid)"
+msgstr "(your time)"
+
+msgid "(norsk tid)"
+msgstr "(Norwegian time)"
 
 msgid ", %(value1)s uleste meldinger"
 msgstr ", %(value1)s unread messages"
@@ -1355,6 +1375,9 @@ msgstr ""
 "There are several units or coasts here. Select the exact unit or build site "
 "from the list."
 
+msgid "Flere land (se listen under)"
+msgstr "Several powers (see the list below)"
+
 msgid "Flere par med farger som er vanskelige å skille: %(count)s."
 msgstr "More pairs with colours that are hard to tell apart: %(count)s."
 
@@ -1553,9 +1576,6 @@ msgstr "The group is ready. The people you chose are in it now."
 
 msgid "Gruppenavn"
 msgstr "Group name"
-
-msgid "H"
-msgstr "A"
 
 msgid "Handlingen kunne ikke utføres."
 msgstr "The action could not be completed."
@@ -1881,6 +1901,16 @@ msgid ""
 msgstr ""
 "Click to make a supply centre a home centre for the selected power. Supply "
 "centre ownership is unchanged."
+
+msgid ""
+"Klikk gjør et SC til hjemmesenter også for valgt land, sammen med landene "
+"som har det fra før. Klikk en gang til for å ta det bort. Et land kan bare "
+"bygge der når det selv eier senteret og ingen står der."
+msgstr ""
+"Click to make a supply centre a home centre for the selected power too, "
+"together with the powers that already have it. Click again to take it away. "
+"A power can only build there while it owns the centre itself and no unit "
+"stands there."
 
 msgid ""
 "Klikk hvor enheten skal flytte, eller klikk den igjen for å støtte at den "
@@ -3046,6 +3076,9 @@ msgstr "Choose a point inside the selected province, outside holes and sea."
 msgid "Velg ett ufordelt område for å lage en egen region."
 msgstr "Select one unassigned area to create a separate province."
 
+msgid "Velg først landet som skal dele hjemmesenteret."
+msgstr "First choose the power that should share the home centre."
+
 msgid ""
 "Velg hva enheten skal gjøre. Valget endrer ingen ordre før du velger "
 "handling og eventuelt mål."
@@ -3355,6 +3388,9 @@ msgstr "unassigned area "
 
 msgid "uten SC"
 msgstr "without SC"
+
+msgid "vannet i %(name)s"
+msgstr "the water in %(name)s"
 
 msgid "velg målregion"
 msgstr "choose a destination province"

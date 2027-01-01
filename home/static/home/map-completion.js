@@ -132,7 +132,7 @@
                     const part = document.createElement("li");
                     const show = document.createElement("button"); show.type = "button";
                     show.className = "connection-region-button"; show.dataset.coastCode = component.coast || "";
-                    const seas = (component.sea_ids || []).map((id) => regionRecords().find((record) => record.id === id)?.name || id);
+                    const seas = window.mapShoreSeas(component, (id) => regionRecords().find((record) => record.id === id)?.name || id);
                     show.textContent = (component.coast || gettext("Felles kyst")) + (seas.length ? gettext(" · mot ") + seas.join(", ") : "") + gettext(" · Vis kystdel");
                     show.addEventListener("click", () => {
                         editor.selectRegion(proposal.region_id);

@@ -327,7 +327,7 @@ html[data-theme="dark"] .target-region-outline { stroke: #6fc8ea; }
 html[data-theme="dark"] .map-region:hover, html[data-theme="dark"] .map-region:focus { filter: brightness(1.18); }
 /* Names painted on the map: dark ink with a light halo, or the reverse in
    dark mode. The halo keeps names readable on every terrain and nation colour. */
-:is(.imported-region-label, .preview-region-label, .test-map .region-label, #play-map .play-region-name, .map-unit-label) {
+:is(.imported-region-label, .preview-region-label, .test-map .region-label, #play-map .play-region-name, .map-unit-name) {
     fill: var(--label-ink); stroke: var(--label-halo);
 }
 .adaptive-region-label.is-abbreviated { fill: var(--label-ink); }
@@ -337,7 +337,7 @@ html[data-theme="dark"] .map-region:hover, html[data-theme="dark"] .map-region:f
 /* Nation colours stay data colours; in dark mode they are only dimmed a little
    against the dark map so the page has fewer bright areas. */
 html[data-theme="dark"] :is(.play-map-regions > path, .spectator-map path[data-region], #setup-map [data-setup-region],
-    .catalog-preview-region, .party-map-preview path:not(.play-water-area), .map-skin) { fill-opacity: .84; }
+    .catalog-preview-region, .party-map-preview path[data-region], .map-skin) { fill-opacity: .84; }
 /* Water inside an amphibious region lies over the owner's colour, so it is
    drawn solid in the colour the dimmed sea shows against the map background. */
 html[data-theme="dark"] :is(.play-map-water .play-water-area, .party-map-preview .play-water-area, .catalog-preview-water) {

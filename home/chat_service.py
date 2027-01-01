@@ -4,6 +4,7 @@ Never obtain chat permissions from organizer/staff flags, game test seats or
 client-supplied nations. A deleted/re-created party admission is a new identity
 for membership purposes, even when the underlying account has not changed.
 """
+from .local_time import norwegian_with_offset, notice_times
 from .system_messages import render_system_message
 from django.utils.translation import gettext, gettext_lazy, gettext_noop
 from collections import defaultdict
@@ -225,9 +226,11 @@ def _visible(membership):
 def _message_data(message, party, people):
     person = people.get(message.sender_id)
     from django.urls import reverse
+    text = render_system_message(message.text) if message.kind == "system" else message.text
+    times = notice_times(text) if message.kind == "system" else []
     return {"id": message.pk, "client_id": str(message.client_id) if message.client_id else None,
             "report_url": reverse("report_create", args=["message", message.pk]) if message.kind == "message" else "",
-            "kind": message.kind, "text": render_system_message(message.text) if message.kind == "system" else message.text, "sent_at": message.sent_at.isoformat(),
+            "kind": message.kind, "text": text, "sent_at": message.sent_at.isoformat(), **({"times": times} if times else {}),
             "sender": people.profile(message.sender, message.sender_nation or (person.nation if person else None)) if message.sender_id else None}
 
 
@@ -562,7 +565,7 @@ def act(party_id, user, payload, *, now=None):
                 timeout = active_chat_timeout(user, party)
                 if timeout:
                     scope = gettext('dette partiet') if timeout.party_id else gettext('hele nettsiden')
-                    until = timezone.localtime(timeout.expires_at).strftime('%d.%m.%Y %H:%M') if timeout.expires_at else gettext('til tiltaket oppheves')
+                    until = norwegian_with_offset(timeout.expires_at) if timeout.expires_at else gettext('til tiltaket oppheves')
                     raise ChatError((gettext('Chat-timeout i %(scope)s til %(until)s. Begrunnelse: %(reason)s. Du kan fortsatt legge spillordre. Kontakt support ved spørsmål.') % {'scope': scope, 'until': until, 'reason': timeout.reason}), 403)
                 text = payload.get("text")
                 if not isinstance(text, str) or not text.strip() or len(text) > 4000 or "\x00" in text:

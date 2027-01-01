@@ -455,7 +455,7 @@ def diagnose_and_repair(map_data, geometry_data, source_image_bytes=None, thresh
         result["map_data"] = recompute_terrain(result["map_data"], result["geometry_data"], analysis=SimpleNamespace(shapes=assigned_shapes))
         region_by_id = {region["id"]: region for region in result["map_data"]["regions"]}
     _validate_sc_positions(result, assigned_shapes)
-    _update_geographic_connections(result["map_data"], assigned_shapes)
+    _update_geographic_connections(result, assigned_shapes)
     result["suggestions"] = _merge_suggestions(assigned_shapes, region_by_id)
     result["island_parts"] = _island_parts(assigned_shapes, region_by_id, playable_shape(result["geometry_data"]))
     result["region_parts_version"] = 1
@@ -757,7 +757,7 @@ def _refresh_removed_shore_assignments(result, original_physical, moved_boundari
     """
     from .connections import _analysis
     from .terrain import SHARED_BORDER_EPSILON
-    physical = _analysis(result["map_data"], {}, SimpleNamespace(shapes=shapes))
+    physical = _analysis(result["map_data"], result["geometry_data"], SimpleNamespace(shapes=shapes))
     state = result["map_data"].get("connection_state", {})
     for region in result["map_data"].get("regions", []):
         region_id = region["id"]
@@ -858,15 +858,19 @@ def _deduplicate_connections(map_data):
     map_data["connections"] = result
 
 
-def _update_geographic_connections(map_data, shapes):
+def _update_geographic_connections(result, shapes):
     # Fleet movement needs connected coastline components, not just two
     # coastal terrains. Reuse the same geometry as the editor's graph controls.
     from .connections import recompute_connections
-    map_data.update(recompute_connections(map_data, {}, analysis=SimpleNamespace(shapes=shapes)))
+    map_data = result["map_data"]
+    map_data.update(recompute_connections(map_data, result["geometry_data"], analysis=SimpleNamespace(shapes=shapes)))
 
 
-def apply_operations(preview, operations, *, stop_on_conflict=False):
-    """Return another preview; unresolved data conflicts block its acceptance."""
+def apply_operations(preview, operations, *, stop_on_conflict=False, water=()):
+    """Return another preview; unresolved data conflicts block its acceptance.
+
+    ``water`` is the shapes of seas that become water inside a land region.
+    """
     result = json_copy(preview)
     result.setdefault("warnings", [])
     result.setdefault("conflicts", [])
@@ -882,8 +886,10 @@ def apply_operations(preview, operations, *, stop_on_conflict=False):
     shapes = geometry_shapes(result["geometry_data"])
     # Water inside amphibious regions (21 Dec 2026) is one layer for the whole
     # map; each land region gets its share again after the change.
-    from .water_areas import map_water, settle as settle_water
+    from .water_areas import clean, map_water, settle as settle_water
     water_layer = map_water(result["geometry_data"])
+    if water:
+        water_layer = clean(union_all([water_layer, *water]))
     symbol_positions = {geometry["id"]: deepcopy(geometry.get("properties", {}).get("sc_position"))
                         for geometry in result["geometry_data"]["objects"]["regions"]["geometries"]}
     candidates = {candidate["id"]: candidate for candidate in result.get("unassigned", [])}
@@ -924,7 +930,7 @@ def apply_operations(preview, operations, *, stop_on_conflict=False):
             keep_name, new_name = split_names(operation, old_name)
             if original_physical is None:
                 from .connections import _analysis
-                original_physical = _analysis(result["map_data"], {}, SimpleNamespace(shapes=shapes))
+                original_physical = _analysis(result["map_data"], result["geometry_data"], SimpleNamespace(shapes=shapes))
             moved_boundaries.append(new.boundary)
             target_id = "region-" + uuid4().hex
             kind, override = region_settings(regions[source_id])
@@ -953,7 +959,7 @@ def apply_operations(preview, operations, *, stop_on_conflict=False):
                 raise GeometryRepairError(gettext('Områdedelen ligger utenfor kartet eller overlapper en annen flate. Geometrien må kontrolleres før delen flyttes.'))
             if original_physical is None:
                 from .connections import _analysis
-                original_physical = _analysis(result["map_data"], {}, SimpleNamespace(shapes=shapes))
+                original_physical = _analysis(result["map_data"], result["geometry_data"], SimpleNamespace(shapes=shapes))
             moved_boundaries.append(part.boundary)
             if action == "transfer_part":
                 if target_id not in regions or source_id == target_id or regions[target_id].get("terrain") not in TERRAIN or region_settings(regions[target_id])[0] == "blocked":
@@ -1254,14 +1260,15 @@ def apply_operations(preview, operations, *, stop_on_conflict=False):
         if symbol_positions.get(geometry["id"]):
             properties["sc_position"] = deepcopy(symbol_positions[geometry["id"]])
     result["geometry_data"]["unassigned"] = deepcopy(result["unassigned"])
+    # Before terrain and connections: fleets can use the water inside a region.
+    if not water_layer.is_empty:
+        settle_water(result["geometry_data"], result["map_data"]["regions"], shapes, water_layer)
     if any("region_kind" in region for region in result["map_data"]["regions"]):
         from .terrain import recompute_terrain
         result["map_data"] = recompute_terrain(result["map_data"], result["geometry_data"], analysis=SimpleNamespace(shapes=shapes))
     if original_physical is not None:
         _refresh_removed_shore_assignments(result, original_physical, union_all(moved_boundaries), shapes)
-    _update_geographic_connections(result["map_data"], shapes)
-    if not water_layer.is_empty:
-        settle_water(result["geometry_data"], result["map_data"]["regions"], shapes, water_layer)
+    _update_geographic_connections(result, shapes)
     _validate_sc_positions(result, shapes)
     regions = {region["id"]: region for region in result["map_data"]["regions"]}
     keep_suggestions = keep_parts = None

@@ -56,13 +56,6 @@ class UnnamedCoastTests(SimpleTestCase):
             self.assertNotIn(raw, script)
 
 
-class StartingUnitLetterTests(SimpleTestCase):
-    def test_the_letter_keeps_a_readable_size_on_a_map_from_a_big_picture(self):
-        script = (Path(settings.BASE_DIR) / "home/static/home/map-labels.js").read_text(encoding="utf-8")
-        self.assertIn('querySelectorAll("[data-map-unit],.setup-unit")', script)
-        self.assertIn("Math.max(14, Math.min(32, 14 * scale)) / scale", script)
-
-
 class WorkshopWordsTests(SimpleTestCase):
     def test_help_texts_use_the_real_name_of_the_button(self):
         button = english("django").find("Velg flere").msgstr

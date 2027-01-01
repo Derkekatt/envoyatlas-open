@@ -1,6 +1,8 @@
 """Drawn cosmetic art (14 December 2026): Krita templates (.ora), upload by an
 administrator, preview, publishing, and display of frames, tag icons, country
-patterns and troops. Ordinary test databases and fixture users only."""
+patterns and troops. Ordinary test databases and fixture users only.
+
+Supply centre markers came on 1 January 2027: test_sc_skins_20270101.py."""
 import importlib.util
 import io
 import zipfile
@@ -19,7 +21,7 @@ from . import cosmetic_art
 from .chat_service import _profile as chat_profile
 from .cosmetic_art import ArtError, process
 from .cosmetic_uploads import create, delete_draft, publish, replace
-from .cosmetics import (FRAME, KINDS, PATTERN, TAG, UNIT, CosmeticError, equip, grant, invalidate_uploads, item, items,
+from .cosmetics import (CENTRE, FRAME, KINDS, PATTERN, TAG, UNIT, CosmeticError, equip, grant, invalidate_uploads, item, items,
                         nation_cosmetics, shade, unit_tint)
 from .cosmetics_models import CosmeticArt, CosmeticArtImage
 from .play_screen import screen_data
@@ -218,7 +220,8 @@ class ReadTests(SimpleTestCase):
     def test_the_real_templates_are_read(self):
         """The templates in art/maler have the right sizes and group names; empty, they are refused as empty."""
         for name, kind, text in (("profilramme.ora", "frame", "«ramme» er tom"), ("merke-ikon.ora", "tag", "«merke» er tom"),
-                                 ("landmonster.ora", "pattern", "«mønster» er tom"), ("enheter.ora", "unit", "Hæren")):
+                                 ("landmonster.ora", "pattern", "«mønster» er tom"), ("enheter.ora", "unit", "Hæren"),
+                                 ("sc-punkt.ora", "sc", "Både «landfarge» og «faste farger» er tomme")):
             with self.subTest(name), (TEMPLATES / name).open("rb") as handle:
                 with self.assertRaises(ArtError) as caught:
                     process(kind, handle)
@@ -229,11 +232,12 @@ class ReadTests(SimpleTestCase):
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
         for name in ("FRAME_SIZE", "FRAME_PICTURE_RADIUS", "FRAME_CLEAR_RADIUS", "TAG_SIZE", "TAG_MARGIN", "PATTERN_SIZE", "UNIT_SIZE",
-                     "UNIT_LIMIT_RADIUS"):
+                     "UNIT_LIMIT_RADIUS", "CENTRE_SIZE", "CENTRE_RING_RADIUS", "CENTRE_LIMIT_RADIUS"):
             self.assertEqual(getattr(module, name), getattr(cosmetic_art, name), name)
         for name, make in module.TEMPLATES.items():
             size, nodes = make()
-            kind = {"profilramme.ora": "frame", "merke-ikon.ora": "tag", "landmonster.ora": "pattern", "enheter.ora": "unit"}[name]
+            kind = {"profilramme.ora": "frame", "merke-ikon.ora": "tag", "landmonster.ora": "pattern", "enheter.ora": "unit",
+                    "sc-punkt.ora": "sc"}[name]
             self.assertEqual(size, cosmetic_art.SPECS[kind][0], name)
             groups = {node.name for node in nodes if isinstance(node, module.Group)}
             self.assertTrue(set(cosmetic_art.SPECS[kind][1]) & groups or groups >= {"landfarge", "faste farger"}, name)
@@ -388,7 +392,7 @@ class UploadTests(FreshUploads, TestCase):
         second = create(self.admin, FRAME, upload(frame_file()), name_nb="Gull", name_en="Gold")
         self.assertEqual((first.key, second.key), ("frame-art-gold", "frame-art-gold-2"))
         self.assertNotIn(first.key, {"frame-gold"})
-        self.assertEqual(set(KINDS), {FRAME, TAG, PATTERN, UNIT})
+        self.assertEqual(set(KINDS), {FRAME, TAG, PATTERN, UNIT, CENTRE})
 
 
 @override_settings(PIONEER_FRAME_UNTIL=None)
@@ -428,7 +432,7 @@ class MapTests(FreshUploads, GameMixin, TestCase):
         party = self.start()
         party.rules = {**party.rules, "anonymous": True}
         party.save(update_fields=["rules"])
-        self.assertEqual(nation_cosmetics(party), ({}, {}))
+        self.assertEqual(nation_cosmetics(party), ({}, {}, {}))
         data = screen_data(party, "country1", compact=True)
         self.assertEqual((data["skins"], data["unit_skins"]), ({}, {}))
 

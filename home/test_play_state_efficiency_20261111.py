@@ -64,7 +64,7 @@ class PlayStateEfficiencyTests(TestCase):
         for key in ("units", "orders", "supply_centers", "phase", "leaderboard"):
             self.assertNotIn(key, payload)
         for region in payload["map"]["regions"]:
-            self.assertFalse({"occupier", "sc_owner_name", "unit_label"} & set(region))
+            self.assertFalse({"occupier", "sc_owner_name", "unit_type"} & set(region))
         plain = self.client.get(self.map_url, {"v": "stale"})
         self.assertNotIn("Content-Encoding", plain)
         self.assertEqual(plain["Cache-Control"], "private, no-cache")

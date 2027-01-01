@@ -173,7 +173,7 @@ WORKSHOP = [
           _("Last opp et PNG- eller JPG-bilde av kartet. Mørke streker blir grenser, og flatene mellom dem blir regioner."),
           [_("«Mørkhetsgrense» bestemmer hvor mørk en piksel må være for å regnes som grense. «Minste regionstørrelse» fjerner små flekker. «Grenseforenkling» gjør grensene glattere og enklere."),
            _("Trykk «Lag forhåndsvisning» og se resultatet før du godkjenner. Forhåndsvisningen endrer ikke det lagrede kartet. Et rent bilde med tydelige, lukkede grenser gir best resultat. Bildet kan være opptil 8 MB, 8 000 piksler per side og 16 megapiksler totalt.")],
-          "workshop-step1", (1200, 1100), _("Et nytt, tomt kart. Velg en fil og juster gjenkjenningen.")),
+          "workshop-step1", (1200, 1140), _("Et nytt, tomt kart. Velg en fil og juster gjenkjenningen.")),
     _step("steg-2", _("Steg 2: Rediger regioner"),
           _("Her retter du det gjenkjenningen ikke fikk til: du slår sammen regioner, knytter øyer til land og fordeler små områder som ble til overs."),
           [_("Velg en eller flere regioner på kartet eller i listen, og trykk «Åpne regionredigering». Der kan du slå sammen regioner, overføre en del til en nabo, skille ut en del som egen region eller knytte en øy til et land."),

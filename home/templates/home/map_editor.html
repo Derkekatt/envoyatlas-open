@@ -153,7 +153,7 @@
                 <div class="map-frame">
                     {% if svg_regions %}
                         <div class="imported-map-stage" style="aspect-ratio: {{ geometry_width }} / {{ geometry_height }}">
-                            <svg id="test-map-svg" class="imported-map-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {{ geometry_width }} {{ geometry_height }}" data-map-zoom="" data-map-full-viewbox="0 0 {{ geometry_width }} {{ geometry_height }}" role="group" aria-label="{% translate "Kart med redigerbare regioner" %}">
+                            <svg id="test-map-svg" class="imported-map-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {{ geometry_width }} {{ geometry_height }}" data-map-zoom="" data-map-full-viewbox="0 0 {{ geometry_width }} {{ geometry_height }}" data-symbol-unit="{{ symbol_sizes.unit|unlocalize }}" role="group" aria-label="{% translate "Kart med redigerbare regioner" %}">
                                 <defs><pattern id="unassigned-hatch" width="12" height="12" patternUnits="userSpaceOnUse"><rect class="hatch-ground" width="12" height="12" fill="#fff0e7"/><path class="hatch-line" d="M-3 3 3-3M0 12 12 0M9 15 15 9" stroke="#b85e43" stroke-width="2"/></pattern></defs>
                                 <g data-layer="background" class="map-decoration"><rect width="{{ geometry_width }}" height="{{ geometry_height }}" class="map-background" fill="white"/></g>
                                 <g data-layer="regions">

@@ -64,15 +64,18 @@
         markerLayer.replaceChildren(); if (!panel.open || api.step !== 4 || !current()) return;
         const region = current(), visual = region.visual || {}, base = anchors[region.id];
         if (region.terrain === "blocked") return;
-        const items = [{name: gettext("H"), location: region.id, kind: "unit", position: visual.unit_position || base}, {name: "F", location: region.id, kind: "fleet", position: visual.fleet_position || (base && {x: base.fleet_x, y: base.fleet_y})}];
+        // The unit as it will stand on the map, in the red of a mark that can be moved.
+        const items = [{type: region.terrain === "sea" ? "Fleet" : "Army", location: region.id, kind: "unit", position: visual.unit_position || base}, {type: "Fleet", location: region.id, kind: "fleet", position: visual.fleet_position || (base && {x: base.fleet_x, y: base.fleet_y})}];
         if (region.terrain === "sea" || region.terrain === "land") items.splice(1, 1);
-        if (region.coasts?.length) { items.splice(1, 1); for (const code of region.coasts) items.push({name: region.coasts.length > 1 ? "F · " + shownCoast(region, code) : "F", location: region.id + "/" + code, kind: "coast", position: visual.coast_positions?.[code] || anchors[region.id + "/" + code]}); }
+        if (region.coasts?.length) { items.splice(1, 1); for (const code of region.coasts) items.push({type: "Fleet", name: region.coasts.length > 1 ? shownCoast(region, code) : "", location: region.id + "/" + code, kind: "coast", position: visual.coast_positions?.[code] || anchors[region.id + "/" + code]}); }
         for (const item of items) {
             if (!item.position) continue;
             const group = document.createElementNS(ns, "g"); group.setAttribute("transform", `translate(${item.position.x} ${item.position.y})`);
+            group.setAttribute("class", "map-unit"); group.dataset.unitRegion = region.id;
             group.dataset.layoutLocation = item.location; group.dataset.layoutKind = item.kind;
-            const cross = document.createElementNS(ns, "path"); cross.setAttribute("d", "M-6 0H6M0-6V6"); cross.setAttribute("stroke", "#9e2d26"); cross.setAttribute("vector-effect", "non-scaling-stroke"); cross.setAttribute("stroke-width", "2");
-            const text = document.createElementNS(ns, "text"); text.textContent = item.name; text.setAttribute("y", "-9"); text.setAttribute("text-anchor", "middle"); text.setAttribute("font-size", "11"); group.append(cross, text); markerLayer.append(group);
+            group.append(window.mapSymbols.unit(item.type, "#9e2d26"));
+            if (item.name) { const text = document.createElementNS(ns, "text"); text.setAttribute("class", "map-unit-name"); text.textContent = item.name; group.append(text); }
+            markerLayer.append(group);
         }
     }
     // Canal routes. The blue line is scenery; the merged coast stays the

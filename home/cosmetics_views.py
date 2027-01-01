@@ -12,12 +12,12 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 
 from .cosmetic_art import ArtError
 from .cosmetic_uploads import create as create_art, delete_draft, publish, replace as replace_art, update_texts
-from .cosmetics import (FRAME, KIND_LABELS, KINDS, PATTERN, PATTERN_TONES, SOURCE_LABELS, TAG, TAG_STYLES, UNIT, CosmeticError,
-                        art_item, equip, grant, item, items, owned, preview_pattern, preview_units, revoke)
+from .cosmetics import (CENTRE, FRAME, KIND_LABELS, KINDS, PATTERN, PATTERN_TONES, SOURCE_LABELS, TAG, TAG_STYLES, UNIT, CosmeticError,
+                        art_item, equip, grant, item, items, owned, preview_centre, preview_pattern, preview_units, revoke)
 from .cosmetics_models import CosmeticArt, CosmeticArtImage, UserCosmetic
 from .moderation_views import administrator
 
-# Sample country colours for the previews of uploaded patterns and troops: light, dark and in between.
+# Sample country colours for the previews of uploaded patterns, troops and supply centre markers: light, dark and in between.
 SAMPLE_COLOURS = ("#d64541", "#3f7cc4", "#e8c547", "#4a9b5a", "#8a5ab8", "#f2f2f2", "#3b3b3b", "#e07b39")
 
 
@@ -25,7 +25,8 @@ def _entry(entry):
     return {"key": entry.key, "kind": entry.kind, "kind_label": KIND_LABELS[entry.kind], "name": entry.name,
             "label": entry.label, "art": dict(entry.art), "style": entry.style, "uploaded": entry.uploaded,
             "pattern": preview_pattern(entry.key, entry=entry) if entry.kind == PATTERN else None,
-            "units": preview_units(entry.key, entry=entry) if entry.kind == UNIT else None}
+            "units": preview_units(entry.key, entry=entry) if entry.kind == UNIT else None,
+            "centre": preview_centre(entry.key, entry=entry) if entry.kind == CENTRE else None}
 
 
 @require_safe
@@ -187,6 +188,9 @@ def _previews(art):
         return {"icon": entry.url("icon"), "style": entry.style, "key": entry.key, "labels": (art.label_nb, art.label_en)}
     if art.kind == PATTERN:
         return {"patterns": [preview_pattern(None, colour, entry, px=120) for colour in SAMPLE_COLOURS]}
+    if art.kind == CENTRE:
+        return {"centres": [{"colour": colour, "sizes": [preview_centre(None, colour, entry, px=size) for size in (10, 16, 24)]}
+                            for colour in SAMPLE_COLOURS]}
     return {"units": [{"colour": colour, "sizes": [preview_units(None, colour, entry, px=size * 2) for size in (16, 24, 40)]}
                       for colour in SAMPLE_COLOURS]}
 

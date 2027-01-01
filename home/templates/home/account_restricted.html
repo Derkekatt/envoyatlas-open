@@ -1,9 +1,9 @@
-{% extends 'home/party_base.html' %}{% load i18n %}
+{% extends 'home/party_base.html' %}{% load i18n local_time %}
 {% block title %}{% translate "Kontoen er sperret | Diplomacy" %}{% endblock %}
 {% block content %}<section class="party-card party-account-card">
 <h1>{{ restriction_message }}</h1>
 {% if restriction.reason %}<p>{% blocktranslate with restriction_reason=restriction.reason %}Begrunnelse: {{ restriction_reason }}{% endblocktranslate %}</p>{% endif %}
-{% if restriction.expires_at %}<p>{% blocktranslate with restriction_expires_at=restriction.expires_at %}Sperren utløper {{ restriction_expires_at }}.{% endblocktranslate %}</p>{% else %}<p>{% translate "Sperren gjelder til administrator opphever den." %}</p>{% endif %}
+{% if restriction.expires_at %}<p>{% local_time restriction.expires_at as restriction_expires_at %}{% blocktranslate %}Sperren utløper {{ restriction_expires_at }}.{% endblocktranslate %}</p>{% else %}<p>{% translate "Sperren gjelder til administrator opphever den." %}</p>{% endif %}
 <p>{% translate "Spillerplassene, landene, enhetene og partihistorikken din er bevart. Sperren melder deg ikke automatisk ut av aktive partier. Frister fortsetter som vanlig; arrangøren kan håndtere spillerplassen." %}</p>
 <p><a href="{% url 'support_home' %}">{% translate "Kontakt support" %}</a> · <a href="{% url 'login' %}">{% translate "Til innlogging" %}</a></p>
 </section>{% endblock %}

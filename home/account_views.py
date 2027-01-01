@@ -18,6 +18,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
 from django import forms
 
+from .local_time import norwegian_with_offset
 from .profiles import public_profile, update_profile
 from .social_models import Profile
 from .account_models import AccountSecurity
@@ -82,8 +83,7 @@ class LoginForm(AuthenticationForm):
         super().confirm_login_allowed(user)
         restriction = active_restriction(user)
         if restriction:
-            from django.utils import timezone
-            until = (gettext(' Utløper ') + timezone.localtime(restriction.expires_at).strftime('%d.%m.%Y %H:%M') + ".") if restriction.expires_at else gettext(' Gjelder til administrator opphever sperren.')
+            until = (gettext(' Utløper ') + norwegian_with_offset(restriction.expires_at) + ".") if restriction.expires_at else gettext(' Gjelder til administrator opphever sperren.')
             raise ValidationError(gettext('Kontoen er sperret. %(reason)s%(until)s Kontakt support via menyen eller /support/.'), code="restricted",
                                   params={"reason": restriction.reason or gettext('Kontotiltak registrert av administrator.'), "until": until})
 

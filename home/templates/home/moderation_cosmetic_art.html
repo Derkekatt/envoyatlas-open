@@ -3,7 +3,7 @@
 {% block content %}<section class="party-card">
 <p><a href="{% url 'moderation_cosmetics' %}">{% translate "Kosmetikk" %}</a></p>
 <p class="eyebrow">{% translate "ADMINISTRASJON" %}</p><h1>{% translate "Tegnet kosmetikk" %}</h1>
-<p>{% translate "Last opp en ramme, et merke-ikon, et landmønster eller tropper som er tegnet i en av tegnemalene i Krita og lagret som .ora. Siden sjekker filen og viser en forhåndsvisning. Ingen andre ser gjenstanden før du publiserer den, og først da kan den deles ut." %}</p>
+<p>{% translate "Last opp en ramme, et merke-ikon, et landmønster, tropper eller et SC-punkt som er tegnet i en av tegnemalene i Krita og lagret som .ora. Siden sjekker filen og viser en forhåndsvisning. Ingen andre ser gjenstanden før du publiserer den, og først da kan den deles ut." %}</p>
 <p>{% translate "Malene og veiledningen ligger i prosjektet under art/maler og docs/cosmetic_art_templates.md." %}</p>
 <h2>{% translate "Last opp" %}</h2>
 <form method="post" enctype="multipart/form-data" class="party-form" data-cosmetic-art-upload>{% csrf_token %}{{ form.as_div }}<button class="button button-primary">{% translate "Last opp og vis forhåndsvisning" %}</button></form>

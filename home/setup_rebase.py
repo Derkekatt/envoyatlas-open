@@ -14,7 +14,7 @@ from django.db.models import Q
 from django.db.models.fields.json import KeyTextTransform, KeyTransform
 from django.utils.translation import gettext
 
-from .setup_service import validate_setup
+from .setup_service import home_nations, set_homes, validate_setup
 
 FIELDS = ("territories", "supply_centers", "homes")
 
@@ -22,6 +22,27 @@ FIELDS = ("territories", "supply_centers", "homes")
 def _labels():
     return {"territories": gettext('Territorium'), "supply_centers": gettext('Startsenter'),
             "homes": gettext('Hjemmesenter'), "units": gettext('Startenhet')}
+
+
+def _fleet_reach(rules):
+    """The regions that a fleet reaches directly from each place."""
+    reach = {}
+    for edge in rules.get("connections", []):
+        if "fleet" in edge.get("modes", []):
+            for here, there in ((edge["from"], edge["to"]), (edge["to"], edge["from"])):
+                reach.setdefault(here, set()).add(there.partition("/")[0])
+    return reach
+
+
+def _coast_that_took_over(base, coasts, before, now, regions):
+    """The one coast that still reaches everything a fleet in the plain region reached, or None.
+
+    A region gets a second coast when it also meets the water inside an
+    amphibious neighbour. The fleet stays on the side where it stood.
+    """
+    wanted = {region_id for region_id in before.get(base, ()) if region_id in regions}
+    sides = [code for code in coasts if wanted and wanted <= now.get(f"{base}/{code}", set())]
+    return sides[0] if len(sides) == 1 else None
 
 
 def carry_setup(setup_data, old_rules, new_rules):
@@ -35,6 +56,7 @@ def carry_setup(setup_data, old_rules, new_rules):
     old_names = {item["id"]: item.get("name") or item["id"] for item in old_rules.get("regions", [])}
     regions = {item["id"]: item for item in new_rules.get("regions", [])}
     labels = _labels()
+    before, now = _fleet_reach(old_rules), _fleet_reach(new_rules)
     result = {"schema_version": 1, "nations": deepcopy(data["nations"]), "territories": {},
               "supply_centers": {}, "homes": {}, "units": []}
     report = []
@@ -43,17 +65,22 @@ def carry_setup(setup_data, old_rules, new_rules):
         report.append({"field": field, "label": labels[field], "region": old_names.get(region_id, region_id),
                        "nation": nations.get(nation_id, nation_id), "reason": reason, **extra})
 
+    homes = {}
     for field in FIELDS:
-        for region_id, nation_id in data[field].items():
+        for region_id, owner in data[field].items():
             region = regions.get(region_id)
-            if region is None:
-                note(field, region_id, nation_id, gettext('Regionen finnes ikke på den nye kartversjonen.'))
-            elif region.get("terrain") == "blocked":
-                note(field, region_id, nation_id, gettext('Regionen er blokkert på den nye kartversjonen.'))
-            elif field != "territories" and not region.get("supply_center"):
-                note(field, region_id, nation_id, gettext('Regionen er ikke et forsyningssenter på den nye kartversjonen.'))
-            else:
-                result[field][region_id] = nation_id
+            for nation_id in home_nations(data, region_id) if field == "homes" else [owner]:
+                if region is None:
+                    note(field, region_id, nation_id, gettext('Regionen finnes ikke på den nye kartversjonen.'))
+                elif region.get("terrain") == "blocked":
+                    note(field, region_id, nation_id, gettext('Regionen er blokkert på den nye kartversjonen.'))
+                elif field != "territories" and not region.get("supply_center"):
+                    note(field, region_id, nation_id, gettext('Regionen er ikke et forsyningssenter på den nye kartversjonen.'))
+                elif field == "homes":
+                    homes.setdefault(region_id, []).append(nation_id)
+                else:
+                    result[field][region_id] = nation_id
+    set_homes(result, homes)
     for unit in data["units"]:
         base, _, coast = unit["region"].partition("/")
         region = regions.get(base)
@@ -64,11 +91,14 @@ def carry_setup(setup_data, old_rules, new_rules):
         coasts = region.get("coasts") or []
         if unit["type"] == "Fleet":
             # Only an unambiguous coast change is followed: the coast is gone
-            # entirely, or a plain region now has exactly one named coast.
+            # entirely, or a plain region now has exactly one named coast, or
+            # exactly one that reaches what the fleet reached before.
             if coast and not coasts:
                 location = base
             elif not coast and len(coasts) == 1:
                 location = f"{base}/{coasts[0]}"
+            elif not coast and (side := _coast_that_took_over(base, coasts, before, now, regions)):
+                location = f"{base}/{side}"
         candidate = {**unit, "region": location}
         try:
             validate_setup({"schema_version": 1, "nations": data["nations"], "units": [candidate]}, new_rules)

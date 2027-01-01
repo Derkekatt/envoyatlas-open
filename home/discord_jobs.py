@@ -183,6 +183,7 @@ def _with_picture(body, name):
 
 def lobby_message(game):
     """The registration message in the server's lobby channel."""
+    from .party_rules import party_rules, shared_homes_text
     from .party_service import admission_nations
     from .party_timing import duration_labels
     from .profiles import public_profile
@@ -218,6 +219,10 @@ def lobby_message(game):
                   "movement": timing["movement"], "other": timing["retreat"]}, True),
               (gettext("Seier"), gettext("%(count)s forsyningssentre") % {"count": party.victory_sc}, True),
               (gettext("Arrangør"), who(party.owner), True)]
+    shared = shared_homes_text(party, party_rules(party), separator="\n• ", room=700)
+    if shared:
+        fields.append((gettext("Delte hjemmesentre"), "• " + shared + "\n" + gettext(
+            "Flere land har disse sentrene som hjemmesenter. Et land kan bare bygge der når det selv eier senteret og ingen står der."), False))
     lobby = ui.site(reverse("party_lobby", args=[party.pk]))
     body = ui.embed(party.name, status + "\n\n" + "\n".join(lines), colour_value=0x2C6E7F, url=lobby, fields=fields)
     components = []
@@ -575,7 +580,7 @@ def notify(job):
     if not notification or not account:
         return
     with translation.override(_language(notification.user)):
-        title, text, path = render(notification)
+        title, text, path = render(notification, lambda deadline: ui.timestamp(deadline, "F"))
         button = ui.row(ui.button(gettext("Åpne"), url=ui.site(path)))
         channel = job.data.get("channel")
         try:

@@ -1,8 +1,9 @@
 """Cosmetics ("kosmetikk"): the items a user owns.
 
-What a user shows is stored on Profile (``frame``, ``tag`` and ``pattern``),
-so pages that already load the profile need no extra query. The items
-themselves are defined in code (home/cosmetics.py).
+What a user shows is stored on Profile (one field per kind: ``frame``,
+``tag``, ``pattern``, ``unit`` and ``sc``), so pages that already load the
+profile need no extra query. The items themselves are defined in code
+(home/cosmetics.py) or uploaded (CosmeticArt).
 """
 from django.conf import settings
 from django.db import models

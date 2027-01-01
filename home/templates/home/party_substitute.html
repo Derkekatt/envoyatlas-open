@@ -1,4 +1,4 @@
-{% extends 'home/party_base.html' %}{% load i18n static %}
+{% extends 'home/party_base.html' %}{% load i18n static local_time %}
 {% block title %}{% blocktranslate with party_name=party.name %}Ta over et land i {{ party_name }} · Diplomacy{% endblocktranslate %}{% endblock %}
 {% block content %}<section class="party-card" data-substitute-page>
 <p class="eyebrow">{% translate "SØKER INNBYTTER" %}</p>
@@ -13,7 +13,7 @@
 </ul>
 {% include 'home/party_computer_notice.html' %}
 {% include 'home/party_battles_notice.html' %}
-{% if phase_label %}<p data-substitute-phase>{% blocktranslate with phase=phase_label %}Fase nå: {{ phase }}{% endblocktranslate %}{% if deadline %} · {% blocktranslate with deadline=deadline|date:"d.m.Y H:i" %}frist {{ deadline }} (Europe/Oslo){% endblocktranslate %}{% endif %}</p>{% endif %}
+{% if phase_label %}<p data-substitute-phase>{% blocktranslate with phase=phase_label %}Fase nå: {{ phase }}{% endblocktranslate %}{% if deadline %} · {% local_time deadline as deadline_text %}{% blocktranslate %}frist {{ deadline_text }}{% endblocktranslate %}{% endif %}</p>{% endif %}
 </section>
 {% if substitute_problem %}<section class="party-card"><p class="party-notice" role="status" data-substitute-problem>{{ substitute_problem }}</p></section>
 {% elif substitute_locked %}

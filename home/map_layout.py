@@ -90,6 +90,11 @@ def _shore_coordinates(shape, shore):
         # water, holes or separate land parts.
         segments = _line_parts(linemerge(segments))
     if not segments:
+        # A shore along the water inside a region (home/inner_shores.py) is cut
+        # off where the water ends, so its ends are rounded off the border line.
+        close = _line_parts(part.boundary.intersection(shore.buffer(1e-5)))
+        segments = close if sum(line.length for line in close) > shore.length / 2 else []
+    if not segments:
         # A stale or merely point-touching shore is not a real coastline.
         # Keep the marker inside its actual land rather than inventing a path.
         fallback = automatic_position(part)
@@ -203,7 +208,7 @@ def _unit_anchor_context(map_rules, geometry, *, analysis, coast_display, manual
     coasts = coast_display if coast_display is not None else coast_display_context(map_rules, geometry)
     seas = _sea_geometry(tuple(analysis.shapes[region["id"]] for region in map_rules.get("regions", [])
                         if region.get("terrain") == "sea" and region["id"] in analysis.shapes))
-    locations = {}
+    locations, inner = {}, None
     for region in map_rules.get("regions", []):
         base = region["id"]
         shape = analysis.shapes.get(base)
@@ -215,6 +220,12 @@ def _unit_anchor_context(map_rules, geometry, *, analysis, coast_display, manual
                 "unit_position", "fleet_position", "coast_positions", "unit_position_auto", "fleet_position_auto", "coast_positions_auto"}}
         army = _clear_anchor(shape, props, supply_center=bool(region.get("supply_center")))
         shore = shape.boundary.intersection(seas.boundary) if region.get("terrain") == "coast" and not seas.is_empty else None
+        if region.get("terrain") == "coast" and (shore is None or shore.length == 0):
+            # Its only shore may lie along the water inside an amphibious region.
+            if inner is None:
+                from .inner_shores import inner_shore_lines
+                inner = inner_shore_lines(map_rules, geometry, analysis)
+            shore = inner.get(base, shore)
         fleet_point = props.get("fleet_position") or props.get("fleet_position_auto")
         fleet = deepcopy(fleet_point) if valid_position(coast_land(shape, shore), fleet_point or {}) else near_shore(shape, shore) if region.get("terrain") == "coast" else army
         locations[base] = {"id": base, "base": base, "name": region.get("name", base), "terrain": region.get("terrain", "land"),
@@ -288,10 +299,15 @@ def apply_visual_change(properties, change, shape, region, coast_display, *, fle
             properties[key] = _number(value, 6 if key == "label_font_size" else -45, 60 if key == "label_font_size" else 45,
                                      gettext('Tekststørrelse må være 6–60 kartpiksler; rotasjon må være mellom −45° og 45°.'))
         elif key in {"coast_positions", "coast_label_styles"}:
-            if not isinstance(value, dict) or any(code not in region.get("coasts", []) for code in value):
+            # The editor sends every saved marker. One from a coast that has since
+            # been joined with another must not stop the author from moving the rest.
+            known, saved = region.get("coasts", []), properties.get(key) or {}
+            if not isinstance(value, dict) or any(code not in known and code not in saved for code in value):
                 raise ValueError(gettext('Plasseringen viser til en ukjent flåtekyst. Lagre kystvalgene først.'))
             output = {}
             for code, item in value.items():
+                if code not in known:
+                    continue
                 allowed = coast_land(shape, shore_lines(coast_display.get(code, {}).get("path")))
                 if key == "coast_positions":
                     output[code] = position(item, allowed)

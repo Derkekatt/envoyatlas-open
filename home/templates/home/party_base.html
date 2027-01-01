@@ -1,4 +1,4 @@
-{% load static i18n %}
+{% load static i18n local_time %}
 <!doctype html>
 {% get_current_language as LANGUAGE_CODE %}
 <html lang="{{ LANGUAGE_CODE }}" data-theme="{{ site_theme|default:'light' }}">
@@ -19,6 +19,7 @@
     <link rel="stylesheet" href="{% static 'home/map-zoom.css' %}">
     <link rel="stylesheet" href="{% static 'home/catalog-map-preview.css' %}">
     <script src="{{ script_texts_url }}"></script>
+    <script src="{% static 'home/local-time.js' %}" defer></script>
     <script src="{% static 'home/language-selector.js' %}" defer></script>
     <script src="{% static 'home/map-labels.js' %}" defer></script>
     <script src="{% static 'home/map-zoom.js' %}" defer></script>
@@ -56,7 +57,7 @@
     <main class="page-content party-page{% block main_class %}{% endblock %}">
         {% include 'home/local_admin_2fa_notice.html' %}
         {% if request.two_factor_required %}<p class="party-notice">{% translate "Administratorkontoen krever passord og en engangskode på e-post før du fortsetter." %}</p>{% endif %}
-        {% if request.account_restriction %}<p class="party-notice">{% blocktranslate with request_account_restriction_reason=request.account_restriction.reason %}Kontoen har en aktiv sperre: {{ request_account_restriction_reason }}.{% endblocktranslate %} {% if request.account_restriction.expires_at %}{% blocktranslate with request_account_restriction_expires_at=request.account_restriction.expires_at %}Utløper {{ request_account_restriction_expires_at }}.{% endblocktranslate %}{% endif %}{% translate "Du kan fortsatt kontakte support her." %}</p>{% endif %}
+        {% if request.account_restriction %}<p class="party-notice">{% blocktranslate with request_account_restriction_reason=request.account_restriction.reason %}Kontoen har en aktiv sperre: {{ request_account_restriction_reason }}.{% endblocktranslate %} {% if request.account_restriction.expires_at %}{% local_time request.account_restriction.expires_at as request_account_restriction_expires_at %}{% blocktranslate %}Utløper {{ request_account_restriction_expires_at }}.{% endblocktranslate %}{% endif %}{% translate "Du kan fortsatt kontakte support her." %}</p>{% endif %}
         {% if request.has_moderation_notice %}<p class="party-notice"><a href="{% url 'moderation_notices' %}">{% translate "Du har en melding eller begrensning fra moderering. Se begrunnelse, omfang og eventuell sluttdato." %}</a></p>{% endif %}
         {% if messages %}
             <ul class="messages" aria-live="polite">

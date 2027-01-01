@@ -168,7 +168,28 @@ def scattered(seed, count=26):
                     + [f"+army {first} {second}" for first, second in rng.sample(far, 3)])
 
 
+def shared_homes():
+    """Three home centres for both countries. At the start Suez is red's, Cairo is blue's and Jaffa is nobody's."""
+    return drawn({"west": box(0, 0, 30, 80), "suez": box(30, 0, 70, 30), "cairo": box(30, 30, 70, 55), "jaffa": box(30, 55, 70, 80), "east": box(70, 0, 100, 80)},
+                 centres="west suez cairo jaffa east", names={"suez": "Suez", "cairo": "Cairo", "jaffa": "Jaffa"},
+                 supply_centers={"west": "red", "suez": "red", "cairo": "blue", "east": "blue"},
+                 homes={"west": "red", "suez": "red", "cairo": "red", "jaffa": "blue", "east": "blue"},
+                 shared_homes={"suez": ["blue"], "cairo": ["blue"], "jaffa": ["red"]})
+
+
+def shared_canal():
+    """Everybody can take the canal, which nobody has at the start. It is a home centre for red and blue, and not for green.
+    Every region has two coasts. The fort is green's, and nobody's home centre."""
+    return drawn({"west": box(0, 20, 20, 60), "fort": box(20, 20, 40, 60), "canal": box(40, 20, 60, 60), "delta": box(60, 20, 80, 60),
+                  "east": box(80, 20, 100, 60), "north": box(0, 60, 100, 80), "south": box(0, 0, 100, 20)},
+                 seas="north south", centres="west fort canal delta east", names={"canal": "The Canal", "north": "North Sea"},
+                 coasts=("west", "fort", "canal", "delta", "east"), nations=[*RED_AND_BLUE, {"id": "green", "name": "Green Isles", "color": "#3f8f5a"}],
+                 supply_centers={"west": "red", "fort": "green", "delta": "green", "east": "blue"},
+                 homes={"west": "red", "canal": "red", "delta": "green", "east": "blue"}, shared_homes={"canal": ["blue"]})
+
+
 SPECIAL = {"corrected": corrected, "surrounded": surrounded, "names": oddly_named, "waiting": waiting,
+           "shared homes": shared_homes, "shared canal": shared_canal,
            "open sea": lambda: finished(*ocean_board()), "open land": lambda: finished(*plain_board(coastal=True)),
            **{f"scattered {seed}": lambda seed=seed: scattered(seed) for seed in range(1, 4)}}
 

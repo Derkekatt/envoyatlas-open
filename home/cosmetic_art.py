@@ -10,7 +10,9 @@ template's canvas size and a layer or group with a fixed name:
 - pattern ("mønster", 256 x 256): one seamless tile, coloured on the map;
 - unit ("landfarge" and "faste farger", 512 x 256): the army in the left
   square and the fleet in the right one. "landfarge" is drawn in greys and
-  multiplied by the country colour; "faste farger" keeps its colours.
+  multiplied by the country colour; "faste farger" keeps its colours;
+- sc ("landfarge" and "faste farger", 256 x 256): the marker on a supply
+  centre. Today's ring is the circle of radius 96 in the middle.
 
 Everything else in the file (the guide, the sample picture and the
 background) is ignored. Inside a group, visible layers are combined with
@@ -37,6 +39,7 @@ FRAME_SIZE, FRAME_PICTURE_RADIUS, FRAME_CLEAR_RADIUS = 512, 192, 168
 TAG_SIZE, TAG_MARGIN = 128, 8
 PATTERN_SIZE = 256
 UNIT_SIZE, UNIT_LIMIT_RADIUS = 256, 123
+CENTRE_SIZE, CENTRE_RING_RADIUS, CENTRE_LIMIT_RADIUS = 256, 96, 123
 
 # Kind -> (canvas size, group names (first is the one in the template), output size per picture).
 SPECS = {
@@ -44,6 +47,7 @@ SPECS = {
     "tag": ((TAG_SIZE, TAG_SIZE), ("merke",), 64),
     "pattern": ((PATTERN_SIZE, PATTERN_SIZE), ("mønster", "monster"), PATTERN_SIZE),
     "unit": ((UNIT_SIZE * 2, UNIT_SIZE), ("landfarge", "faste farger"), 128),
+    "sc": ((CENTRE_SIZE, CENTRE_SIZE), ("landfarge", "faste farger"), 96),
 }
 NORMAL = {"", "svg:src-over"}
 
@@ -231,6 +235,20 @@ def _pattern(document, size):
     return Result({"tile": _png(_resize(tile, size))}, warnings)
 
 
+def _outside(tone, fixed, radius):
+    """Is something drawn more than ``radius`` from the middle?"""
+    both = tone.copy()
+    both.alpha_composite(fixed)
+    centre = both.width / 2
+    return _share(both, lambda x, y: math.hypot(x - centre, y - centre) > radius) > .005
+
+
+def _country_pictures(tone, fixed, size):
+    """"landfarge" in greys (the map multiplies it by the country colour) and "faste farger", as PNG."""
+    grey = tone.convert("L")
+    return _png(_resize(Image.merge("RGBA", (grey, grey, grey, tone.getchannel("A"))), size)), _png(_resize(fixed, size))
+
+
 def _unit(document, size):
     tone, fixed = document.group(("landfarge",)), document.group(("faste farger",))
     pictures, warnings = {}, []
@@ -239,18 +257,28 @@ def _unit(document, size):
         part_tone, part_fixed = tone.crop(box), fixed.crop(box)
         if _empty(part_tone) and _empty(part_fixed):
             raise ArtError(gettext('%(unit)s er tom. Tegn både hæren og flåten.') % {"unit": title})
-        both = part_tone.copy()
-        both.alpha_composite(part_fixed)
-        centre = UNIT_SIZE / 2
-        if _share(both, lambda x, y: math.hypot(x - centre, y - centre) > UNIT_LIMIT_RADIUS) > .005:
+        if _outside(part_tone, part_fixed, UNIT_LIMIT_RADIUS):
             warnings.append(gettext('%(unit)s går utenfor den oransje ringen i malen og kan dekke naboområdene.') % {"unit": title})
-        grey = part_tone.convert("L")
-        pictures[f"{side}_tone"] = _png(_resize(Image.merge("RGBA", (grey, grey, grey, part_tone.getchannel("A"))), size))
-        pictures[f"{side}_fixed"] = _png(_resize(part_fixed, size))
+        pictures[f"{side}_tone"], pictures[f"{side}_fixed"] = _country_pictures(part_tone, part_fixed, size)
     return Result(pictures, warnings)
 
 
-PROCESSORS = {"frame": _frame, "tag": _tag, "pattern": _pattern, "unit": _unit}
+def _centre(document, size):
+    tone, fixed = document.group(("landfarge",)), document.group(("faste farger",))
+    if _empty(tone) and _empty(fixed):
+        raise ArtError(gettext('Både «landfarge» og «faste farger» er tomme.'))
+    warnings = []
+    if _empty(tone):
+        warnings.append(gettext('«landfarge» er tom, så SC-punktet får samme farge for alle land.'))
+    if _empty(fixed):
+        warnings.append(gettext('«faste farger» er tom. SC-punktet står på landets egen farge og trenger en kant for å synes.'))
+    if _outside(tone, fixed, CENTRE_LIMIT_RADIUS):
+        warnings.append(gettext('SC-punktet går utenfor den oransje ringen i malen og kan dekke naboområdene.'))
+    pictures = dict(zip(("tone", "fixed"), _country_pictures(tone, fixed, size)))
+    return Result(pictures, warnings)
+
+
+PROCESSORS = {"frame": _frame, "tag": _tag, "pattern": _pattern, "unit": _unit, "sc": _centre}
 
 
 def process(kind, upload):

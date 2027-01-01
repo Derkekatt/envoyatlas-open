@@ -260,7 +260,10 @@ class RuleTests(SimpleTestCase):
         self.assertEqual(load_problems(files), [])
         self.assertEqual([row["owner"] for row in table(files, "units")], ["Red"])
         self.assertEqual([row.get("owner") for row in table(files, "centres")], ["Red", "Red", None])
-        self.assertEqual([note.split(": ")[-1] for note in board.notes], ["C.", "B.", "D."])
+        self.assertTrue(board.notes[0].endswith("Enhetene i disse områdene er ikke med: C."), board.notes[0])
+        # The setup decides who can build, not who has the centre at the start.
+        self.assertIn(": B (ingen land), D (Blue). ", board.notes[1])
+        self.assertEqual(len(board.notes), 2)
 
     def test_a_setup_without_units_gives_armies_in_the_owned_homes(self):
         _, board = made_up({"a": "coast*", "b": "land*", "s": "sea"}, ["a-b", "a~s"], supply_centers={"a": "red", "b": "blue"},

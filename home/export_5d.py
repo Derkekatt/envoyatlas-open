@@ -22,6 +22,11 @@ How our maps are made to fit what the game checks when it starts:
   breaks this gets its coast as a separate part. The moves stay the same.
 - Regions without any connection, and starting units outside the supply
   centres, are not accepted. They are left out, and ``notes`` tells the author.
+- In the game, a country can build in the centres it owns at the start. When the
+  home centres here are others, or are shared, the ZIP also holds a list of them
+  and changes that rule while the game is being built (HOME_TARGETS for the
+  server, VITE_CONFIG for the page). The files of the game itself stay as they
+  are, and the build stops with an explanation if they no longer fit.
 """
 from collections import Counter
 from dataclasses import dataclass, field
@@ -42,6 +47,7 @@ from shapely.geometry import Point
 from . import export_shared
 from .export_shared import (centre_point, coast_letters, inner_water, map_links, one_line, only_area, plain_letters, polygons, region_shapes,
                             short_number, shown_names, start_units, zip_bytes)
+from .setup_service import home_nations
 
 GAME_URL = "https://github.com/Oliveriver/5d-diplomacy-with-multiverse-time-travel"
 SIDE = 936          # the inside of a board, in the pixels of the game
@@ -66,7 +72,7 @@ class GameBoard:
     """A map and its starting setup in the words of the other game."""
     name: str
     nations: list       # {"id", "name", "code", "color"}
-    regions: list       # {"id", "coast", "code", "name", "type", "parent", "centre", "owner"}; coasts after their province
+    regions: list       # {"id", "coast", "code", "name", "type", "parent", "centre", "owner", "homes"}; coasts after their province
     connections: list   # (code, code, "Land" for armies | "Sea" for fleets | "Coast" for both)
     units: list         # {"code", "nation", "type"}
     victory: int
@@ -75,6 +81,10 @@ class GameBoard:
 
     def provinces(self):
         return [region for region in self.regions if region["parent"] is None]
+
+    def own_homes(self):
+        """The centres where somebody else than the owner at the start can build, or several countries, or nobody."""
+        return [region for region in self.provinces() if region["centre"] and region["homes"] != [region["owner"]] * bool(region["owner"])]
 
 
 # Codes and names -----------------------------------------------------------
@@ -113,6 +123,11 @@ def _unique_name(name, taken):
         candidate, number = f"{name} ({number})", number + 1
     taken.add(candidate.casefold())
     return candidate
+
+
+def _builders(board, row):
+    """Who can build in this centre, with the names of the countries."""
+    return ", ".join(nation["name"] for nation in board.nations if nation["id"] in row["homes"]) or gettext("ingen land")
 
 
 # Rules ---------------------------------------------------------------------
@@ -171,7 +186,7 @@ def game_board(name, rules, setup, layout):
     areas = parents(rules)
     left_out = [region_id for region_id in regions if region_id not in connected and region_id not in areas]
     regions = {region_id: region for region_id, region in regions.items() if region_id in connected}
-    owners = setup.get("supply_centers", {})
+    owners, countries = setup.get("supply_centers", {}), {nation["id"]: one_line(nation["name"]) for nation in setup["nations"]}
 
     codes = region_codes([(region_id, labels[region_id], region["terrain"] == "sea") for region_id, region in regions.items()])
     places, rows, taken = dict(codes), [], set()
@@ -180,7 +195,8 @@ def game_board(name, rules, setup, layout):
         coasts = parts.get(region_id, [])
         kind = "Sea" if region["terrain"] == "sea" else "Coast" if region_id in sailing else "Land"
         row = {"id": region_id, "coast": None, "code": codes[region_id], "name": title, "type": kind, "parent": None,
-               "centre": bool(region.get("supply_center")), "owner": owners.get(region_id) if region.get("supply_center") else None}
+               "centre": bool(region.get("supply_center")), "owner": owners.get(region_id) if region.get("supply_center") else None,
+               "homes": [nation for nation in home_nations(setup, region_id) if nation in countries] if region.get("supply_center") else []}
         rows.append(row)
         drawn, anchor = layout["coasts"].get(region_id, {}), layout["anchors"].get(region_id, {})
         letters = {WHOLE_COAST: "C"} if coasts == [WHOLE_COAST] else coast_letters(
@@ -211,11 +227,10 @@ def game_board(name, rules, setup, layout):
             unplaced.append(labels.get(region_id))
 
     nation_names = nation_codes(setup["nations"])
-    homes = setup.get("homes", {})
     centres = sum(row["centre"] for row in rows)
     board = GameBoard(
         name=one_line(name), regions=rows, units=units, victory=centres // 2 + 1, unit_width=unit_width(layout),
-        nations=[{"id": nation["id"], "name": one_line(nation["name"]), "code": nation_names[nation["id"]],
+        nations=[{"id": nation["id"], "name": countries[nation["id"]], "code": nation_names[nation["id"]],
                   "color": nation["color"]} for nation in setup["nations"]],
         connections=sorted(((*pair, kind) for pair, kind in links.items()), key=lambda link: (link[0].casefold(), link[1].casefold())))
     if not setup.get("units"):
@@ -224,10 +239,8 @@ def game_board(name, rules, setup, layout):
             (gettext("Disse områdene har ingen forbindelser og er ikke med. De blir tomme felt på brettet: %(names)s."),
              [labels[region_id] for region_id in left_out]),
             (gettext("Startenheter må stå på et forsyningssenter i 5D Diplomacy. Enhetene i disse områdene er ikke med: %(names)s."), unplaced),
-            (gettext("I 5D Diplomacy kan et land bygge i alle forsyningssentrene det eier ved start. Derfor kan det også bygge her: %(names)s."),
-             [labels[region_id] for region_id, owner in owners.items() if region_id in regions and homes.get(region_id) != owner]),
-            (gettext("Disse hjemmesentrene eies ikke av landet sitt ved start. Derfor kan landet ikke bygge der i 5D Diplomacy: %(names)s."),
-             [labels[region_id] for region_id, owner in homes.items() if region_id in regions and owners.get(region_id) != owner]),
+            (gettext("I disse forsyningssentrene bestemmer startoppsettet hvem som kan bygge, også i 5D Diplomacy: %(names)s. Et land kan bare bygge der når det selv eier senteret og ingen står der."),
+             [f'{labels[row["id"]]} ({_builders(board, row)})' for row in board.own_homes()]),
             (gettext("Kystene er slått sammen i disse områdene, fordi 5D Diplomacy bare godtar flere kyster der hærer kan komme inn over land: %(names)s."),
              [labels[region_id] for region_id in joined]),
             (gettext("Disse direkte flåteforbindelsene er ikke med, fordi 5D Diplomacy ikke godtar dem mellom to øyer: %(names)s."),
@@ -442,18 +455,25 @@ def _shades(colour):
     return colour, "#" + "".join(f"{round(value + (255 - value) * .3) if dark else round(value * .78):02x}" for value in channels)
 
 
+def _nation_list(board, row):
+    """Who can build in this centre. A list looks the same in C# and in TypeScript."""
+    return "[" + ", ".join("Nation." + nation["code"] for nation in board.nations if nation["id"] in row["homes"]) + "]"
+
+
 def _regions_ts(board, pictures, header):
     codes = {nation["id"]: nation["code"] for nation in board.nations}
-    rows = []
+    own_homes, rows = {row["id"] for row in board.own_homes()}, []
     for row in board.regions:
         # The other game counts a province with coast parts as coast here, but as land in regions.json.
         split = any(other["parent"] == row["code"] for other in board.regions) if row["type"] == "Land" else False
         place = pictures[row["code"]]
         rows.append(f'  {row["code"]}: {{ x: {place["x"]}, y: {place["y"]}, type: RegionType.{"Coast" if split else row["type"]}'
                     + (", isSupplyCentre: true" if row["centre"] else "")
-                    + (f', homeNation: Nation.{codes[row["owner"]]}' if row["owner"] in codes else "") + " },\n")
+                    + (f', homeNation: Nation.{codes[row["owner"]]}' if row["owner"] in codes else "")
+                    + (f", homeNations: {_nation_list(board, row)}" if row["id"] in own_homes else "") + " },\n")
+    kind = "Region & { homeNations?: Nation[] }" if own_homes else "Region"
     return (header + "import Nation from '../types/enums/nation';\nimport RegionType from '../types/enums/regionType';\n"
-            "import Region from '../types/region';\n\nconst regions: { [id: string]: Region } = {\n" + "".join(rows)
+            f"import Region from '../types/region';\n\nconst regions: {{ [id: string]: {kind} }} = {{\n" + "".join(rows)
             + "};\n\nexport default regions;\n")
 
 
@@ -494,7 +514,88 @@ BUILD_TARGETS = """<Project>
   <ItemGroup>
     <Compile Remove="Tests/**/*.cs" />
   </ItemGroup>
-</Project>
+%s</Project>
+"""
+
+# Only for maps where the home centres are not simply the centres every country owns at the start.
+HOME_CENTRES = """
+// The countries that can build in these supply centres. In the others it is the country that has the centre at the start.
+public static class HomeCentres
+{
+    private static readonly Dictionary<string, Nation[]> nations = new()
+    {
+%s    };
+
+    public static bool Include(string centre, Nation? first, Nation nation)
+        => nations.TryGetValue(centre, out var homes) ? homes.Contains(nation) : first == nation;
+}
+"""
+
+HOME_TARGETS = """
+  <!-- The game lets a country build in the supply centres it has at the start. On this map some centres are home
+       centres for other countries, or for several. The server is therefore built with one condition changed: it asks
+       the list HomeCentres in Enums/Nation.cs. The file of the game itself stays as it is. -->
+  <ItemGroup>
+    <Compile Remove="Adjudication/Validation/Validator.cs" />
+  </ItemGroup>
+  <Target Name="UseHomeCentres" BeforeTargets="CoreCompile">
+    <PropertyGroup>
+      <HomeCentresRule>$([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)/Adjudication/Validation/Validator.cs'))</HomeCentresRule>
+      <HomeCentresOld>originalCentre.Owner == unit.Owner</HomeCentresOld>
+      <HomeCentresNew>HomeCentres.Include(originalCentre.Location.RegionId, originalCentre.Owner, unit.Owner)</HomeCentresNew>
+    </PropertyGroup>
+    <Error Condition="!$(HomeCentresRule.Contains($(HomeCentresOld)))" Text="Adjudication/Validation/Validator.cs has changed, so the home centres of this map cannot be used. To play without them, delete everything about HomeCentres in server/Directory.Build.targets and the file client/vite.config.js." />
+    <WriteLinesToFile File="$(IntermediateOutputPath)Validator.cs" Lines="$([MSBuild]::Escape($(HomeCentresRule.Replace($(HomeCentresOld), $(HomeCentresNew)))))" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <ItemGroup>
+      <Compile Include="$(IntermediateOutputPath)Validator.cs" />
+      <FileWrites Include="$(IntermediateOutputPath)Validator.cs" />
+    </ItemGroup>
+  </Target>
+"""
+
+# Vite reads this file before the vite.config.ts of the game. Without «homeNations» in regions.ts, the page works as it
+# always does, so the file can stay when somebody puts in another map.
+VITE_CONFIG = """// The page of the game knows one home country for each supply centre: the one that has it at the start.
+// Maps from https://envoyatlas.site can have others, or several. They stand as «homeNations» in src/data/regions.ts,
+// and these three places are changed to use them while the page is built. The files of the game stay as they are.
+import config from './vite.config.ts';
+
+const places = {
+  'src/components/user-interface/BuildOption.tsx': [
+    'regions[location.region].homeNation',
+    'homeOf(regions[location.region], owner)',
+  ],
+  'src/hooks/useOrderEntryReducer.tsx': [
+    'regions[location.region].homeNation',
+    'homeOf(regions[location.region], unit?.owner ?? player)',
+  ],
+  'src/hooks/useSelectLocation.tsx': [
+    'regions[baseRegion]',
+    '{ ...regions[baseRegion], homeNation: homeOf(regions[baseRegion], owner) }',
+  ],
+};
+
+// The country itself if it is one of the home countries, and the first of them when no country is given.
+const homeOf = `
+const homeOf = ({ homeNation, homeNations = [homeNation] }, nation) =>
+  homeNations.find((home) => home === (nation ?? home));
+`;
+
+const homeCentres = {
+  name: 'envoyatlas-home-centres',
+  enforce: 'pre',
+  transform(code, id) {
+    const file = Object.keys(places).find((name) => id.split('?')[0].endsWith(name));
+    if (!file) return null;
+    const [old, changed] = places[file];
+    if (code.split(old).length !== 2) {
+      this.error(`${file} has changed, so the home centres of this map cannot be used. To play without them, delete client/vite.config.js and everything about HomeCentres in server/Directory.Build.targets.`);
+    }
+    return { code: code.replace(old, changed) + homeOf, map: null };
+  },
+};
+
+export default { ...config, plugins: [homeCentres, ...config.plugins] };
 """
 
 
@@ -531,11 +632,16 @@ def _read_me(board, creator):
     lines += [f"{number}. {step}" for number, step in enumerate(steps(board), 1)]
     lines += ["", GAME_URL, "", gettext("GODT Å VITE"), ""]
     lines += [f"- {note}" for note in board.notes + general_notes()]
+    if board.own_homes():
+        lines.append("- " + gettext("Regelen for hvem som kan bygge hvor, ligger i filene server/Directory.Build.targets og client/vite.config.js. Spillets egne filer blir ikke endret."))
     lines += ["- " + gettext("Spillets egne tester passer bare til standardkartet. Filen server/Directory.Build.targets slår dem av."),
               "- " + gettext("Vil du endre en farge, gjør du det i client/src/types/enums/nation.ts."),
               "- " + gettext("Stopp serveren og ta en kopi av filen 5dDiplomacy.db mellom rundene. I utgaven fra desember 2025 kan et parti bli umulig å åpne når en hær går i land med støtte mens noen angriper flåten dens."),
               "- " + gettext("Lar du andre spille på din utgave, må de kunne få koden til den, også med endringene dine. Det krever lisensen til spillet (AGPL), og veiledningen sier hvordan.")]
     lines += ["", gettext("OMRÅDER"), ""] + [f'{row["code"]:<6}{row["name"]}' for row in board.regions]
+    if board.own_homes():
+        lines += ["", gettext("HVEM KAN BYGGE HVOR"), "", gettext("I de andre forsyningssentrene kan bare landet som eier senteret ved start, bygge."), ""]
+        lines += [f'{row["code"]:<6}{row["name"]}: {_builders(board, row)}' for row in board.own_homes()]
     lines += ["", gettext("SPILLBARE LAND"), ""] + [nation["code"] if nation["code"] == nation["name"] else f'{nation["code"]} = {nation["name"]}'
                                           for nation in board.nations]
     lines += ["", gettext("Virker noe ikke? Skriv til oss på https://envoyatlas.site/support/."),
@@ -548,7 +654,8 @@ def game_files(board, pictures, overview, *, creator=""):
     """{path in the ZIP: text}. The two folders have the same names as in the game."""
     header = f"// {board.name} · https://envoyatlas.site\n"
     codes = {nation["id"]: nation["code"] for nation in board.nations}
-    names = [nation["code"] for nation in board.nations]
+    names, own_homes = [nation["code"] for nation in board.nations], board.own_homes()
+    home_centres = HOME_CENTRES % "".join(f'        ["{row["code"]}"] = {_nation_list(board, row)},\n' for row in own_homes) if own_homes else ""
     centres = [{"location": {"regionId": row["code"]}, **({"owner": codes[row["owner"]]} if row["owner"] in codes else {})}
                for row in board.regions if row["centre"]]
     return {
@@ -561,12 +668,13 @@ def game_files(board, pictures, overview, *, creator=""):
         "server/Data/centres.json": _json_lines(centres),
         "server/Data/units.json": _json_lines(
             {"location": {"regionId": unit["code"]}, "owner": codes[unit["nation"]], "type": unit["type"]} for unit in board.units),
-        "server/Enums/Nation.cs": header + "namespace Enums;\n\npublic enum Nation\n{\n" + "".join(f"    {name},\n" for name in names) + "}\n",
-        "server/Directory.Build.targets": BUILD_TARGETS,
+        "server/Enums/Nation.cs": header + "namespace Enums;\n\npublic enum Nation\n{\n" + "".join(f"    {name},\n" for name in names) + "}\n" + home_centres,
+        "server/Directory.Build.targets": BUILD_TARGETS % (HOME_TARGETS if own_homes else ""),
         "client/src/types/enums/nation.ts": header + NATION_TS % {
             "names": "".join(f"  {name} = '{name}',\n" for name in names),
             "colours": "".join("  [Nation.%s]: ['%s', '%s'],\n" % (nation["code"], *_shades(nation["color"])) for nation in board.nations)},
         "client/src/data/regions.ts": _regions_ts(board, pictures, header),
+        **({"client/vite.config.js": VITE_CONFIG} if own_homes else {}),
         **{f"client/src/assets/map/{code}.svg": picture["svg"] for code, picture in pictures.items()},
     }
 

@@ -226,7 +226,7 @@ class AccountPageTests(TestCase):
 
     def test_the_privacy_page_mentions_cosmetics_and_commitment(self):
         page = self.client.get(reverse("info_privacy"))
-        self.assertContains(page, "kosmetikk du har fått og valgt å vise (profilramme, merke og landmønster)")
+        self.assertContains(page, "kosmetikk du har fått og valgt å vise (profilramme, merke, landmønster, tropper og SC-punkt)")
         self.assertContains(page, "engasjementspoengene dine")
         self.assertContains(page, "kosmetikken du har valgt å vise")
         self.assertEqual(str(page.context["privacy_updated"]), settings.LEGAL_PRIVACY_UPDATED)
@@ -346,7 +346,7 @@ class DisplayTests(GameMixin, TestCase):
 
     def test_the_map_scripts(self):
         script = (STATIC / "map-skins.js").read_text(encoding="utf-8")
-        self.assertIn("window.mapSkins = {layer, unit}", script)
+        self.assertIn("window.mapSkins = {layer, unit, centre}", script)
         self.assertIn('"pointer-events": "none"', script)
         self.assertIn("window.mapSkins.layer(defs, data.map.regions, data.skins", (STATIC / "play-screen.js").read_text(encoding="utf-8"))
         self.assertIn("window.mapSkins.layer(defs, data.map.regions, data.skins", (STATIC / "spectator.js").read_text(encoding="utf-8"))

@@ -7,10 +7,22 @@ const BADGE = "{% static 'home/app-badge-96.png' %}";
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", event => event.waitUntil(self.clients.claim()));
 
+// The deadline is written in Norwegian time (home/notifications.py). The device
+// shows its own instead; if it cannot, the notice stays as it was written.
+function inOwnTime(data) {
+    const body = data.body || "", deadline = data.deadline;
+    if (!deadline) return body;
+    try {
+        const own = new Intl.DateTimeFormat(data.language === "nb" ? "nb-NO" : "en-GB",
+            {day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit"}).format(new Date(deadline.at));
+        return body.replace(deadline.text, () => `${own} ${deadline.label}`);
+    } catch (error) { return body; }
+}
+
 self.addEventListener("push", event => {
     let data = {};
     try { data = event.data ? event.data.json() : {}; } catch (error) { data = {}; }
-    const options = {body: data.body || "", tag: data.tag || "envoyatlas", icon: ICON, badge: BADGE,
+    const options = {body: inOwnTime(data), tag: data.tag || "envoyatlas", icon: ICON, badge: BADGE,
         data: {url: typeof data.url === "string" ? data.url : "/"}};
     event.waitUntil(self.registration.showNotification(data.title || "EnvoyAtlas", options));
 });

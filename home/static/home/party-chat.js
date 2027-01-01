@@ -321,7 +321,7 @@
         } else {
             const stamp = node("time", date(message.sent_at)); stamp.dateTime = message.sent_at; item.append(stamp);
         }
-        const body = node("p", undefined, "chat-message-text"); safeText(body, message.text || ""); item.append(body);
+        const body = node("p", undefined, "chat-message-text"); safeText(body, window.EnvoyTime.notice(message.text || "", message.times)); item.append(body);
         if (message.report_url && userId(message.sender) !== me()) {
             const report = node("a", gettext("Rapporter melding"), "chat-report-link"); report.href = message.report_url; item.append(report);
         }
@@ -414,7 +414,7 @@
         return interpolate(ngettext("Ny melding i gruppen «%(name)s»", "%(count)s nye meldinger i gruppen «%(name)s»", count), {count, name}, true);
     }
     function toastText(message) {
-        const text = String(message?.text || "").replace(/\s+/g, " ").trim();
+        const text = window.EnvoyTime.notice(String(message?.text || ""), message?.times).replace(/\s+/g, " ").trim();
         const short = text.length > 120 ? `${text.slice(0, 119)}…` : text;
         if (!message?.sender) return short;
         return `${message.sender.display_name || gettext("Deltaker")}: ${short}`;

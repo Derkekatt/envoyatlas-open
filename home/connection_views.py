@@ -109,13 +109,16 @@ def map_connections(request, map_id):
 				ends = canal_points({"points": payload.get("points")})
 				route = automatic_route_between(shape, ends[0], ends[-1], map_size=(geometry.get("width"), geometry.get("height")))
 				return JsonResponse({"revision": version, "canal_route": {"points": [list(point) for point in route]}})
-			repaired_coasts = []
+			repaired_coasts, coasts_changed = [], False
 			if action == "recompute":
-				# «Beregn forslag på nytt» also re-attaches coasts whose shore
-				# part changed ID after a border or terrain change.
-				from .coast_repair import repair_stale_coasts
-				repaired_coasts = repair_stale_coasts(data, geometry, analysis=analysis)
-				data = recompute_connections(data, geometry, analysis=analysis)
+				# «Beregn kyster og forbindelser på nytt» prepares the coasts as
+				# step 4 does: it re-attaches coasts whose shore part changed ID,
+				# and gives a map from before 29 December 2026 its shores along
+				# the water inside amphibious regions.
+				from .map_validation import prepare_coasts
+				prepared = prepare_coasts(data, geometry, analysis=analysis)
+				repaired_coasts, coasts_changed = prepared["changes"], prepared["map_data"].get("regions") != data.get("regions")
+				data = recompute_connections(prepared["map_data"], geometry, analysis=analysis)
 			elif action == "define_coasts":
 				data = set_region_coasts(data, geometry, payload.get("region_id"), payload.get("coasts"), payload.get("assignments"), names=payload.get("coast_names"), allow_disconnected=payload.get("allow_disconnected", False), analysis=analysis)
 			elif action == "override":
@@ -137,11 +140,11 @@ def map_connections(request, map_id):
 			response = {"revision": map_template.map_data.get("version", 1),
 				"graph": connection_context(map_template, geometry=geometry, analysis=analysis),
 				"regions": deepcopy(map_template.map_data.get("regions", []))}
-			if action in {"define_coasts", "merge_coasts"} or repaired_coasts:
+			if action in {"define_coasts", "merge_coasts"} or repaired_coasts or coasts_changed:
 				from .map_layout_payload import visual_layout_payload
 				response.update(visual_layout_payload(map_template.map_data, geometry, analysis=analysis))
 			if repaired_coasts:
-				response["repaired_coasts"] = [{"region_id": item["region_id"], "message": item["message"]} for item in repaired_coasts]
+				response["repaired_coasts"] = repaired_coasts
 			if action == "merge_coasts":
 				from .map_layout import VISUAL_FIELDS
 				properties = analysis.properties.get(payload["region_id"], {})

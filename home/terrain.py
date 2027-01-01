@@ -3,6 +3,8 @@
 The rule graph may contain special fleet or army connections, so it is not
 evidence of a geographic coastline. Only shared line segments in the current
 vector geometry are used here; point contacts and nearby shores are ignored.
+Water inside an amphibious region counts as sea for the land that meets it
+(home/inner_shores.py).
 """
 from django.utils.translation import gettext, gettext_lazy
 from copy import deepcopy
@@ -88,6 +90,25 @@ def _drop_sea_coasts(map_data, region_id, region):
                 state[field].pop(region_id, None)
 
 
+def refresh_water_coasts(map_data, geometry_data, *, analysis=None):
+    """Mark, in place, land that meets the water inside an amphibious region as coast.
+
+    Maps saved before 29 December 2026 call it inland. Nothing else about the
+    terrain is computed again, and a region the author keeps inland stays so.
+    Returns the regions that became coast.
+    """
+    inland = [region for region in map_data.get("regions", [])
+              if region.get("terrain") == "land" and region_settings(region) == ("land", "auto")]
+    if not inland:
+        return []
+    from .inner_shores import coastal_by_water
+    coastal = coastal_by_water(map_data, geometry_data, analysis=analysis)
+    found = [region for region in inland if region["id"] in coastal]
+    for region in found:
+        region["terrain"] = "coast"
+    return found
+
+
 def recompute_terrain(map_data, geometry_data, *, analysis=None, initialize_legacy=True):
     """Return a copied map with saved choices and computed land/coast/sea.
 
@@ -107,6 +128,8 @@ def recompute_terrain(map_data, geometry_data, *, analysis=None, initialize_lega
         region["coast_override"] = override
         kinds[region["id"]] = kind
     neighbors = analyze_geographic_neighbors(geometry_data, analysis=analysis)
+    from .inner_shores import coastal_by_water
+    by_water = coastal_by_water(result, geometry_data, analysis=analysis)
     for region in regions:
         kind = region["region_kind"]
         override = region["coast_override"]
@@ -124,5 +147,5 @@ def recompute_terrain(map_data, geometry_data, *, analysis=None, initialize_lega
             region["terrain"] = "land"
         else:
             has_sea_border = any(kinds.get(other_id) == "sea" for other_id in neighbors.get(region["id"], ()))
-            region["terrain"] = "coast" if has_sea_border else "land"
+            region["terrain"] = "coast" if has_sea_border or region["id"] in by_water else "land"
     return result

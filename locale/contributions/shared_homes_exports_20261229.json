@@ -1,0 +1,12 @@
+{
+  "Bruk bare linjen for landet som eier senteret nå.": "Only use the line for the power that owns the centre now.",
+  "DELTE HJEMMESENTRE": "SHARED HOME CENTRES",
+  "Delte hjemmesentre: %(homes)s": "Shared home centres: %(homes)s",
+  "Disse hjemmesentrene deles av flere land, men boten har bare plass til ett hjemland om gangen for hvert senter: %(names)s. Den som leder partiet, bytter hjemland med en kommando når senteret får ny eier. Blir det glemt, kan ingen bygge der.": "These home centres are shared by several powers, but the bot only has room for one home power at a time for each centre: %(names)s. The game master changes the home power with a command when the centre has a new owner. If that is forgotten, nobody can build there.",
+  "HVEM KAN BYGGE HVOR": "WHO CAN BUILD WHERE",
+  "Hver gang en vinter begynner: Har et delt hjemmesenter fått ny eier, skriver du .edit i «admin-chat» og limer inn linjen for den nye eieren i samme melding. Linjene står under DELTE HJEMMESENTRE i LES MEG.txt. Gjør det før spillerne skriver byggeordrene.": "Each time a winter begins: if a shared home centre has a new owner, write .edit in “admin-chat” and paste the line for the new owner in the same message. The lines are under SHARED HOME CENTRES in READ ME.txt. Do this before the players write their build orders.",
+  "I de andre forsyningssentrene kan bare landet som eier senteret ved start, bygge.": "In the other supply centres, only the power that owns the centre at the start can build.",
+  "I disse forsyningssentrene bestemmer startoppsettet hvem som kan bygge, også i 5D Diplomacy: %(names)s. Et land kan bare bygge der når det selv eier senteret og ingen står der.": "In these supply centres the starting setup decides who can build, also in 5D Diplomacy: %(names)s. A power can only build there while it owns the centre itself and no unit stands there.",
+  "Regelen for hvem som kan bygge hvor, ligger i filene server/Directory.Build.targets og client/vite.config.js. Spillets egne filer blir ikke endret.": "The rule for who can build where is in the files server/Directory.Build.targets and client/vite.config.js. The game's own files are not changed.",
+  "ingen land": "no power"
+}

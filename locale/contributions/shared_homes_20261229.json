@@ -1,0 +1,13 @@
+{
+  "%(region)s er ikke hjemmesenter for noen nå. Trykk Lagre utkast for å beholde endringen.": "%(region)s is not a home centre for anyone now. Press Save draft to keep the change.",
+  "%(region)s er nå hjemmesenter for: %(countries)s. Trykk Lagre utkast for å beholde endringen.": "%(region)s is now a home centre for: %(countries)s. Press Save draft to keep the change.",
+  "Del hjemmesenteret med flere land": "Share the home centre with several powers",
+  "Delte hjemmesentre": "Shared home centres",
+  "Flere land (se listen under)": "Several powers (see the list below)",
+  "Flere land har disse sentrene som hjemmesenter. Et land kan bare bygge der når det selv eier senteret og ingen står der.": "Several powers have these supply centres as home centres. A power can only build there while it owns the centre itself and no unit stands there.",
+  "Flere land kan ha samme hjemmesenter: velg regionen og åpne «Del hjemmesenteret med flere land». Et land kan bare bygge der når det selv eier senteret og ingen står der.": "Several countries can have the same home centre: choose the region and open “Share the home centre with several powers”. A country can only build there while it owns the centre itself and no unit stands there.",
+  "Klikk gjør et SC til hjemmesenter også for valgt land, sammen med landene som har det fra før. Klikk en gang til for å ta det bort. Et land kan bare bygge der når det selv eier senteret og ingen står der.": "Click to make a supply centre a home centre for the selected power too, together with the powers that already have it. Click again to take it away. A power can only build there while it owns the centre itself and no unit stands there.",
+  "Kryss av for alle landene som skal ha dette som hjemmesenter. Et land kan bare bygge her når det selv eier senteret og ingen står der.": "Tick every power that should have this as a home centre. A power can only build here while it owns the centre itself and no unit stands there.",
+  "Velg først landet som skal dele hjemmesenteret.": "First choose the power that should share the home centre.",
+  "dele hjemmesenter mellom flere land": "share a home centre between several powers"
+}

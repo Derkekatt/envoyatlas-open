@@ -91,7 +91,7 @@ html[data-theme="dark"] .cosmetic-tag[data-tag="tag-vip"] { background: #2d1a40;
 :is(html[data-theme="dark"], .cosmetic-art-dark) .cosmetic-tag[data-tag-style="purple"] { background: #2d1a40; color: #e2c6ff; border-color: #8a5cb5; }
 :is(html[data-theme="dark"], .cosmetic-art-dark) .cosmetic-tag[data-tag-style="gold"] { background: #3a2c06; color: #ffe08a; border-color: #a07c1c; }
 :is(html[data-theme="dark"], .cosmetic-art-dark) .cosmetic-tag[data-tag-style="red"] { background: #3d1414; color: #ffc9c9; border-color: #a04848; }
-.cosmetic-unit-preview { display: block; flex: 0 0 auto; border-radius: 6px; }
+.cosmetic-unit-preview, .cosmetic-centre-preview { display: block; flex: 0 0 auto; border-radius: 6px; }
 
 /* The administrator's preview of an upload, on the light and the dark background. */
 .cosmetic-art-panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: .8rem; margin: .6rem 0 1.2rem; }

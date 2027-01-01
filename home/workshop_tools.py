@@ -187,6 +187,9 @@ TOOLS = [
         'tips': [
             _('Landregionen beholder ID, navn, SC og tilordninger. Vannet tegnes som vann i alle kartvisninger, også i spillet.'),
             _('Hav som bare møttes gjennom dette vannet, er ikke lenger naboer. Slik hindrer du at flåter seiler rett gjennom et sund.'),
+            _('Grenser vannet til et annet landområde, kan flåter seile mellom de to områdene. Et område som bare grenser til slikt vann, blir også kyst.'),
+            _('Går vannet tvers gjennom regionen, er begge sidene én kyst. En flåte kan seile inn på den ene siden og ut på den andre.'),
+            _('Mangler disse forbindelsene på et eldre kart, trykker du «Beregn kyster og forbindelser på nytt» i steg 3.'),
             _('Skal bare en del av et hav høre til regionen, deler du havet først med «Del regionen i to».'),
             _('Navnet, SC-merket og hæren plasseres på landdelen. Flåten står ved kysten.'),
         ],
@@ -270,7 +273,7 @@ TOOLS = [
         'where': _('Under kartet i steg 3: «Naboer og bevegelsesforbindelser»'),
         'steps': [
             _('Åpne panelet og velg en region på kartet eller i listen. Du ser naboene, hærforbindelsene og flåteforbindelsene.'),
-            _('Slå på «Vis forbindelser på kartet» for å se dem tegnet.'),
+            _('Naboene får farget omriss på kartet. Velg hva du vil se med «Geografiske naboer», «Hær» og «Flåte».'),
             _('Under «Korriger en direkte forbindelse» legger du til eller fjerner en forbindelse. «Til automatisk» fjerner en manuell endring igjen.'),
             _('Etter endringer i grenser eller terreng trykker du «Beregn kyster og forbindelser på nytt». Utkastet lagres først, og manuelle valg beholdes.'),
         ],
@@ -425,6 +428,7 @@ TOOLS = [
         ],
         'tips': [
             _('Hjemmesentre er SC der landet kan bygge. De trenger ikke ha samme eier som territoriet.'),
+            _('Flere land kan ha samme hjemmesenter: velg regionen og åpne «Del hjemmesenteret med flere land». Et land kan bare bygge der når det selv eier senteret og ingen står der.'),
             _('Hvert spillbart land trenger minst ett hjemmesenter og ett startsenter, og minst én startenhet hvis oppsettet bruker ferdige enheter.'),
             _('Oppsettet kan få et eget navn øverst på siden.'),
             _('Med «Bruk i 5D Diplomacy» laster du ned kartet til et annet gratis spill, der enhetene også kan flytte i tid. Vil du bruke et offisielt kart der, trykker du «Kopier og tilpass» på startoppsettet først.'),

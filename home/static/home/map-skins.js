@@ -11,7 +11,9 @@
    path: white with the strength in its transparency, filled with the shade
    by a filter. Drawn troops (``unit_skins``) are two pictures per unit: the
    "landfarge" picture in greys, multiplied by the country colour, and the
-   "faste farger" picture on top. */
+   "faste farger" picture on top. A drawn supply centre marker (``sc_skins``)
+   is two pictures in the same way; each region says whose centre it is
+   (``sc_nation``). */
 (() => {
     "use strict";
     const ns = "http://www.w3.org/2000/svg";
@@ -59,20 +61,34 @@
         const [red, green, blue] = [0, 2, 4].map(index => (parseInt(value.slice(index, index + 2), 16) / 255).toFixed(4));
         return {key: value.toLowerCase(), matrix: `${red} 0 0 0 0 0 ${green} 0 0 0 0 0 ${blue} 0 0 0 0 0 1 0`};
     }
-    // A drawn unit, centred on 0,0 in a 24 x 24 box (the template square), or null without art.
-    function unit(defs, skin, type, color, prefix, box = 24) {
-        const side = skin?.[type === "Fleet" ? "fleet" : "army"];
-        if (!defs || !side?.tone || !side?.fixed) return null;
-        const colour = tint(color), id = `${prefix}-unit-tint-${colour.key}`;
+    // The two pictures of a drawing in a country colour, centred on 0,0 in a ``box`` of map units, or null without art.
+    function pictures(defs, art, color, prefix, box) {
+        if (!defs || !art?.tone || !art?.fixed) return null;
+        const colour = tint(color), id = `${prefix}-tint-${colour.key}`;
         if (!defs.querySelector(`#${id}`)) {
             const filter = node("filter", {id, x: 0, y: 0, width: 1, height: 1, "color-interpolation-filters": "sRGB"});
             filter.append(node("feColorMatrix", {type: "matrix", values: colour.matrix}));
             defs.append(filter);
         }
         const place = {x: -box / 2, y: -box / 2, width: box, height: box, preserveAspectRatio: "xMidYMid meet"};
+        return [node("image", {...place, href: art.tone, filter: `url(#${id})`}), node("image", {...place, href: art.fixed})];
+    }
+    // A drawn unit in a 24 x 24 box (the template square), or null without art.
+    function unit(defs, skin, type, color, prefix, box = 24) {
+        const drawn = pictures(defs, skin?.[type === "Fleet" ? "fleet" : "army"], color, prefix, box);
+        if (!drawn) return null;
         const group = node("g", {class: "map-unit-art", "pointer-events": "none", "data-unit-art": skin.key || ""});
-        group.append(node("image", {...place, href: side.tone, filter: `url(#${id})`}), node("image", {...place, href: side.fixed}));
+        group.append(...drawn);
         return group;
     }
-    window.mapSkins = {layer, unit};
+    // A drawn supply centre marker, or null without art. The template square is 32 units here, so the
+    // green ring in it (radius 96 of 256 px) is as large as the usual ring (radius 12 units).
+    function centre(defs, skin, color, prefix) {
+        const drawn = pictures(defs, skin, color, prefix, 32);
+        if (!drawn) return null;
+        const group = node("g", {class: "map-sc-art", "pointer-events": "none", "data-sc-art": skin.key || ""});
+        group.append(...drawn);
+        return group;
+    }
+    window.mapSkins = {layer, unit, centre};
 })();

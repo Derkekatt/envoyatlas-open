@@ -451,6 +451,20 @@ msgstr ""
 "%(region)s er ikke et tillatt startsted for landet ditt. Velg et markert "
 "startsted eller et sted i listen."
 
+msgid ""
+"%(region)s er ikke hjemmesenter for noen nå. Trykk Lagre utkast for å "
+"beholde endringen."
+msgstr ""
+"%(region)s er ikke hjemmesenter for noen nå. Trykk Lagre utkast for å "
+"beholde endringen."
+
+msgid ""
+"%(region)s er nå hjemmesenter for: %(countries)s. Trykk Lagre utkast for å "
+"beholde endringen."
+msgstr ""
+"%(region)s er nå hjemmesenter for: %(countries)s. Trykk Lagre utkast for å "
+"beholde endringen."
+
 msgid "%(region)s · %(nation)s: %(count)s av %(required)s bevegelsesfaser."
 msgstr "%(region)s · %(nation)s: %(count)s av %(required)s bevegelsesfaser."
 
@@ -544,6 +558,12 @@ msgstr ""
 
 msgid "(Mangler navn)"
 msgstr "(Mangler navn)"
+
+msgid "(din tid)"
+msgstr "(din tid)"
+
+msgid "(norsk tid)"
+msgstr "(norsk tid)"
 
 msgid ", %(value1)s uleste meldinger"
 msgstr ", %(value1)s uleste meldinger"
@@ -1343,6 +1363,9 @@ msgstr ""
 "Flere enheter eller kyster finnes her. Velg den nøyaktige enheten eller "
 "byggestedet i listen."
 
+msgid "Flere land (se listen under)"
+msgstr "Flere land (se listen under)"
+
 msgid "Flere par med farger som er vanskelige å skille: %(count)s."
 msgstr "Flere par med farger som er vanskelige å skille: %(count)s."
 
@@ -1531,9 +1554,6 @@ msgstr "Gruppen er klar. De du valgte, er med i den nå."
 
 msgid "Gruppenavn"
 msgstr "Gruppenavn"
-
-msgid "H"
-msgstr "H"
 
 msgid "Handlingen kunne ikke utføres."
 msgstr "Handlingen kunne ikke utføres."
@@ -1853,6 +1873,15 @@ msgid ""
 "Klikk gjør et SC til hjemmesenter for valgt land. SC-eierskapet endres ikke."
 msgstr ""
 "Klikk gjør et SC til hjemmesenter for valgt land. SC-eierskapet endres ikke."
+
+msgid ""
+"Klikk gjør et SC til hjemmesenter også for valgt land, sammen med landene "
+"som har det fra før. Klikk en gang til for å ta det bort. Et land kan bare "
+"bygge der når det selv eier senteret og ingen står der."
+msgstr ""
+"Klikk gjør et SC til hjemmesenter også for valgt land, sammen med landene "
+"som har det fra før. Klikk en gang til for å ta det bort. Et land kan bare "
+"bygge der når det selv eier senteret og ingen står der."
 
 msgid ""
 "Klikk hvor enheten skal flytte, eller klikk den igjen for å støtte at den "
@@ -3002,6 +3031,9 @@ msgstr "Velg et punkt inne i den valgte regionen, utenfor hull og sjø."
 msgid "Velg ett ufordelt område for å lage en egen region."
 msgstr "Velg ett ufordelt område for å lage en egen region."
 
+msgid "Velg først landet som skal dele hjemmesenteret."
+msgstr "Velg først landet som skal dele hjemmesenteret."
+
 msgid ""
 "Velg hva enheten skal gjøre. Valget endrer ingen ordre før du velger "
 "handling og eventuelt mål."
@@ -3309,6 +3341,9 @@ msgstr "ufordelt område "
 
 msgid "uten SC"
 msgstr "uten SC"
+
+msgid "vannet i %(name)s"
+msgstr "vannet i %(name)s"
 
 msgid "velg målregion"
 msgstr "velg målregion"

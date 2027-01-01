@@ -8,7 +8,7 @@
 {% if q %}<h2>{% translate "Søkeresultat" %}</h2>{% if q|length < 2 %}<p>{% translate "Skriv minst to tegn." %}</p>{% endif %}
 <ul class="social-list" data-cosmetics-search>{% for row in found %}<li>{% include 'home/profile_avatar.html' with profile=row.profile %}<span><a href="{% url 'moderation_user_cosmetics' row.user.pk %}">{{ row.profile.display_name }}</a>{% include 'home/profile_badges.html' with profile=row.profile %} <small>({{ row.user.username }})</small></span></li>{% empty %}{% if q|length >= 2 %}<li>{% translate "Ingen brukere funnet." %}</li>{% endif %}{% endfor %}</ul>{% endif %}
 <h2>{% translate "Tegnet kosmetikk" %}</h2>
-<p>{% translate "Rammer, merke-ikoner, landmønstre og tropper som er tegnet i Krita, lastes opp og publiseres her:" %} <a href="{% url 'moderation_cosmetic_art' %}" data-cosmetic-art-link>{% translate "Last opp og se tegnet kosmetikk" %}</a></p>
+<p>{% translate "Rammer, merke-ikoner, landmønstre, tropper og SC-punkt som er tegnet i Krita, lastes opp og publiseres her:" %} <a href="{% url 'moderation_cosmetic_art' %}" data-cosmetic-art-link>{% translate "Last opp og se tegnet kosmetikk" %}</a></p>
 <h2>{% translate "Katalog" %}</h2>
 <p>{% translate "Gjenstandene er definert i koden (home/cosmetics.py). Nye rammer og merker trenger også en stilregel i cosmetics.css." %}</p>
 <div class="party-table-wrap"><table class="party-table cosmetic-catalogue"><caption class="sr-only">{% translate "Alle gjenstander" %}</caption>

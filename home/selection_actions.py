@@ -125,7 +125,9 @@ def _apply_merges(preview, plans):
 		if plan := choices.get(region["id"]):
 			region.update(region_kind=plan["target_kind"], coast_override=plan["override"])
 	before_removed = len(result.get("removed_region_data", []))
-	updated = apply_operations(result, [operation for plan in plans for operation in plan["operations"]], stop_on_conflict=True)
+	# A merged sea keeps its look: it is drawn as water inside the land region.
+	updated = apply_operations(result, [operation for plan in plans for operation in plan["operations"]], stop_on_conflict=True,
+		water=[shape for plan in plans for shape in plan["water"]])
 	if updated.get("conflicts"):
 		# A multi-merge is atomic even if the last source has conflicting data.
 		original = json_copy(preview)
@@ -143,18 +145,11 @@ def _apply_merges(preview, plans):
 			properties["sc_position"] = plan["position"]
 		result["warnings"].append((gettext('%(value1)s kilderegioner inngår i «%(name)s». Mål-ID %(target_id)s beholdes; valgt navn, SC og kystoverstyring er brukt.') % {'value1': len(plan["ordered"]), 'name': name, 'target_id': target_id}))
 		if plan["water"]:
-			result["warnings"].append(gettext('«%(name)s» er nå én amfibisk region: hærer og flåter kan bruke den, og vannet vises fortsatt som vann. Hav som bare møttes gjennom dette vannet, er ikke lenger naboer.') % {"name": name})
+			result["warnings"].append(gettext('«%(name)s» er nå én amfibisk region: hærer og flåter kan bruke den, og vannet vises fortsatt som vann. Flåter kan også seile til områdene som vannet grenser til. Hav som bare møttes gjennom dette vannet, er ikke lenger naboer.') % {"name": name})
 		elif plan["mixed"]:
 			result["warnings"].append(gettext('Regionene hadde ulikt terreng. «%(name)s» får målregionens terreng; du kan endre det i steg 3.') % {"name": name})
 		if plan["lost_sc"]:
 			result["warnings"].append(gettext('Forsyningssenteret fjernes, fordi «%(target)s» ikke er land.') % {"target": name})
-	water = [shape for plan in plans for shape in plan["water"]]
-	if water:
-		from shapely.ops import unary_union
-		from .water_areas import clean, map_water, settle
-		# The sea keeps its look: it is drawn as water inside the land region.
-		layer = clean(unary_union([map_water(result["geometry_data"]), *water]))
-		settle(result["geometry_data"], result["map_data"]["regions"], geometry_analysis(result["geometry_data"]).shapes, layer)
 	return result
 
 

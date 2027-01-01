@@ -94,7 +94,7 @@ class SupplyCentreMarkTests(SimpleTestCase):
         self.assertIn('gettext("Eier: %(owner)s")', labels)
         self.assertIn('gettext("Nøytralt – ingen eier ennå")', labels)
         self.assertIn("function hoverSupply(svg, x, y)", labels)
-        self.assertIn("window.mapSymbols = {LIMITS, natural, pixels: symbolPixels, supplyTip};", labels)
+        self.assertIn("window.mapSymbols = {LIMITS, natural, pixels: symbolPixels, supplyTip, ", labels)
         for name in ("play-screen.js", "spectator.js"):
             self.assertIn('"data-sc-tip": window.mapSymbols?.supplyTip?.(', (STATIC / name).read_text(encoding="utf-8"), name)
 
@@ -157,7 +157,7 @@ class PlayPageTests(GameMixin, TestCase):
         self.assertEqual(page.count("home/map-labels.js"), 1)
         spectators = self.client.get(reverse("spectator_detail", kwargs={"party_id": party.pk})).content.decode()
         self.assertEqual(spectators.count("home/map-labels.js"), 1)
-        self.assertIn("hold musen over for å se eieren", spectators)
+        self.assertIn("Hold musen over en SC for å se hvem som eier den.", spectators)
 
     def test_owner_names_reach_the_browser_for_the_tooltip(self):
         party = self.game(self.board, self.setup, [(self.alice, "country0"), (self.bob, "country1")])

@@ -182,7 +182,7 @@ class DeliveryTests(Fixture):
         self.assertEqual(subjects["alice@example.test"], f"«{party.name}» har startet")
         self.assertEqual(subjects["bob@example.test"], f"‘{party.name}’ has started")
         bob = next(item for item in mail.outbox if item.to == ["bob@example.test"])
-        self.assertIn("(Norwegian time)", bob.body)
+        self.assertRegex(bob.body, r"\(Norwegian time, UTC\+[12]\)")
         from django.conf import settings
         self.assertTrue(bob.body.split("\n\n")[1].startswith(settings.ACCOUNT_SITE_URL.rstrip("/") + "/parties/"))
         self.assertIn(reverse("account_notifications"), bob.body)

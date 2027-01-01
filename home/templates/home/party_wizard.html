@@ -1,5 +1,5 @@
 {% extends 'home/party_base.html' %}
-{% load tz i18n %}
+{% load i18n local_time %}
 {% block title %}{% blocktranslate with step=display_step %}Opprett parti – steg {{ step }} | Diplomacy{% endblocktranslate %}{% endblock %}
 {% block content %}
 <section class="page-intro">
@@ -36,7 +36,7 @@
         <p>{% blocktranslate with selected_setup_name=selected_setup.name %}{{ selected_setup_name }} gir{% endblocktranslate %} <strong>{{ summary.player_count }}</strong> {% translate "spillerplasser. Klassiske Diplomacy-regler brukes som utgangspunkt." %}</p>
         {% include 'home/party_settings_fields.html' %}
         <div class="party-notice">
-            <p>{% translate "Fasefristene begynner når fasen starter. Alle tider vises i norsk tid (Europe/Oslo)." %}</p>
+            <p>{% translate "Fasefristene begynner når fasen starter. Hver spiller ser fristene i sin egen tid." %}</p>
             <p>{% translate "Territorier skifter eier ved vellykket okkupasjon og beholder eieren når enheten drar. Territoriekrav vurderes etter bevegelse og eventuell retrett. SC-krav vurderes etter høstens oppdatering og retrett. Bevegelsesgrensen teller bare bevegelsesfaser." %}</p>
         </div>
     {% elif step == 4 %}
@@ -55,7 +55,7 @@
                     <dt>{% translate "Offentlige tilskuere" %}</dt><dd>{% if summary.public_spectators %}{% translate "Tillatt" %}{% else %}{% translate "Stengt" %}{% endif %}</dd>
                     <dt>{% translate "Bevegelsesfase" %}</dt><dd>{{ summary.movement_duration_label }}</dd>
                     <dt>{% translate "Retrett / bygging" %}</dt><dd>{{ summary.retreat_duration_label }} / {{ summary.build_duration_label }}</dd>
-                    <dt>{% translate "Påmeldingsfrist" %}</dt><dd>{% blocktranslate with summary_registration_deadline=summary.registration_deadline|localtime|date:"d.m.Y H:i" %}{{ summary_registration_deadline }} (Europe/Oslo){% endblocktranslate %}</dd>
+                    <dt>{% translate "Påmeldingsfrist" %}</dt><dd>{% local_time summary.registration_deadline %}</dd>
                     <dt>{% translate "Start" %}</dt><dd>{{ summary.start_label }}</dd>
                     <dt>{% translate "Startenheter" %}</dt><dd>{{ summary.units_label }}</dd>
                     {% if summary.player_start_units %}<dt>{% translate "Tid til valg av startenheter" %}</dt><dd>{{ summary.start_units_duration_label }}</dd>{% endif %}

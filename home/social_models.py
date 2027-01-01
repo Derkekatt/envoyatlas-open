@@ -19,6 +19,7 @@ class Profile(models.Model):
     tag = models.CharField(max_length=64, blank=True, default="", db_default="")
     pattern = models.CharField(max_length=64, blank=True, default="", db_default="")
     unit = models.CharField(max_length=64, blank=True, default="", db_default="")  # troop art (army and fleet)
+    sc = models.CharField(max_length=64, blank=True, default="", db_default="")  # supply centre marker
 
 
 class FriendshipRequest(models.Model):

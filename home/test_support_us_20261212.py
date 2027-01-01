@@ -221,7 +221,7 @@ class PrivacyTests(TestCase):
     def test_the_privacy_page_names_buy_me_a_coffee_on_both_languages(self):
         page = self.client.get(reverse("info_privacy"))
         self.assertContains(page, "skjer betalingen hos Buy Me a Coffee")
-        self.assertEqual(settings.LEGAL_PRIVACY_UPDATED, "2026-12-12")
+        self.assertGreaterEqual(settings.LEGAL_PRIVACY_UPDATED, "2026-12-12")
         self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "en-gb"
         english = self.client.get(reverse("info_privacy"), HTTP_ACCEPT_LANGUAGE="en-gb")
         self.assertContains(english, "payment takes place at Buy Me a Coffee")

@@ -32,7 +32,8 @@
             const paths = [...svg.querySelectorAll("path[data-nation]")];
             const copies = [];
             for (const path of paths) {
-                const match = Boolean(chosen) && path.dataset.nation === chosen;
+                // A neutral home centre may belong to several countries.
+                const match = Boolean(chosen) && [path.dataset.nation, ...(path.dataset.sharedNations || "").split(" ")].includes(chosen);
                 path.classList.toggle("is-chosen-nation", match);
                 if (!match) continue;
                 const copy = document.createElementNS("http://www.w3.org/2000/svg", "path");

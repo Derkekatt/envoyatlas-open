@@ -8,6 +8,8 @@ in time and make new timelines. With --page it also builds the page people play
 on, and leaves the games running until you press Enter, so you can look at them.
 
 Every move, retreat, unit and supply centre must end the same way as in GoDip.
+In the winter somebody also tries to build in every free centre where it is not
+allowed, and the game must refuse all of them.
 The guide of the game says that all the orders in the world are judged together,
 as on a single enormous board. So that is what GoDip gets here: the boards of
 every timeline as one big map, with the connections between them.
@@ -203,13 +205,10 @@ class Trial:
         self.setup = export_setup({"schema_version": 1, **setup, "nations": nations}, rules, setup_id="try", require_ready=False)
         there = {unit["code"] for unit in board.units}
         self.setup["units"] = [unit for unit in start_units(rules, setup) if self.code(unit["region"], unit["type"]) in there]
-        # Regions without connections are not in the game, so nobody owns a centre there.
+        # Regions without connections are not in the game, so nobody owns a centre there or builds in it.
         owners = self.setup["supply_centers"]
         owners |= {place: "Neutral" for place in owners if (place, None) not in self.codes}
-        # The other game builds in every centre a country owned at the start. GoDip wants a home for every country, also for
-        # one that owns nothing yet.
-        self.homes = {nation: sorted(place for place, owner in owners.items() if owner == nation) for nation in self.countries}
-        self.setup["homes"] = {nation: homes or self.setup["homes"][nation] for nation, homes in self.homes.items()}
+        self.homes = {nation: {home for home in homes if (home, None) in self.codes} for nation, homes in self.setup["homes"].items()}
 
     def code(self, place, kind):
         """The place in the other game: a fleet stands in the part of its coast, if the region has parts."""
@@ -231,13 +230,20 @@ class Trial:
         for nation in self.countries:
             own = sorted(place for place, unit in units.items() if unit["nation"] == nation)
             spare = sum(owner == nation for owner in owners.values()) - len(own)
-            homes = [home for home in self.homes[nation] if owners.get(home) == nation and home not in full | self.sea]
+            homes = [home for home in sorted(self.homes[nation]) if owners.get(home) == nation and home not in full | self.sea]
             orders += [{"kind": "disband", "from": place} for place in dice.sample(own, max(0, -spare))]
             for home in dice.sample(homes, max(0, min(spare, len(homes)))):
                 ports = sorted(place for place in self.near["Fleet"] if base(place) == home)
                 orders.append({"kind": "build", "from": dice.choice(ports), "unit_type": "Fleet"} if ports and dice.random() < .5
                               else {"kind": "build", "from": home, "unit_type": "Army"})
         return orders
+
+    def not_allowed(self, units, owners, orders, dice):
+        """{centre: a country that cannot build there on this winter board}, for every centre without a unit or a build."""
+        full = {base(place) for place in units} | {base(order["from"]) for order in orders} | self.sea
+        free = [place for place, _ in self.codes if place in owners and place not in full]
+        wrong = {place: [nation for nation in self.countries if owners[place] != nation or place not in self.homes[nation]] for place in free}
+        return {place: dice.choice(nations) for place, nations in wrong.items() if nations}
 
     def play(self, server, years, seed):
         """One game with random orders, until there is a difference or a winner."""
@@ -407,7 +413,7 @@ class Game:
     def turn(self, dice, title):
         from home.engine_runtime import resolve_position
         active, count = self.active(), self.trial.count
-        new, rows, result = self.new_orders([board for board in active if board[2] != "Winter"], dice), [], {}
+        new, rows, result, refused = self.new_orders([board for board in active if board[2] != "Winter"], dice), [], {}, set()
         self.orders |= new
         for board in active:
             if board[2] == "Winter":
@@ -417,10 +423,24 @@ class Game:
                         units[order["from"]] = {"nation": self.owners[board][base(order["from"])], "type": order["unit_type"]}
                     spot = self.spot(order["from"], board)
                     rows.append(self.row({**order, "from": spot}, {spot: units[order["from"]]}))
+                count["somewhere new"] += sum(
+                    order["kind"] == "build" and self.trial.setup["supply_centers"].get(base(order["from"])) != self.owners[board][base(order["from"])]
+                    for order in orders)
+                for place, nation in self.trial.not_allowed(self.units[board], self.owners[board], orders, dice).items():
+                    unit = {"nation": nation, "type": "Army"}
+                    rows.append(self.row({"kind": "build", "from": self.spot(place, board)}, {self.spot(place, board): unit}))
+                    refused.add(self.in_game(self.spot(place, board), unit))
                 gone = {order["from"] for order in orders if order["kind"] == "disband"}
                 result[board] = {place: unit for place, unit in units.items() if place not in gone}
         units = self.everyone()
         self.send(rows + [self.row(order, units) for order in new.values()])
+        built = {tuple(row["location"][field] for field in LOCATION): row["status"] for row in self.world["orders"] if row["$type"] == "Build"}
+        for row in rows:
+            place = tuple(row["location"][field] for field in LOCATION)
+            if row["$type"] == "Build" and built.get(place) != ("Invalid" if place in refused else "Success"):
+                self.trial.problems.append(f"{title}: {row['unit']['owner']} builds in {place}, which should be "
+                                           f"{'refused' if place in refused else 'allowed'}: {built.get(place)}")
+        count["refused"] += len(refused)
 
         boards = self.touched(board for board in active if board[2] != "Winter")
         rules, setup, here = self.big_map(boards)
@@ -655,8 +675,12 @@ def main():
             trial.problems.append(str(error))
         count = trial.count
         print(f"{'DIFFERENT' if trial.problems else 'the same '}  {trial.name}: {len(trial.board.regions)} regions, {count['games']} games, "
-              + ", ".join(f"{count[kind]} {kind.lower()}s" for kind in ("Move", "Support", "Convoy", "Build", "Disband"))
-              + f", {count['retreats']} retreats, {count['journeys']} journeys in time, {count['new timelines']} new timelines"
+              + ", ".join(f"{count[kind] - (count['refused'] if kind == 'Build' else 0)} {kind.lower()}s"
+                          for kind in ("Move", "Support", "Convoy", "Build", "Disband"))
+              + (f", {count['somewhere new']} builds where another country began, or nobody" if trial.board.own_homes() else "")
+              + f", {count['refused']} builds refused"
+              + f", {count['retreats']} retreats, {count['journeys']} journeys in time, "
+              + f"{count['new timelines']} new timelines"
               + (f", {count['connections left out']} connections left out" if count["connections left out"] else "")
               + (f", {count['won']} won" if count["won"] else "") + f", {time.monotonic() - start:.0f} s{page}", flush=True)
         for problem in trial.problems[:8]:

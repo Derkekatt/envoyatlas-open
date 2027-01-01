@@ -31,7 +31,7 @@ from .cosmetics import nation_cosmetics
 # Per-region fields that depend on the game state. The static map keeps only
 # neutral default colours; the compact state sends the regions that differ.
 STATE_ONLY_REGION_FIELDS = ("sc_owner_name", "occupier", "occupier_name", "occupier_color",
-                            "unit_x", "unit_y", "unit_label", "unit_color")
+                            "unit_x", "unit_y", "unit_type", "unit_color")
 _STATIC_MAPS = OrderedDict()
 _STATIC_LOCK = threading.Lock()
 _STATIC_LIMIT = 8
@@ -505,7 +505,7 @@ def screen_data(party, nation, *, is_test=False, record=None, stage="after", com
     for item in coring.get("last_results", []):
         item.update(name=location_label(view.map_snapshot, coast_names, item["region"]),
                     nation_name=names.get(item["nation"], item["nation"]), text=outcome_text(item["status"]))
-    skins, unit_skins = nation_cosmetics(party)
+    skins, unit_skins, sc_skins = nation_cosmetics(party)
     response = {"coring": coring, "leaderboard": leaderboard_data(party, None if solo else nation, record=record, stage=stage), "party": {"id": str(party.id), "name": party.name, "status": party.status, "is_test": is_test,
                        "early_finish_enabled": bool(rules.get("phase", {}).get("early_finish")), "victory_rules": victory_description(party)},
             "nation": {"id": nation, "name": names.get(nation, gettext('Tilskuer')), "color": colors.get(nation, "#555555")},
@@ -525,8 +525,8 @@ def screen_data(party, nation, *, is_test=False, record=None, stage="after", com
             "battles": battles.screen(party, decides=full_view or solo, record=record),
             # Fog of war: the regions this view shows (None without fog).
             "fog": fog_view,
-            # The players' chosen country patterns and troop art (home/cosmetics.py).
-            "skins": skins, "unit_skins": unit_skins}
+            # The players' chosen country patterns, troop art and supply centre markers (home/cosmetics.py).
+            "skins": skins, "unit_skins": unit_skins, "sc_skins": sc_skins}
     if solo:
         response["countries"] = _country_rows(party, rows if record is None else [])
     if compact:

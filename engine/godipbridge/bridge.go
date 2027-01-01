@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -38,6 +39,8 @@ type Connection struct {
 	Modes []string `json:"modes"`
 }
 
+// SetupDefinition is how a game begins. Homes can give the same centre to
+// several countries (shared_homes.go).
 type SetupDefinition struct {
 	ID            string              `json:"id"`
 	MapID         string              `json:"map_id"`
@@ -104,7 +107,7 @@ type bundle struct {
 	setup      SetupDefinition
 	regions    map[string]Region
 	locations  map[string]bool
-	homeOwners map[string]string
+	homeOwners map[string][]string
 	initialSCs map[string]string
 	nations    map[string]bool
 }
@@ -259,7 +262,7 @@ func loadBundle(mapJSON, setupJSON []byte) (bundle, error) {
 		setup:      setup,
 		regions:    make(map[string]Region),
 		locations:  make(map[string]bool),
-		homeOwners: make(map[string]string),
+		homeOwners: make(map[string][]string),
 		initialSCs: make(map[string]string),
 		nations:    make(map[string]bool),
 	}
@@ -308,33 +311,32 @@ func loadBundle(mapJSON, setupJSON []byte) (bundle, error) {
 		}
 		data.nations[nation] = true
 	}
-	for nation, homes := range setup.Homes {
+	for nation := range setup.Homes {
 		if !data.nations[nation] {
 			return bundle{}, fmt.Errorf("hjemsentre viser til ukjent land %q", nation)
 		}
-		for _, regionID := range homes {
+	}
+	for _, nation := range setup.Nations {
+		if len(setup.Homes[nation]) == 0 {
+			return bundle{}, fmt.Errorf("landet %q må ha minst ett hjemmesenter", nation)
+		}
+		for _, regionID := range setup.Homes[nation] {
 			region, exists := data.regions[regionID]
 			if !exists || !region.SupplyCenter {
 				return bundle{}, fmt.Errorf("hjemregion %q for %q er ikke et forsyningssenter", regionID, nation)
 			}
-			if owner, alreadyAssigned := data.homeOwners[regionID]; alreadyAssigned && owner != nation {
-				return bundle{}, fmt.Errorf("hjemsenter %q er tildelt flere land", regionID)
+			if !slices.Contains(data.homeOwners[regionID], nation) {
+				data.homeOwners[regionID] = append(data.homeOwners[regionID], nation)
 			}
-			data.homeOwners[regionID] = nation
-		}
-	}
-	for nation := range data.nations {
-		if len(setup.Homes[nation]) == 0 {
-			return bundle{}, fmt.Errorf("landet %q må ha minst ett hjemmesenter", nation)
 		}
 	}
 	for regionID, region := range data.regions {
 		if region.SupplyCenter {
-			owner := data.homeOwners[regionID]
-			if owner == "" {
-				owner = string(godip.Neutral)
+			// Nobody owns a shared home centre before the setup says who does.
+			data.initialSCs[regionID] = string(godip.Neutral)
+			if owners := data.homeOwners[regionID]; len(owners) == 1 {
+				data.initialSCs[regionID] = owners[0]
 			}
-			data.initialSCs[regionID] = owner
 		}
 	}
 	for regionID, owner := range setup.SupplyCenters {
@@ -405,8 +407,9 @@ func validateConnections(data bundle) error {
 	return nil
 }
 
-func buildGraph(data bundle) (*graph.Graph, error) {
+func buildGraph(data bundle) (godip.Graph, error) {
 	boardGraph := graph.New()
+	shared := make(map[godip.Province][]godip.Nation)
 	for _, region := range data.board.Regions {
 		node := boardGraph.Prov(godip.Province(region.ID))
 		switch region.Terrain {
@@ -425,9 +428,15 @@ func buildGraph(data bundle) (*graph.Graph, error) {
 			}
 		}
 		if region.SupplyCenter {
-			node.SC(godip.Nation(data.homeOwners[region.ID]))
-			if data.homeOwners[region.ID] == "" {
-				node.SC(godip.Neutral)
+			node.SC(godip.Neutral)
+			owners := data.homeOwners[region.ID]
+			if len(owners) > 0 {
+				node.SC(godip.Nation(owners[0]))
+			}
+			if len(owners) > 1 {
+				for _, owner := range owners {
+					shared[godip.Province(region.ID)] = append(shared[godip.Province(region.ID)], godip.Nation(owner))
+				}
 			}
 		}
 		for _, coast := range region.Coasts {
@@ -452,6 +461,9 @@ func buildGraph(data bundle) (*graph.Graph, error) {
 	}
 	for one, both := range flags {
 		boardGraph.Prov(godip.Province(one.from)).Conn(godip.Province(one.to), both...)
+	}
+	if len(shared) > 0 {
+		return sharedHomes{Graph: boardGraph, countries: shared}, nil
 	}
 	return boardGraph, nil
 }
@@ -679,6 +691,10 @@ func makeOrderWithCoredHomes(input Order, judge *state.State, homes, revoked map
 					}
 					return revokedBuild{order}, nil
 				}
+			}
+			// The owner is one of the countries that share this home centre.
+			if isSharedHome(judge.Graph(), province, owner) {
+				return orders.BuildAnywhere(province, godip.UnitType(input.UnitType), time.Now()), nil
 			}
 		}
 	}

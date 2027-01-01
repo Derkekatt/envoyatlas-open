@@ -176,7 +176,7 @@
         }
         for (const [index, component] of components.entries()) {
             const row = document.createElement("div"); row.className = "connection-coast-row";
-            const label = document.createElement("label"); label.textContent = gettext("Kystdel ") + (index + 1) + " · " + (component.sea_ids || []).map(regionName).join(", ");
+            const label = document.createElement("label"); label.textContent = gettext("Kystdel ") + (index + 1) + " · " + window.mapShoreSeas(component, regionName).join(", ");
             const code = defaultCodes.get(component.id);
             const coastSelect = document.createElement("select");
             coastSelect.dataset.coastComponent = component.id;
@@ -305,11 +305,14 @@
         if (pending || !panel.dataset.url) return false;
         setPending(true); status(gettext("Lagrer forbindelser …"));
         try {
-            if (!(await editor.prepare())) throw new Error(gettext("Lagre kartutkastet før du endrer forbindelsene."));
+            const draft = await editor.prepare();
+            if (!draft) throw new Error(gettext("Lagre kartutkastet før du endrer forbindelsene."));
             const result = await request(payload);
+            // That save may already have prepared the coasts, so its messages belong here too.
+            result.repaired_coasts = [...(draft.repaired_coasts || []), ...(result.repaired_coasts || [])];
             graph = result.graph; stale = false; editor.applyServerResult(result);
             if (payload.action === "define_coasts") { coastEdits.delete(payload.region_id); coastProposal = null; highlightedComponent = ""; }
-            const repaired = result.repaired_coasts || [];
+            const repaired = result.repaired_coasts;
             for (const item of repaired) coastEdits.delete(item.region_id);
             status(repaired.length ? repaired.map((item) => item.message).join(" ") : gettext("Forbindelsesvalg lagret i kartmalen. Manuelle valg beholdes ved ny beregning."));
             if (repaired.length) render();
@@ -337,7 +340,7 @@
             const result = await perform({action: "recompute"});
             if (!result) { quickStatus(field("status").textContent, true); return; }
             const count = (graph?.conflicts || []).length;
-            const repaired = (result.repaired_coasts || []).map((item) => item.message).join(" ");
+            const repaired = result.repaired_coasts.map((item) => item.message).join(" ");
             if (count) {
                 quickStatus(interpolate(ngettext("Beregnet og lagret. %(count)s konflikt må løses. Se listen i «Naboer og bevegelsesforbindelser».",
                     "Beregnet og lagret. %(count)s konflikter må løses. Se listen i «Naboer og bevegelsesforbindelser».", count), {count}, true), true);
@@ -362,8 +365,8 @@
         const counts = new Map(coasts.map((coast) => [coast, Object.values(assignments).filter((value) => value === coast).length]));
         field("coast-summary").replaceChildren();
         for (const [index, coast] of coasts.entries()) {
-            const seas = new Set((region.coast_components || []).filter((component) => assignments[component.id] === coast).flatMap((component) => component.sea_ids || []));
-            const item = document.createElement("li"); item.className = "connection-proposal-color-" + (index % 6); item.textContent = interpolate(ngettext("%(region)s / %(coast)s (ID: %(id)s) · %(count)s kystdel · mot %(seas)s", "%(region)s / %(coast)s (ID: %(id)s) · %(count)s kystdeler · mot %(seas)s", counts.get(coast)), {region: regionName(region.id), coast: names[coast], id: coast, count: counts.get(coast), seas: Array.from(seas, regionName).join(", ")}, true); field("coast-summary").append(item);
+            const seas = new Set((region.coast_components || []).filter((component) => assignments[component.id] === coast).flatMap((component) => window.mapShoreSeas(component, regionName)));
+            const item = document.createElement("li"); item.className = "connection-proposal-color-" + (index % 6); item.textContent = interpolate(ngettext("%(region)s / %(coast)s (ID: %(id)s) · %(count)s kystdel · mot %(seas)s", "%(region)s / %(coast)s (ID: %(id)s) · %(count)s kystdeler · mot %(seas)s", counts.get(coast)), {region: regionName(region.id), coast: names[coast], id: coast, count: counts.get(coast), seas: Array.from(seas).join(", ")}, true); field("coast-summary").append(item);
         }
         const grouped = Array.from(counts.values()).some((count) => count > 1);
         const expandsReach = coasts.some(coast => new Set((region.coast_components || []).filter(component => assignments[component.id] === coast).map(component => component.logical_group || component.id)).size > 1);

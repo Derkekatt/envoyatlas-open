@@ -1,0 +1,11 @@
+{
+  "%(time)s (norsk tid, UTC%(offset)s)": "%(time)s (Norwegian time, UTC%(offset)s)",
+  "(norsk tid)": "(Norwegian time)",
+  "(din tid)": "(your time)",
+  "Påmeldingsfrist (norsk tid)": "Registration deadline (Norwegian time)",
+  "FRIST · DIN TID": "DEADLINE · YOUR TIME",
+  "Behandlede bevegelsesfaser: %(party_movement_count)s.": "Adjudicated movement phases: %(party_movement_count)s.",
+  "Fristen nå: %(deadline)s. Du kan forlenge med fra ett minutt til sju dager om gangen.": "Current deadline: %(deadline)s. You can extend it by one minute to seven days at a time.",
+  "frist %(deadline_text)s": "deadline %(deadline_text)s",
+  "Fasefristene begynner når fasen starter. Hver spiller ser fristene i sin egen tid.": "Each phase deadline runs from the start of that phase. Every player sees the deadlines in their own time."
+}

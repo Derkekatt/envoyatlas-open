@@ -1,0 +1,14 @@
+{
+  "Både «landfarge» og «faste farger» er tomme.": "Both “landfarge” and “faste farger” are empty.",
+  "Fargene viser hvem som eier områdene, forsyningssentrene og enhetene. Skraverte områder er blokkerte.": "The colours show who owns the provinces, the supply centres and the units. Hatched areas are impassable.",
+  "Hold musen over en SC for å se hvem som eier den. Dra for å flytte kartet når du har zoomet inn. Klikk en region for navn og offentlig status.": "Hold the mouse over a supply centre to see who owns it. Drag to pan after zooming in. Click a region for its name and public status.",
+  "Last opp en ramme, et merke-ikon, et landmønster, tropper eller et SC-punkt som er tegnet i en av tegnemalene i Krita og lagret som .ora. Siden sjekker filen og viser en forhåndsvisning. Ingen andre ser gjenstanden før du publiserer den, og først da kan den deles ut.": "Upload a frame, a tag icon, a country pattern, troops or a supply centre marker drawn in one of the drawing templates in Krita and saved as .ora. The page checks the file and shows a preview. Nobody else sees the item until you publish it, and only then can it be given to users.",
+  "Rammer, merke-ikoner, landmønstre, tropper og SC-punkt som er tegnet i Krita, lastes opp og publiseres her:": "Frames, tag icons, country patterns, troops and supply centre markers drawn in Krita are uploaded and published here:",
+  "SC-punkt (forsyningssenter)": "Supply centre marker",
+  "SC-punktet er merket på forsyningssentrene du eier på spillkartet, i landets farge.": "The supply centre marker is the mark on the supply centres you own on the game map, in your country's colour.",
+  "SC-punktet går utenfor den oransje ringen i malen og kan dekke naboområdene.": "The supply centre marker goes outside the orange ring in the template and may cover the neighbouring areas.",
+  "SC-punktet på noen landfarger, i 10, 16 og 24 px (minste, vanlige og største størrelse på kartet).": "The supply centre marker on some country colours, at 10, 16 and 24 px (the smallest, usual and largest size on the map).",
+  "visningsnavn, profilbilde hvis du laster opp et, valg av mørk modus, om andre kan se at du nylig har vært aktiv, og kosmetikk du har fått og valgt å vise (profilramme, merke, landmønster, tropper og SC-punkt).": "display name, profile picture if you upload one, your dark mode choice, whether others can see that you were recently active, and cosmetics you have been given and chosen to show (profile frame, tag, country pattern, troops and supply centre marker).",
+  "«faste farger» er tom. SC-punktet står på landets egen farge og trenger en kant for å synes.": "“faste farger” is empty. The supply centre marker stands on the country's own colour and needs an edge to be seen.",
+  "«landfarge» er tom, så SC-punktet får samme farge for alle land.": "“landfarge” is empty, so the supply centre marker has the same colour for every country."
+}

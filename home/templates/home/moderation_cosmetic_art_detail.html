@@ -20,6 +20,8 @@
 <div class="cosmetic-art-colours">{% for pattern in preview.patterns %}<div class="cosmetic-art-colour" data-preview-colour="{{ pattern.base }}">{% include 'home/cosmetic_pattern_preview.html' %}<code>{{ pattern.base }}</code></div>{% endfor %}</div>{% endif %}
 {% if preview.units %}<p>{% translate "Hæren og flåten i noen landfarger, i 16, 24 og 40 px (minste, vanlige og største størrelse på kartet)." %}</p>
 <div class="cosmetic-art-colours">{% for row in preview.units %}<div class="cosmetic-art-colour" data-preview-colour="{{ row.colour }}"><div class="cosmetic-art-units">{% for units in row.sizes %}{% include 'home/cosmetic_unit_preview.html' %}{% endfor %}</div><code>{{ row.colour }}</code></div>{% endfor %}</div>{% endif %}
+{% if preview.centres %}<p>{% translate "SC-punktet på noen landfarger, i 10, 16 og 24 px (minste, vanlige og største størrelse på kartet)." %}</p>
+<div class="cosmetic-art-colours">{% for row in preview.centres %}<div class="cosmetic-art-colour" data-preview-colour="{{ row.colour }}"><div class="cosmetic-art-units">{% for centre in row.sizes %}{% include 'home/cosmetic_centre_preview.html' %}{% endfor %}</div><code>{{ row.colour }}</code></div>{% endfor %}</div>{% endif %}
 {% if not published %}<h2>{% translate "Publiser" %}</h2>
 <p>{% translate "Etter publisering kan gjenstanden deles ut. Den kan ikke slettes etterpå, men du kan laste opp en ny fil." %}</p>
 <form method="post" data-cosmetic-art-publish>{% csrf_token %}<input type="hidden" name="action" value="publish"><button class="button button-primary">{% translate "Publiser" %}</button></form>

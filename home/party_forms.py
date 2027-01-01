@@ -7,8 +7,10 @@ from django.utils import timezone
 
 from .models import MapTemplate, StartSetup
 from .computer_seats import DEFAULT_LEVEL
+from .local_time import OwnTimeInput
 from .practice_models import LEVELS, LEVEL_TEXTS
 from .party_timing import LEGACY, UNITS, settings_timing_initial
+from .setup_service import homes_by_nation
 
 
 class DescribedRadioSelect(forms.RadioSelect):
@@ -98,8 +100,7 @@ class PartySettingsForm(forms.Form):
         help_text=gettext_lazy('Av som standard. Alle starter med 100 i engasjement. Det synker med 10 for hver bevegelsesrunde uten ordre og stiger med 2 for hver runde man deltar aktivt, opp til 100. Kravet holder ute spillere som pleier å forsvinne. Administratorer er unntatt.'))
     commitment_minimum = forms.IntegerField(label=gettext_lazy('Minste engasjement (1–100)'), required=False, min_value=1, max_value=100, initial=70,
         help_text=gettext_lazy('Spillere med lavere engasjement kan ikke melde seg på. Kravet gjelder ved påmelding, ikke for dem som allerede er med.'))
-    registration_deadline = forms.DateTimeField(label=gettext_lazy('Påmeldingsfrist (Europe/Oslo)'),
-        widget=forms.DateTimeInput(attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M"),
+    registration_deadline = forms.DateTimeField(label=gettext_lazy('Påmeldingsfrist (norsk tid)'), widget=OwnTimeInput,
         input_formats=["%Y-%m-%dT%H:%M", '%Y-%m-%d %H:%M', "%Y-%m-%dT%H:%M:%S%z"],
         help_text=gettext_lazy('Siste tidspunkt for påmelding. Hvis partiet skal starte ved påmeldingsfristen, begynner det da.'))
     # Any combination of start ways (16 December 2026). The hidden marker
@@ -215,11 +216,12 @@ class PartySettingsForm(forms.Form):
             ("anywhere", {"build_anywhere": True}))}
         self.neutralization_impact = []
         if setup:
+            homes = homes_by_nation(setup)
             for nation in setup.get("nations", []):
                 self.neutralization_impact.append({"name": nation["name"],
                     "territories": sum(owner == nation["id"] for owner in setup.get("territories", {}).values()),
                     "sc": sum(owner == nation["id"] for owner in setup.get("supply_centers", {}).values()),
-                    "homes": sum(owner == nation["id"] for owner in setup.get("homes", {}).values()),
+                    "homes": len(homes[nation["id"]]),
                     "units": sum(unit["nation"] == nation["id"] for unit in setup.get("units", []))})
 
     @property

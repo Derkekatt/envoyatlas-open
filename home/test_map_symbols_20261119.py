@@ -163,8 +163,9 @@ class GameViewTests(TestCase):
     def test_scripts_and_styles_use_the_shared_mark_and_limits(self):
         labels = (ROOT / "home/static/home/map-labels.js").read_text(encoding="utf-8")
         self.assertIn("const LIMITS = {unit: [16, 40], sc: [8, 18], label: [9, 20], coast: [8, 13]};", labels)
-        # 22 Nov 2026 added the supply centre tooltip text (test_order_ring_20261122).
-        self.assertIn("window.mapSymbols = {LIMITS, natural, pixels: symbolPixels, supplyTip};", labels)
+        # 22 Nov 2026 added the supply centre tooltip text (test_order_ring_20261122), 1 Jan 2027 the
+        # symbols of the units (test_unit_symbols_20270101).
+        self.assertIn("window.mapSymbols = {LIMITS, natural, pixels: symbolPixels, supplyTip, unit: unitSymbol, UNIT_SPAN};", labels)
         play = (ROOT / "home/static/home/play-screen.js").read_text(encoding="utf-8")
         self.assertIn("function unitFactor()", play)
         self.assertIn("--sc-fill: ${item.sc_color", play)

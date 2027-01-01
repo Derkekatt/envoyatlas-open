@@ -3,9 +3,10 @@
 An amphibious region is one land region that also holds water, like Denmark
 with the Danish straits or Constantinople with the Bosporus on the classic
 board. Armies and fleets both use it, and its fleet coast is the movement rule.
-The water is scenery, exactly like a canal: it is kept as an outline in the
-region's geometry properties (``water_areas``) so every map view can still
-draw the border between land and water inside the region.
+The water is no region of its own: it is kept as an outline in the region's
+geometry properties (``water_areas``), so every map view can still draw the
+border between land and water inside the region. Where it lies along a border,
+fleets can use it too (home/inner_shores.py).
 
 Seen from the map as a whole, the water is one layer. After every change in
 region editing each land region gets the part of that layer that lies inside

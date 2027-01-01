@@ -16,11 +16,11 @@
         svg.setAttribute("viewBox", `${view.x} ${view.y} ${view.width} ${view.height}`);
         const matrix = svg.getScreenCTM(), scale = matrix ? Math.hypot(matrix.a, matrix.b) : 1;
         // Units and supply centres grow and shrink with the zoom, within the
-        // shared screen limits (map-labels.js); unit glyphs are 22 units across.
+        // shared screen limits (map-labels.js), where a unit's symbol comes from too.
         const sizes = data.map.symbol_sizes || {};
-        const unitPixels = window.mapSymbols?.pixels("unit", Number(sizes.unit), scale) ?? 22;
+        const unitPixels = window.mapSymbols?.pixels("unit", Number(sizes.unit), scale) ?? 23;
         const scPixels = window.mapSymbols?.pixels("sc", Number(sizes.sc), scale) ?? 10;
-        svg.querySelectorAll("[data-symbol=unit]").forEach(item => item.setAttribute("transform", `scale(${unitPixels / 22 / (scale || 1)})`));
+        svg.querySelectorAll("[data-symbol=unit]").forEach(item => item.setAttribute("transform", `scale(${unitPixels / 23 / (scale || 1)})`));
         svg.querySelectorAll("[data-symbol=sc]").forEach(item => item.setAttribute("transform", `scale(${scPixels / 24 / (scale || 1)})`));
         svg.querySelectorAll("[data-region-label]").forEach(item => item.style.strokeWidth = 2 / (scale || 1));
         window.mapRegionLabels?.refresh();
@@ -76,9 +76,10 @@
                 occupation.append(node("path", {d: region.path, "fill-rule": "evenodd", fill: `url(#${id})`, "data-occupied-region": region.id}));
             }
             if (region.supply_center && Number.isFinite(region.sc_x) && Number.isFinite(region.sc_y)) {
-                // The shared supply centre mark: a ring and a dot in the owner's colour.
+                // The owner's drawn marker (map-skins.js), else the shared mark: a ring and a dot in the owner's colour.
                 const marker = node("g", {transform: `translate(${region.sc_x} ${region.sc_y})`, "data-supply-for": region.id, "data-sc-tip": window.mapSymbols?.supplyTip?.(region) || "", style: `--sc-fill: ${region.sc_color || "#fff"}`}), symbol = node("g", {"data-symbol": "sc"});
-                symbol.append(node("circle", {r: 12, class: "sc-star-halo"}), node("circle", {r: 9.2, class: "sc-star"}));marker.append(symbol);symbols.append(marker);
+                const art = window.mapSkins?.centre?.(defs, data.sc_skins?.[region.sc_nation], region.sc_color, "spectator");
+                symbol.append(...(art ? [art] : [node("circle", {r: 12, class: "sc-star-halo"}), node("circle", {r: 9.2, class: "sc-star"})]));marker.append(symbol);symbols.append(marker);
             }
             labels.append(label(region));
         });
@@ -93,12 +94,12 @@
         data.map.coasts.forEach(coast => labels.append(label(coast, true)));
         data.units.forEach(unit => {
             const holder = node("g", {transform: `translate(${unit.x} ${unit.y})`, class: "spectator-unit" + (unit.dislodged ? " is-dislodged" : ""), "data-unit-location": unit.location, "data-unit-region": unit.base});
-            const glyph = node("g", {"data-symbol": "unit"});
+            // As on the game map: a dislodged unit stands a little to the lower right, in a red ring.
+            const glyph = node("g", {"data-symbol": "unit"}), place = node("g", unit.dislodged ? {transform: "translate(15 11)"} : {});
             // A player's drawn troops (map-skins.js), else the usual symbol.
-            const art = window.mapSkins?.unit?.(defs, data.unit_skins?.[unit.nation], unit.type, unit.color, "spectator", 22);
-            if (art) glyph.append(art);
-            else glyph.append(node(unit.type === "Army" ? "circle" : "rect", unit.type === "Army" ? {r: 8, fill: unit.color, stroke: "#fff", "stroke-width": 2} : {x: -9, y: -7, width: 18, height: 14, rx: 2, fill: unit.color, stroke: "#fff", "stroke-width": 2}), node("text", {y: .5}, unit.type === "Army" ? gettext("H") : "F"));
-            holder.append(glyph);holder.addEventListener("click", event => {event.stopPropagation();const region = data.map.regions.find(item => item.id === unit.base);if (region) regionInfo(region);});svg.append(holder);
+            place.append(node("circle", {r: 11.5, class: "spectator-unit-ring"}),
+                window.mapSkins?.unit?.(defs, data.unit_skins?.[unit.nation], unit.type, unit.color, "spectator") || window.mapSymbols.unit(unit.type, unit.color));
+            glyph.append(place);holder.append(glyph);holder.addEventListener("click", event => {event.stopPropagation();const region = data.map.regions.find(item => item.id === unit.base);if (region) regionInfo(region);});svg.append(holder);
         });
         applyView();window.mapRegionLabels?.register(svg);
     }

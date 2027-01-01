@@ -462,7 +462,9 @@ def _editor_context(map_template, selected_region_id, geometry_data):
 		from .map_layout import VISUAL_FIELDS
 		region["visual"] = {key: deepcopy(properties[key]) for key in VISUAL_FIELDS if key in properties}
 	from .coast_names import coast_display_context, snapshot_coast_metadata
+	from .map_display_layout import symbol_sizes
 	from .map_layout import unit_anchor_context
+	context["symbol_sizes"] = symbol_sizes(analysis, map_data.get("regions", []))
 	visual_geometry = snapshot_coast_metadata(map_data, geometry_data, analysis=analysis)
 	context["coast_display"] = coast_display_context(map_data, visual_geometry)
 	# The editor only needs anchor coordinates; outlines are already drawn once.

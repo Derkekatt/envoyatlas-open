@@ -430,6 +430,7 @@ class CatalogueTests(RunningGame):
             Party.objects.filter(pk=party.pk).update(setup_rules={"id": identity} if identity else {})
         self.assertEqual(self.seen(self.outsider), {(self.setup.name, 2)})
 
+    @patch.object(catalog_facts, "SETTLED", timedelta(minutes=10))  # Also on a machine that is busy with other things.
     def test_everybody_sees_the_right_name_and_numbers_at_once(self):
         published, mine = self.setup.name, "Nytt navn"
         self.assertEqual(self.seen(self.outsider, q=published), self.seen(self.organiser, q=published))

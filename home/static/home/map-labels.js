@@ -5,7 +5,7 @@
     const namespace = "http://www.w3.org/2000/svg";
     const labels = new Set();
     const markers = new Set();
-    const units = new Set();
+    const unitMaps = new Set();
     const watchedMaps = new WeakSet(), hoverAreas = new WeakMap(), supplyAreas = new WeakMap();
     let tooltip, tooltipLabel, suppressedFocusLabel, hoverFrame = 0, pendingHover, layoutRevision = 0;
     let frame = 0;
@@ -24,6 +24,9 @@
         return number ? interpolate(gettext("Kyst %(number)s"), {number}, true) : name;
     };
     window.mapCoastName = coastText;
+    // What a shore faces: seas, and the water inside amphibious regions (home/inner_shores.py).
+    window.mapShoreSeas = (component, nameOf) => [...(component.sea_ids || []).map(nameOf),
+        ...(component.water_ids || []).map((id) => interpolate(gettext("vannet i %(name)s"), {name: nameOf(id)}, true))];
     function natural(svg, kind) {
         const value = Number(svg?.dataset?.["symbol" + kind[0].toUpperCase() + kind.slice(1)]);
         return value > 0 ? value : null;
@@ -41,7 +44,53 @@
         if (region?.occupier_name) lines.push(interpolate(gettext("Besatt av %(occupier)s. Eieren skifter etter høsten hvis enheten blir stående."), {occupier: region.occupier_name}, true));
         return lines.join("\n");
     }
-    window.mapSymbols = {LIMITS, natural, pixels: symbolPixels, supplyTip};
+    // The symbol of an army (a shield) or a fleet (a sailing boat), 1 January
+    // 2027, centred on 0,0 and UNIT_SPAN units across with its white rim. The
+    // same shapes as home/unit_symbols.py, which draws them on the server.
+    const UNIT_SPAN = 23;
+    const UNIT_SHAPES = {Army: "M -7 -8 L 7 -8 L 7 1 Q 6 6 0 9 Q -6 6 -7 1 Z", Fleet: "M -9 3 L 9 3 L 5 8 L -5 8 Z M 0 -9 L 0 2 L -8 1 Z M 2 -7 L 8 1 L 2 1 Z"};
+    const ARMY_MARK = "M -3 -3 L 3 3 M 3 -3 L -3 3";
+    function isLight(colour) {
+        const value = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(colour || "")?.[1];
+        if (!value) return false;
+        const [red, green, blue] = (value.length === 3 ? [...value].map(digit => digit + digit) : value.match(/../g)).map(part => {
+            const level = parseInt(part, 16) / 255;
+            return level <= .04045 ? level / 12.92 : ((level + .055) / 1.055) ** 2.4;
+        });
+        return .2126 * red + .7152 * green + .0722 * blue > .45;
+    }
+    function unitSymbol(type, colour) {
+        const kind = type === "Fleet" ? "Fleet" : "Army", symbol = document.createElementNS(namespace, "g");
+        symbol.setAttribute("class", "map-unit-symbol" + (isLight(colour) ? " is-light" : ""));
+        symbol.dataset.unitType = kind;
+        const path = (name, d) => {
+            const item = document.createElementNS(namespace, "path");
+            item.setAttribute("class", name); item.setAttribute("d", d); symbol.append(item);
+            return item;
+        };
+        path("map-unit-rim", UNIT_SHAPES[kind]);
+        path("map-unit-body", UNIT_SHAPES[kind]).setAttribute("fill", colour || "#698d78");
+        if (kind === "Army") path("map-unit-mark", ARMY_MARK);
+        return symbol;
+    }
+    // Units in the lobby and the editors: a .map-unit in map coordinates with
+    // the symbol inside it, here given its size on screen. (The game and the
+    // spectator map do this themselves, with the same limits.) The editors
+    // draw supply centres larger, without a natural size, so a unit is there
+    // at least 22 pixels: beside a 16 pixel ring a smaller one was hard to see.
+    function scaleUnits(svg) {
+        const matrix = svg.getScreenCTM(), scale = matrix ? Math.hypot(matrix.a, matrix.b) : 0;
+        if (!(scale > 0)) return;
+        const pixels = Math.max(natural(svg, "sc") ? 0 : 22, symbolPixels("unit", natural(svg, "unit"), scale) ?? 22);
+        const transform = `scale(${pixels / UNIT_SPAN / scale})`;
+        svg.querySelectorAll(".map-unit > .map-unit-symbol").forEach(symbol => {
+            if (symbol.getAttribute("transform") !== transform) symbol.setAttribute("transform", transform);
+        });
+        svg.querySelectorAll(".map-unit > .map-unit-name").forEach(name => {
+            name.style.fontSize = 12 / scale + "px"; name.setAttribute("y", -(pixels / 2 + 5) / scale);
+        });
+    }
+    window.mapSymbols = {LIMITS, natural, pixels: symbolPixels, supplyTip, unit: unitSymbol, UNIT_SPAN};
     // Units and supply centres of the label's own province, as screen boxes.
     // The server already keeps names off them at their natural size; this
     // also holds when the zoom makes them larger than that. The marks are
@@ -327,6 +376,8 @@
             frame = 0;
             layoutRevision += 1;
             obstacleIndex = null;
+            // Before the names, which keep clear of the units.
+            unitMaps.forEach(svg => { if (svg.isConnected) scaleUnits(svg); else unitMaps.delete(svg); });
             const pending = [];
             labels.forEach(label => {
                 if (!label.isConnected) { labels.delete(label); return; }
@@ -351,21 +402,6 @@
                 marker.dataset.scDisplayScale = displayScale;
             });
             markerMaps.forEach(svg => window.mapSupplyCentres.refresh(svg));
-            units.forEach(unit => {
-                if (!unit.isConnected) { units.delete(unit); return; }
-                const matrix = unit.ownerSVGElement.getScreenCTM();
-                const scale = matrix ? Math.hypot(matrix.a, matrix.b) : 1;
-                if (!scale) return;
-                if (unit.classList.contains("setup-unit")) {
-                    // The letter of a starting unit is 14 map units high. On a map
-                    // drawn from a big picture that was 3-4 screen pixels, so placing
-                    // a unit seemed to do nothing. Now 14-32 pixels (27 December 2026).
-                    unit.style.fontSize = Math.max(14, Math.min(32, 14 * scale)) / scale + "px";
-                    return;
-                }
-                unit.style.fontSize = 12 / scale + "px";
-                unit.setAttribute("dy", Number(unit.dataset.mapUnitOffset || -16) / scale);
-            });
             if (document.activeElement?.hasAttribute("data-region-label")) showFocusedName(document.activeElement);
             else hideTooltip();
         });
@@ -387,7 +423,9 @@
         const stars = [...root.querySelectorAll(".supply-marker,.setup-sc,.party-sc")];
         if (root.matches?.(".supply-marker,.setup-sc,.party-sc")) stars.push(root);
         stars.forEach(marker => { markers.add(marker); observer.observe(marker.ownerSVGElement); });
-        root.querySelectorAll("[data-map-unit],.setup-unit").forEach(unit => { units.add(unit); observer.observe(unit.ownerSVGElement); });
+        const units = [...root.querySelectorAll(".map-unit")];
+        if (root.matches?.(".map-unit")) units.push(root);
+        new Set(units.map(unit => unit.ownerSVGElement)).forEach(svg => { unitMaps.add(svg); observer.observe(svg); });
         refresh();
     }
     window.mapRegionLabels = {
@@ -415,7 +453,7 @@
             else mutation.addedNodes.forEach(node => {
                 // A map drawn twice at once has already lost its first names.
                 if (node.nodeType === Node.ELEMENT_NODE && node.isConnected &&
-                    (node.matches("[data-region-label],.supply-marker,.setup-sc,.party-sc,[data-map-unit]") || node.querySelector("[data-region-label],.supply-marker,.setup-sc,.party-sc,[data-map-unit]"))) register(node);
+                    (node.matches("[data-region-label],.supply-marker,.setup-sc,.party-sc,.map-unit") || node.querySelector("[data-region-label],.supply-marker,.setup-sc,.party-sc,.map-unit"))) register(node);
             });
         });
     }).observe(document.body, {childList: true, subtree: true, attributes: true, attributeFilter: ["hidden", "viewBox"]});

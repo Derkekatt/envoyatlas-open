@@ -296,6 +296,7 @@
 
     // A tool that needs the saved map waits for the save that is running, for example after a
     // change of step, instead of giving up. A failed save is not tried again behind the user's back.
+    // Gives the server's answer to the save, true when there was nothing to save, or false.
     async function savedDraft() {
         while (busy) if (!(await runningSave)) return false;
         return dirty.size || stateDirty ? saveDraft() : true;
@@ -369,13 +370,15 @@
             displayStep(targetStep);
             if (targetStep >= 3) wizard.dataset.coastsReady = "true";
             const time = new Date().toLocaleTimeString(document.documentElement.lang === "nb" ? "nb-NO" : "en-GB", {hour: "2-digit", minute: "2-digit"});
-            reportStatus(dirty.size ? unsavedStatus()
+            // The save may also have changed coasts by itself, for example on an older map.
+            const notes = (result.repaired_coasts || []).map((item) => " " + item.message).join("");
+            reportStatus((dirty.size ? unsavedStatus()
                 : automatic ? interpolate(gettext("Lagret automatisk kl. %(time)s."), {time}, true)
-                : interpolate(gettext("Utkast lagret. Steg %(step)s av 6."), {step: targetStep}, true) + (pendingUpload() ? gettext(" Valgt kartbilde er ennå ikke lastet opp; bruk «Lagre utkast» i steg 1.") : ""));
+                : interpolate(gettext("Utkast lagret. Steg %(step)s av 6."), {step: targetStep}, true) + (pendingUpload() ? gettext(" Valgt kartbilde er ennå ikke lastet opp; bruk «Lagre utkast» i steg 1.") : "")) + notes);
             progress?.done(gettext("Utkastet er lagret."));
             window.dispatchEvent(new CustomEvent("map-editor:saved", {detail: {revision, metadataChanged: payload.changes.length > 0, graph: result.graph, result, automatic}}));
             if (dirty.size) scheduleAutosave();
-            return true;
+            return result;
         } catch (error) {
             reportStatus((error instanceof TypeError ? gettext("Kan ikke nå serveren. ") : "") + error.message, true);
             progress?.close();

@@ -213,7 +213,7 @@ class FogTests(GameMixin, TestCase):
         data = spectator_data(party)
         self.assertTrue(data["fog"])
         self.assertEqual(data["units"], [])
-        self.assertTrue(all(not region.get("fill_nation") for region in data["map"]["regions"]))
+        self.assertTrue(all(not region.get("fill_nation") and not region.get("sc_nation") for region in data["map"]["regions"]))
         party.rules["fog"] = {"mode": None}
         self.assertFalse(spectator_data(party)["fog"])
         self.assertTrue(spectator_data(party)["units"])

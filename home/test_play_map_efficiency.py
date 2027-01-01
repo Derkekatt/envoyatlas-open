@@ -38,6 +38,6 @@ class PlayMapReuseTests(SimpleTestCase):
         first = map_preview(board, geometry, {"units": [{"region": "port/north", "type": "Fleet", "nation": "red"}]}, layout=layout)
         second = map_preview(board, geometry, {}, layout=layout)
         by_id = lambda preview: {item["id"]: item for item in preview["regions"]}
-        self.assertEqual(by_id(first)["port"]["unit_label"], "F")
-        self.assertEqual(by_id(second)["port"]["unit_label"], "")
+        self.assertEqual(by_id(first)["port"]["unit_type"], "Fleet")
+        self.assertEqual(by_id(second)["port"]["unit_type"], "")
         self.assertEqual(by_id(first)["port"]["path"], by_id(second)["port"]["path"])

@@ -1,5 +1,5 @@
 {% extends 'home/party_base.html' %}
-{% load tz static i18n %}
+{% load static i18n local_time %}
 {% block title %}{% blocktranslate with party_name=party.name %}{{ party_name }} | Diplomacy{% endblocktranslate %}{% endblock %}
 {% block content %}
 <section class="page-intro">
@@ -9,12 +9,12 @@
 {% if errors %}<ul class="party-errors" role="alert">{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
 {% if party.status == 'cancelled' %}<p class="party-notice">{% translate "Partiet er avlyst. Påmelding og start er stengt." %}</p>{% endif %}
 {% if party.status == 'waiting' or party.status == 'running' %}{% include 'home/party_computer_notice.html' %}{% include 'home/party_battles_notice.html' %}{% endif %}
-{% if party.status == 'finished' %}<section class="party-card" data-party-result><h2>{% translate "Partiet er avsluttet" %}</h2><p><strong data-party-winners>{{ result_summary }}</strong> {% blocktranslate with party_result_condition=party.result_condition_label party_result_finished_at=result_finished_at|localtime|date:"d.m.Y H:i" %}Betingelse: {{ party_result_condition }}. Avsluttet {{ party_result_finished_at }}.{% endblocktranslate %}</p><p>{% translate "Ingen flere faser behandles." %}</p></section>{% endif %}
+{% if party.status == 'finished' %}<section class="party-card" data-party-result><h2>{% translate "Partiet er avsluttet" %}</h2><p><strong data-party-winners>{{ result_summary }}</strong> {% local_time result_finished_at False as party_result_finished_at %}{% blocktranslate with party_result_condition=party.result_condition_label %}Betingelse: {{ party_result_condition }}. Avsluttet {{ party_result_finished_at }}.{% endblocktranslate %}</p><p>{% translate "Ingen flere faser behandles." %}</p></section>{% endif %}
 {% if party.status == 'running' %}
 <section class="party-card">
     <h2>{{ phase_label|default:_('Vår 1901 – bevegelse') }}</h2>
     {% if battles_waiting %}<p class="party-notice" role="status" data-battles-waiting>{% translate "Ordrene er låst. Partiet venter på at spillederen avgjør slagene." %}</p>
-    {% else %}<p>{% translate "Fasefrist:" %} <strong>{{ party.phase_deadline|localtime|date:"d.m.Y H:i" }}</strong> {% blocktranslate with party_movement_count=party.movement_count %}(Europe/Oslo). Behandlede bevegelsesfaser: {{ party_movement_count }}.{% endblocktranslate %}</p>{% endif %}
+    {% else %}<p>{% translate "Fasefrist:" %} <strong>{% local_time party.phase_deadline %}</strong>. {% blocktranslate with party_movement_count=party.movement_count %}Behandlede bevegelsesfaser: {{ party_movement_count }}.{% endblocktranslate %}</p>{% endif %}
     {% if party.position_data.phase.type == 'StartUnits' %}
     <p class="party-notice">{% translate "Velg hær eller flåte på startstedene fra startoppsettet. Hvert land har et fast antall enheter. Første bevegelsesfase starter når valgene behandles. Manglende valg fylles med hærer på de tillatte stedene." %}</p>
     <p>{% blocktranslate with duration=phase_durations.start_units %}Du har {{ duration }} fra partistart til å velge startenheter. Dette er en egen frist, uavhengig av bevegelsesfasen.{% endblocktranslate %}</p>
@@ -95,7 +95,7 @@
             <form method="post" action="{% url 'party_game_master' party_id=party.id action='extend' %}" class="party-form" data-game-master-extend>
                 {% csrf_token %}<input type="hidden" name="phase_key" value="{{ game_master_phase_key }}">
                 <h3>{% translate "Forleng fristen" %}</h3>
-                <p class="party-muted">{% blocktranslate with deadline=party.phase_deadline|localtime|date:"d.m.Y H:i" %}Fristen nå: {{ deadline }} (Europe/Oslo). Du kan forlenge med fra ett minutt til sju dager om gangen.{% endblocktranslate %}</p>
+                <p class="party-muted">{% local_time party.phase_deadline as deadline %}{% blocktranslate %}Fristen nå: {{ deadline }}. Du kan forlenge med fra ett minutt til sju dager om gangen.{% endblocktranslate %}</p>
                 <div class="party-duration"><label class="sr-only" for="game-master-amount">{% translate "Hvor mye" %}</label><input id="game-master-amount" name="amount" type="number" min="1" max="10080" value="1" required><label class="sr-only" for="game-master-unit">{% translate "Tidsenhet" %}</label><select id="game-master-unit" name="unit"><option value="minutes">{% translate "minutter" %}</option><option value="hours">{% translate "timer" %}</option><option value="days" selected>{% translate "dager" %}</option></select></div>
                 <button class="button button-secondary" type="submit">{% translate "Forleng fristen" %}</button>
             </form>

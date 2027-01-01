@@ -56,7 +56,7 @@ def _conflict(code, message, **fields):
 
 
 @lru_cache(maxsize=8)
-def _physical_graph(shape_items, terrain_items):
+def _physical_graph(shape_items, terrain_items, water_items=()):
     """Cache geometry work; names, overrides and selection do not decode again."""
     shapes, terrains = dict(shape_items), dict(terrain_items)
     neighbors = analyze_geographic_neighbors({}, analysis=SimpleNamespace(shapes=shapes))
@@ -137,16 +137,22 @@ def _physical_graph(shape_items, terrain_items):
                         if connected:
                             coastal_edges.add((region_id, first["id"], other_id, second["id"]))
                             break
-    return {"neighbors": {key: tuple(sorted(value)) for key, value in neighbors.items()},
-            "components": components, "army": frozenset(army), "sea_edges": frozenset(sea_edges),
-            "coastal_edges": frozenset(coastal_edges)}
+    graph = {"neighbors": {key: tuple(sorted(value)) for key, value in neighbors.items()},
+             "components": components, "army": frozenset(army), "sea_edges": frozenset(sea_edges),
+             "coastal_edges": frozenset(coastal_edges), "joined": {}}
+    if water_items:
+        from .inner_shores import with_inner_shores
+        graph = with_inner_shores(graph, shape_items, water_items, frozenset(components))
+    return graph
 
 
 def _analysis(map_data, geometry_data, analysis):
     analysis = analysis if analysis is not None else geometry_analysis(geometry_data)
     shape_items = tuple(sorted(analysis.shapes.items()))
     terrains = tuple(sorted((region["id"], region.get("terrain")) for region in map_data.get("regions", [])))
-    return _physical_graph(shape_items, terrains)
+    from .inner_shores import region_properties, saved_water
+    coastal = [region_id for region_id, terrain in terrains if terrain == "coast"]
+    return _physical_graph(shape_items, terrains, saved_water(coastal, region_properties(geometry_data, analysis)))
 
 
 def logical_coast_groups(physical, region_id):
@@ -157,6 +163,7 @@ def logical_coast_groups(physical, region_id):
     An island with one exterior shore may share exactly one main shore when
     all its immediate sea/coastal destinations already exist at that shore.
     New or ambiguous reach requires the map author's explicit rule instead.
+    Shores that water inside an amphibious region holds together are one coast.
     """
     components = physical["components"].get(region_id, ())
     if not components:
@@ -175,31 +182,55 @@ def logical_coast_groups(physical, region_id):
                 result.add((first, first_component))
         return result
 
-    anchors = list(by_part[primary])
-    groups = {item["id"]: [item["id"]] for item in anchors}
-    signatures = {item["id"]: destinations(item) for item in anchors}
-    ambiguous = []
-    for part_index, items in by_part.items():
-        if part_index == primary:
+    together = {key: min(ids) for ids in physical["joined"].get(region_id, ()) for key in ids}
+    shores = {}
+    for item in components:
+        shores.setdefault(together.get(item["id"], item["id"]), []).append(item)
+    groups, reach, islands, ambiguous = {}, {}, {}, []
+    for key, items in shores.items():
+        main = [item for item in items if item["part_index"] == primary]
+        if not main:
+            islands[key] = items
             continue
-        for item in items:
-            candidates = []
-            if len(items) == 1 and item["ring_index"] == 0:
-                signature = destinations(item)
-                candidates = [anchor["id"] for anchor in anchors if anchor["ring_index"] == 0 and
-                              signature <= signatures[anchor["id"]]]
-            if len(candidates) == 1:
-                groups[candidates[0]].append(item["id"])
-            else:
-                # Do not turn every ambiguous island into a new playable
-                # coast automatically: completion asks the author first.
-                groups[item["id"]] = [item["id"]]
-                ambiguous.append(item["id"])
+        groups[key] = [item["id"] for item in items]
+        if any(item["ring_index"] == 0 for item in main):
+            reach[key] = set().union(*map(destinations, items))
+    for key, items in islands.items():
+        candidates = []
+        parts = {item["part_index"] for item in items}
+        if all(item["ring_index"] == 0 for item in items) and len(items) == sum(len(by_part[part]) for part in parts):
+            signature = set().union(*map(destinations, items))
+            candidates = [anchor for anchor, reached in reach.items() if signature <= reached]
+        ids = [item["id"] for item in items]
+        if len(candidates) == 1:
+            groups[candidates[0]].extend(ids)
+        else:
+            # Do not turn every ambiguous island into a new playable
+            # coast automatically: completion asks the author first.
+            groups[key] = ids
+            ambiguous.extend(ids)
     return {"groups": [sorted(ids) for _, ids in sorted(groups.items())], "ambiguous": sorted(ambiguous)}
+
+
+def shown_path(component):
+    """The shore for the map views, with its part along the water inside a region."""
+    return " ".join(path for path in (component["path"], component.get("water_path")) if path)
 
 
 def _safe_coast_group(ids, logical):
     return any(set(ids) <= set(group) for group in logical["groups"])
+
+
+def _one_confirmed_coast(group, components):
+    """Whether the author has joined these shores into the plain, unnamed fleet location.
+
+    Consent belongs to these exact shore IDs; changed geography must be
+    reviewed rather than silently reconnected. Shores along the water inside
+    an amphibious region were unknown before 29 December 2026, so a consent
+    that covers every shore against a sea covers them too.
+    """
+    return bool(group) and group in (sorted(item["id"] for item in components),
+                                     sorted(item["id"] for item in components if item["sea_ids"]))
 
 
 def _logical_coast_proposal(region, components, logical, assignments):
@@ -248,11 +279,8 @@ def _coast_locations(regions, physical, state):
         confirmed = state.get("coast_groups", {}).get(region_id, {})
         if not isinstance(confirmed, dict):
             confirmed = {}
-        # An author may deliberately join all physical shores into the ordinary
-        # unnamed fleet location. Consent belongs to these exact shore IDs;
-        # changed geography must be reviewed rather than silently reconnected.
         base_group = confirmed.get("")
-        base_confirmed = not coasts and bool(current_ids) and base_group == sorted(current_ids)
+        base_confirmed = not coasts and _one_confirmed_coast(base_group, items)
         if not coasts and base_group is not None and not base_confirmed:
             conflicts.append(_conflict("stale_single_coast_group", gettext('Den sammenslåtte kystens geometri har endret seg. Kontroller kystinndelingen på nytt før forbindelsene brukes.'), region_id=region_id))
         stale_ids = set(assignments) - current_ids
@@ -292,7 +320,9 @@ def _coast_locations(regions, physical, state):
                 component_locations.pop((region_id, item["id"]), None)
         elif (base_confirmed and not _safe_coast_group(current_ids, logical)) or any(not _safe_coast_group(ids, logical) for ids in grouped.values()):
             warnings.append(_conflict("confirmed_coast_group", gettext('Kartbyggeren har bekreftet at atskilte kystdeler deler én flåtekyst, for eksempel gjennom en kanal. Flåten kan bruke forbindelsene ved alle disse delene.'), region_id=region_id))
-        if coasts and any(len({assignments.get(key) for key in ids}) > 1 for ids in logical["groups"]):
+        if coasts and any(len({assignments.get(key) for key in ids}) > 1 for ids in physical["joined"].get(region_id, ())):
+            warnings.append(_conflict("water_coasts_can_share", gettext('Vannet inne i regionen binder sammen kyster med ulike navn. Velg regionen og trykk «Samle entydige øykyster» hvis en flåte skal kunne seile fra den ene kysten til den andre.'), region_id=region_id))
+        elif coasts and any(len({assignments.get(key) for key in ids}) > 1 for ids in logical["groups"]):
             warnings.append(_conflict("island_coasts_can_share", gettext('Øydeler med samme direkte flåtemuligheter har fått egne kystvalg. Forhåndsvis «Samle entydige øykyster» i kartmalen for å bruke én kyst. Eksisterende ID-er og låste partier endres ikke automatisk.'), region_id=region_id))
         if coasts and set(coasts) - set(used):
             conflicts.append(_conflict("unused_coast_definition", gettext('En definert flåtekyst mangler en geografisk kystdel.'), region_id=region_id, coasts=sorted(set(coasts) - set(used))))
@@ -555,7 +585,8 @@ def map_connection_context(map_data, geometry_data, *, analysis=None):
         for index, component in enumerate(physical["components"].get(region_id, ()), 1):
             component_id = component["id"]
             location = component_locations.get((region_id, component_id))
-            components.append(dict(id=component_id, path=component["path"], sea_ids=list(component["sea_ids"]),
+            components.append(dict(id=component_id, path=shown_path(component),
+                                   sea_ids=list(component["sea_ids"]), water_ids=list(component.get("water_ids", ())),
                                    length=component["line"].length, part_index=component["part_index"],
                                    ring_index=component["ring_index"],
                                    suggested_coast=proposal["assignments"].get(component_id),
@@ -569,7 +600,7 @@ def map_connection_context(map_data, geometry_data, *, analysis=None):
                             logical_coast_groups=logical["groups"], ambiguous_island_coasts=logical["ambiguous"],
                             logical_coast_proposal=proposal,
                             coast_groups=deepcopy(state.get("coast_groups", {}).get(region_id, {})),
-                            single_coast_confirmed=not region.get("coasts") and bool(components) and state.get("coast_groups", {}).get(region_id, {}).get("") == sorted(item["id"] for item in components),
+                            single_coast_confirmed=not region.get("coasts") and _one_confirmed_coast(state.get("coast_groups", {}).get(region_id, {}).get(""), physical["components"].get(region_id, ())),
                             coasts=region.get("coasts", []), coast_names=region.get("coast_names", {}), conflicts=conflicts_by_region[region_id]))
     return dict(regions=records, locations=list(locations.values()), connections=result["connections"],
                 geographic_neighbors=result["geographic_neighbors"], overrides=state["overrides"],
@@ -675,6 +706,18 @@ def coast_audit(map_rules, geometry, *, analysis=None):
         warnings.append(dict(code=code, message=message, region_ids=list(ids),
                              requires_rebuild=rebuild, requires_manual=manual, **extra))
 
+    # Shores along the water inside amphibious regions (home/inner_shores.py)
+    # were unknown before 29 December 2026. A copy locked earlier is not faulty
+    # because it lacks them: the comparison of the graphs says what is new.
+    inner = {item["id"] for items in physical["components"].values() for item in items if not item["sea_ids"]}
+
+    def only_inner_shores(conflict):
+        if conflict["code"] == "unassigned_coast_component":
+            return conflict["component_id"] in inner
+        if conflict["code"] == "separate_coasts_required":
+            return sum(not inner.issuperset(ids) for ids in logical_coast_groups(physical, conflict["region_id"])["groups"]) < 2
+        return False
+
     missing_metadata = set()
     for region in data.get("regions", []):
         region_id, name = region["id"], region.get("name") or region["id"]
@@ -690,7 +733,7 @@ def coast_audit(map_rules, geometry, *, analysis=None):
                            component["path"] in paths.get(code, "")]
                 if len(matches) == 1:
                     mapping[component["id"]] = matches[0]
-            if len(mapping) == len(components):
+            if all(component["id"] in mapping for component in components if component["id"] not in inner):
                 assignments[region_id] = mapping
             else:
                 missing_metadata.add(region_id)
@@ -698,7 +741,7 @@ def coast_audit(map_rules, geometry, *, analysis=None):
         for component in components:
             # Coordinates are map units (native pixels on image imports). This
             # is only a conservative review hint, never a topology threshold.
-            if component["line"].length <= 1.000001:
+            if component["line"].length <= 1.000001 and not component.get("water_ids"):
                 issue("very_short_coast_contact", gettext("%(name)s: en kystkontakt er bare %(length)g kartpunkt lang. Den kan være en importrest. Kontroller markeringen før kyst eller forbindelse endres.") % {"name": name, "length": component["line"].length},
                       [region_id], manual=True, component_id=component["id"], path=component["path"])
         if len(components) > 1 and len(coasts) > 1 and all(re.fullmatch(r"(?:kyst|coast)\d+", code) for code in coasts):
@@ -713,12 +756,15 @@ def coast_audit(map_rules, geometry, *, analysis=None):
             region_id = warning["region_id"]
             issue(warning["code"], region_names[region_id] + ": " + warning["message"], [region_id], manual=True,
                   component_ids=warning["component_ids"])
-    for conflict in current["connection_state"]["conflicts"]:
+    conflicts = current["connection_state"]["conflicts"]
+    outdated = {conflict["region_id"] for conflict in conflicts if only_inner_shores(conflict)}
+    for conflict in conflicts:
         ids = [conflict["region_id"]] if conflict.get("region_id") else list(dict.fromkeys(
             conflict[key].split("/", 1)[0] for key in ("from", "to") if conflict.get(key)))
         # Without a shore mapping we cannot judge any fleet edge touching that
         # province. Report the missing metadata, not dozens of false bad edges.
-        if any(region_id in missing_metadata for region_id in ids):
+        # The same goes for a province whose new shore has no coast yet.
+        if any(region_id in missing_metadata or region_id in outdated for region_id in ids):
             continue
         names = [next((region.get("name") or region_id for region in data.get("regions", []) if region["id"] == region_id), region_id)
                  for region_id in ids]
@@ -727,7 +773,7 @@ def coast_audit(map_rules, geometry, *, analysis=None):
         def edge_set(edges):
             return {_key(edge["from"], edge["to"], mode) for edge in edges for mode in edge.get("modes", [])}
         before, after = edge_set(map_rules.get("connections", [])), edge_set(current["connections"])
-        if before != after:
-            ids = sorted({location.split("/", 1)[0] for edge in before ^ after for location in edge[:2]})
+        if before != after or outdated:
+            ids = sorted({location.split("/", 1)[0] for edge in before ^ after for location in edge[:2]} | outdated)
             issue("movement_graph_needs_recompute", gettext('Lagrede forbindelser avviker fra kontrollen mot geometrien. Beregn og kontroller en ny kartversjon; låste startoppsett og partier bruker fortsatt sine opprinnelige forbindelser.'), ids, rebuild=True)
     return warnings

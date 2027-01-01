@@ -33,7 +33,7 @@
         const diameter = natural ? window.mapSymbols.pixels("sc", natural, pixelsPerUnit)
             : Math.max(12, Math.min(22, 16 * Math.sqrt(Math.max(.01, level || 1))));
         const scale = diameter / (24 * pixelsPerUnit);
-        for (const glyph of svg.querySelectorAll(".sc-star,.sc-star-halo")) {
+        for (const glyph of svg.querySelectorAll(".sc-star,.sc-star-halo,.map-sc-art")) {
             const transform = `scale(${scale})`;
             if (glyph.getAttribute("transform") !== transform) glyph.setAttribute("transform", transform);
         }

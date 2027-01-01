@@ -16,12 +16,22 @@
     const removed = new Set();
     const $ = id => document.getElementById(id);
     const status = $("setup-save-status");
+    // A home centre may belong to several countries (29 December 2026). As on
+    // the server, homes has the first one and shared_homes the others.
+    const homeNations = id => data.homes[id] ? [data.homes[id], ...(data.shared_homes?.[id] || [])] : [];
+    function setHomeNations(id, nations) {
+        const [first, ...others] = nations, shared = {...data.shared_homes};
+        if (first) data.homes[id] = first; else delete data.homes[id];
+        if (others.length) shared[id] = others; else delete shared[id];
+        if (Object.keys(shared).length) data.shared_homes = shared; else delete data.shared_homes;
+    }
+    const homeNames = id => data.nations.filter(nation => homeNations(id).includes(nation.id)).map(nation => nation.name).join(", ");
     const counts = () => {
         const result = new Map(data.nations.map(n => [n.id, {territories: 0, supply_centers: 0, homes: 0, units: 0}]));
-        ["territories", "supply_centers", "homes"].forEach(field => Object.values(data[field]).forEach(id => {
-            if (result.has(id)) result.get(id)[field]++;
-        }));
-        data.units.forEach(unit => { if (result.has(unit.nation)) result.get(unit.nation).units++; });
+        const add = (field, id) => { if (result.has(id)) result.get(id)[field]++; };
+        ["territories", "supply_centers"].forEach(field => Object.values(data[field]).forEach(id => add(field, id)));
+        Object.keys(data.homes).forEach(place => homeNations(place).forEach(id => add("homes", id)));
+        data.units.forEach(unit => add("units", unit.nation));
         return result;
     };
     const localIssues = () => {
@@ -35,8 +45,8 @@
             if (!total.supply_centers) missing.push(gettext("startsenter"));
             if (!playerChoice && !total.units) missing.push(gettext("startenhet"));
             if (missing.length) issues.push(interpolate(gettext("%(value1)s mangler %(value2)s."), {value1: (nation.name), value2: (missing.join(", "))}, true));
-            if (playerChoice && total.homes && total.supply_centers && !Object.entries(data.homes).some(([id, owner]) =>
-                owner === nation.id && data.supply_centers[id] === nation.id && ["land", "coast"].includes(regions.get(id)?.terrain))) {
+            if (playerChoice && total.homes && total.supply_centers && !Object.keys(data.homes).some(id =>
+                homeNations(id).includes(nation.id) && data.supply_centers[id] === nation.id && ["land", "coast"].includes(regions.get(id)?.terrain))) {
                 issues.push(interpolate(gettext("%(value1)s mangler et eid hjemmesenter på land eller kyst som kan brukes som startsted."), {value1: (nation.name)}, true));
             }
         });
@@ -73,7 +83,7 @@
     const MANY = 20, MEET = 3;
     function balance() {
         const homes = new Map(data.nations.map(nation => [nation.id, []]));
-        Object.entries(data.homes).forEach(([id, owner]) => homes.get(owner)?.push(id));
+        Object.keys(data.homes).forEach(id => homeNations(id).forEach(owner => homes.get(owner)?.push(id)));
         const reach = new Map(data.nations.map(nation => [nation.id, movesFrom(homes.get(nation.id))]));
         const rows = new Map(data.nations.map(nation => [nation.id, {nation, homes: homes.get(nation.id).length, near: 0, share: 0, touching: new Set()}]));
         const neutral = board.regions.filter(region => region.supply_center && !isBlocked(region) && !data.supply_centers[region.id]);
@@ -86,10 +96,9 @@
             });
             if (best < Infinity) nearest.forEach(id => { rows.get(id).share += 1 / nearest.length; });
         });
-        data.nations.forEach(nation => homes.get(nation.id).forEach(home => (neighbours.get(home) || []).forEach(other => {
-            const owner = data.homes[other];
-            if (owner && owner !== nation.id && rows.has(owner)) rows.get(nation.id).touching.add(owner);
-        })));
+        data.nations.forEach(nation => homes.get(nation.id).forEach(home => (neighbours.get(home) || []).forEach(other => homeNations(other).forEach(owner => {
+            if (owner !== nation.id && rows.has(owner)) rows.get(nation.id).touching.add(owner);
+        }))));
         const pairs = [];
         data.nations.forEach((first, index) => data.nations.slice(index + 1).forEach(second => {
             const moves = Math.min(Infinity, ...homes.get(second.id).map(id => reach.get(first.id).get(id) ?? Infinity));
@@ -174,8 +183,21 @@
         }
         data.nations.forEach(nation => { nation.color = chosen.get(nation.id)[0]; });
     }
+    function renderSharedHomes() {
+        // One line for each group of countries, with the centres they share.
+        const groups = new Map();
+        Object.keys(data.shared_homes || {}).forEach(id => {
+            const names = homeNames(id);
+            groups.set(names, [...(groups.get(names) || []), regions.get(id)?.name || id]);
+        });
+        $("setup-shared-homes").hidden = !groups.size;
+        $("setup-shared-homes-list").replaceChildren(...Array.from(groups).sort(([x], [y]) => x.localeCompare(y)).map(([names, places]) => {
+            const item = document.createElement("li"), countries = document.createElement("strong"); countries.textContent = names;
+            item.append(countries, `: ${places.sort((x, y) => x.localeCompare(y)).join(", ")}`); return item;
+        }));
+    }
     function showIssues(issues = localIssues()) {
-        renderBalance();
+        renderBalance(); renderSharedHomes();
         $("setup-issues").replaceChildren(...(issues.length ? issues : [gettext("Oppsettet er klart til å velges i partiutkastet.")]).map(text => {
             const item = document.createElement("li"); item.textContent = text; return item;
         }));
@@ -202,6 +224,12 @@
     function refreshCountrySelects() {
         [$("assignment-country"), ...form.querySelectorAll("[data-assignment]")].forEach(select => nationSelect(select));
         nationSelect($("region-unit-country"), false);
+        $("region-shared-homes-list").replaceChildren(...data.nations.map(nation => {
+            const label = document.createElement("label"), tick = document.createElement("input");
+            tick.type = "checkbox"; tick.value = nation.id;
+            tick.addEventListener("change", () => shareHome(nation.id));
+            label.append(tick, nation.name); return label;
+        }));
     }
     function renderCountryList() {
         const totals = counts();
@@ -228,9 +256,10 @@
                 const question = interpolate(gettext("Fjern %(value1)s?\n%(value2)s territorier og %(value3)s startsentre blir nøytrale.\n%(value4)s hjemmesentre mister tilordningen. %(value5)s startenheter fjernes.\nGrunnkartet endres ikke."), {value1: (nation.name), value2: (current.territories), value3: (current.supply_centers), value4: (current.homes), value5: (current.units)}, true);
                 if (!window.confirm(question)) return;
                 data.nations = data.nations.filter(item => item.id !== nation.id);
-                ["territories", "supply_centers", "homes"].forEach(field => Object.keys(data[field]).forEach(id => {
+                ["territories", "supply_centers"].forEach(field => Object.keys(data[field]).forEach(id => {
                     if (data[field][id] === nation.id) delete data[field][id];
                 }));
+                Object.keys(data.homes).forEach(id => setHomeNations(id, homeNations(id).filter(other => other !== nation.id)));
                 data.units = data.units.filter(unit => unit.nation !== nation.id); removed.add(nation.id);
                 render(); markDirty();
             });
@@ -247,22 +276,24 @@
             const owner = nations.get(data.supply_centers[marker.dataset.setupSc]);
             marker.querySelector(".sc-star").style.fill = owner ? owner.color : "white";
         });
+        const units = new Map(data.units.map(unit => [unit.region.split("/")[0], unit]));
         form.querySelectorAll("[data-setup-unit]").forEach(marker => {
-            const unit = data.units.find(item => item.region.split("/")[0] === marker.dataset.setupUnit);
-            const anchor = unitAnchors[unit?.region || marker.dataset.setupUnit];
-            if (anchor) {
-                const fleet = unit?.type === "Fleet" && !unit.region.includes("/");
-                marker.setAttribute("x", fleet ? anchor.fleet_x ?? anchor.x : anchor.x);
-                marker.setAttribute("y", fleet ? anchor.fleet_y ?? anchor.y : anchor.y);
-            }
-            marker.textContent = unit ? (unit.type === "Army" ? gettext("H") : "F") : "";
-            const coast = unit?.region.split("/")[1];
-            const description = unit ? `${unit.type === "Army" ? gettext("Hær") : gettext("Flåte")}${coast && (regions.get(marker.dataset.setupUnit)?.coasts || []).length > 1 ? " / " + coastLabel(marker.dataset.setupUnit, coast) : ""}` : gettext("Ingen enhet");
-            marker.setAttribute("aria-label", description);
-            const title = document.createElementNS("http://www.w3.org/2000/svg", "title"); title.textContent = description; marker.append(title);
-            marker.setAttribute("fill", unit ? nations.get(unit.nation).color : "#27303b");
-            marker.setAttribute("stroke", "white"); marker.setAttribute("stroke-width", ".8"); marker.style.paintOrder = "stroke";
+            const unit = units.get(marker.dataset.setupUnit);
+            marker.replaceChildren();
+            if (!unit) { marker.removeAttribute("aria-label"); return; }
+            const anchor = unitAnchors[unit.region] || {}, fleet = unit.type === "Fleet" && !unit.region.includes("/");
+            marker.setAttribute("transform", `translate(${fleet ? anchor.fleet_x ?? anchor.x : anchor.x} ${fleet ? anchor.fleet_y ?? anchor.y : anchor.y})`);
+            const coast = unit.region.split("/")[1];
+            marker.setAttribute("aria-label", `${unit.type === "Army" ? gettext("Hær") : gettext("Flåte")}${coast && (regions.get(marker.dataset.setupUnit)?.coasts || []).length > 1 ? " / " + coastLabel(marker.dataset.setupUnit, coast) : ""}`);
+            marker.append(window.mapSymbols.unit(unit.type, nations.get(unit.nation).color));
         });
+        window.mapRegionLabels.refresh();
+    }
+    function showChoice(select, value, several = "") {
+        // One country, or a note that there is more than one.
+        select.querySelector('[value="__mixed"]')?.remove();
+        if (several) { const note = new Option(several, "__mixed"); note.disabled = true; select.add(note, 0); }
+        select.value = several ? "__mixed" : value;
     }
     function renderRegionFields() {
         const region = regions.get(selected); $("setup-region-fields").hidden = !region;
@@ -271,23 +302,24 @@
         const blocked = isBlocked(region);
         const terrain = {land: "land", coast: gettext("kyst"), sea: gettext("sjø"), blocked: gettext("blokkert / utilgjengelig")}[region.terrain];
         $("setup-region-info").textContent = `${region.name} · ${terrain}${region.supply_center ? gettext(" · SC på grunnkartet") : gettext(" · uten SC")}`;
+        const sharing = homeNations(selected);
         form.querySelectorAll("[data-assignment]").forEach(select => {
             const field = select.dataset.assignment;
             if (field === "all") {
-                // One country for all three, or a note that they differ.
-                const values = assignedFields(region).map(name => data[name][selected] || "");
-                select.querySelector('[value="__mixed"]')?.remove();
-                if (values.every(value => value === values[0])) select.value = values[0];
-                else {
-                    const mixed = new Option(gettext("Ulike valg nedenfor"), "__mixed"); mixed.disabled = true;
-                    select.add(mixed, 0); select.value = "__mixed";
-                }
+                // One country for all three, or a note that they differ. It may share the home centre.
+                const country = data.territories[selected] || "";
+                const same = assignedFields(region).every(name => name === "homes" && sharing.includes(country) || (data[name][selected] || "") === country);
+                showChoice(select, country, same ? "" : gettext("Ulike valg nedenfor"));
                 select.disabled = blocked;
                 return;
             }
-            select.value = data[field][selected] || "";
+            showChoice(select, data[field][selected] || "", field === "homes" && sharing.length > 1 ? gettext("Flere land (se listen under)") : "");
             select.disabled = blocked || (field !== "territories" && !region.supply_center);
         });
+        const shared = $("region-shared-homes");
+        shared.hidden = blocked || !region.supply_center;
+        if (sharing.length > 1) shared.open = true;
+        $("region-shared-homes-list").querySelectorAll("input").forEach(tick => { tick.checked = sharing.includes(tick.value); });
         const unit = data.units.find(item => item.region.split("/")[0] === selected);
         $("region-unit-type").querySelector('[value="Army"]').disabled = blocked || region.terrain === "sea";
         $("region-unit-type").querySelector('[value="Fleet"]').disabled = blocked || region.terrain === "land";
@@ -321,25 +353,36 @@
         // Territory always; start centre and home centre only on an SC.
         return region?.supply_center ? ["territories", "supply_centers", "homes"] : ["territories"];
     }
-    function assign(field, nation) {
-        const region = regions.get(selected);
-        if (field === "all") {
-            if (!region) return;
-            if (isBlocked(region)) {
-                status.textContent = interpolate(gettext("%(value1)s er blokkert. Området kan ikke eies eller brukes som SC eller hjemmesenter."), {value1: (region.name)}, true); return;
-            }
-            for (const name of assignedFields(region)) { if (nation) data[name][selected] = nation; else delete data[name][selected]; }
-            renderCountryList(); renderMap(); renderRegionFields(); markDirty();
-            return;
-        }
+    function mayAssign(region, field) {
         if (isBlocked(region)) {
-            status.textContent = interpolate(gettext("%(value1)s er blokkert. Området kan ikke eies eller brukes som SC eller hjemmesenter."), {value1: (region.name)}, true); return;
+            status.textContent = interpolate(gettext("%(value1)s er blokkert. Området kan ikke eies eller brukes som SC eller hjemmesenter."), {value1: (region.name)}, true); return false;
         }
-        if (!region || (field !== "territories" && !region.supply_center)) {
-            status.textContent = gettext("Denne regionen har ikke SC på grunnkartet. Velg territorium eller et forsyningssenter."); return;
+        if (!region || (["supply_centers", "homes"].includes(field) && !region.supply_center)) {
+            status.textContent = gettext("Denne regionen har ikke SC på grunnkartet. Velg territorium eller et forsyningssenter."); return false;
         }
-        if (nation) data[field][selected] = nation; else delete data[field][selected];
+        return true;
+    }
+    function assign(field, nation, alone = false) {
+        const region = regions.get(selected);
+        if (!mayAssign(region, field)) return;
+        for (const name of field === "all" ? assignedFields(region) : [field]) {
+            // A click with a country that already has the home centre keeps the others that share it.
+            if (name === "homes") { if (alone || !homeNations(selected).includes(nation)) setHomeNations(selected, nation ? [nation] : []); }
+            else if (nation) data[name][selected] = nation; else delete data[name][selected];
+        }
         renderCountryList(); renderMap(); renderRegionFields(); markDirty();
+    }
+    function shareHome(nation) {
+        // The country also gets this home centre, or gives it up again.
+        const region = regions.get(selected);
+        if (!mayAssign(region, "homes")) return;
+        if (!nation) { status.textContent = gettext("Velg først landet som skal dele hjemmesenteret."); return; }
+        const before = homeNations(selected), others = before.filter(id => id !== nation);
+        setHomeNations(selected, others.length < before.length ? others : [...others, nation]);
+        renderCountryList(); renderRegionFields(); markDirty();
+        // The map does not show home centres, so say what happened.
+        status.textContent = interpolate(homeNations(selected).length ? gettext("%(region)s er nå hjemmesenter for: %(countries)s. Trykk Lagre utkast for å beholde endringen.")
+            : gettext("%(region)s er ikke hjemmesenter for noen nå. Trykk Lagre utkast for å beholde endringen."), {region: region.name, countries: homeNames(selected)}, true);
     }
     function render() { refreshCountrySelects(); renderCountryList(); renderMap(); renderRegionFields(); showIssues(); }
     $("add-country").addEventListener("click", () => {
@@ -365,14 +408,15 @@
     form.querySelectorAll("[data-setup-region]").forEach(path => {
         const click = () => {
             selectRegion(path.dataset.setupRegion);
-            const mode = $("setup-mode").value;
-            if (mode !== "inspect") assign(mode, $("assignment-country").value);
+            const mode = $("setup-mode").value, country = $("assignment-country").value;
+            if (mode === "shared_homes") shareHome(country);
+            else if (mode !== "inspect") assign(mode, country);
         };
         path.addEventListener("click", click);
         path.addEventListener("keydown", event => { if (["Enter", " "].includes(event.key)) { event.preventDefault(); click(); } });
     });
     function modeHelp() {
-        const notes = {inspect: gettext("Klikk velger én hel region, uten å endre oppsettet."), all: gettext("Klikk gir regionen til valgt land: territoriet, og på et SC også startsenteret og hjemmesenteret. Nøytral fjerner alle tre."), territories: gettext("Klikk tildeler territoriet til valgt land. Nøytral fjerner bare territorieeieren."), supply_centers: gettext("Klikk tildeler eierskap til et SC. Andre regioner endres ikke."), homes: gettext("Klikk gjør et SC til hjemmesenter for valgt land. SC-eierskapet endres ikke.")};
+        const notes = {inspect: gettext("Klikk velger én hel region, uten å endre oppsettet."), all: gettext("Klikk gir regionen til valgt land: territoriet, og på et SC også startsenteret og hjemmesenteret. Nøytral fjerner alle tre."), territories: gettext("Klikk tildeler territoriet til valgt land. Nøytral fjerner bare territorieeieren."), supply_centers: gettext("Klikk tildeler eierskap til et SC. Andre regioner endres ikke."), homes: gettext("Klikk gjør et SC til hjemmesenter for valgt land. SC-eierskapet endres ikke."), shared_homes: gettext("Klikk gjør et SC til hjemmesenter også for valgt land, sammen med landene som har det fra før. Klikk en gang til for å ta det bort. Et land kan bare bygge der når det selv eier senteret og ingen står der.")};
         $("setup-mode-help").textContent = notes[$("setup-mode").value];
     }
     $("setup-mode").addEventListener("change", modeHelp);
@@ -381,7 +425,8 @@
     $("assignment-country").addEventListener("change", event => {
         if (event.target.value && $("setup-mode").value === "inspect") { $("setup-mode").value = "all"; modeHelp(); }
     });
-    form.querySelectorAll("[data-assignment]").forEach(select => select.addEventListener("change", () => assign(select.dataset.assignment, select.value)));
+    // «Hjemmesenter for» chooses exactly one country. The list under it is for several.
+    form.querySelectorAll("[data-assignment]").forEach(select => select.addEventListener("change", () => assign(select.dataset.assignment, select.value, select.dataset.assignment === "homes")));
     $("region-unit-type").addEventListener("change", () => fillCoasts());
     $("region-unit-coast").addEventListener("change", highlightCoast);
     $("place-unit").addEventListener("click", () => {

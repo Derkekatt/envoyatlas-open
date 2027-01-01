@@ -6,6 +6,8 @@ from datetime import timedelta
 
 from django.utils import timezone
 
+from .setup_service import home_nations, homes_by_nation
+
 
 def inherited_start_configuration(board, setup):
     """Read fixed start places from the reusable setup; never edit that setup.
@@ -14,15 +16,14 @@ def inherited_start_configuration(board, setup):
     player-selected unit types can leave units empty and use their owned home
     centers instead. A named fleet coast still occupies its base province.
     """
-    settings = {}
+    settings, homes = {}, homes_by_nation(setup)
     for nation in setup.get("nations", []):
         nation_id = nation["id"]
         units = [unit for unit in setup.get("units", []) if unit.get("nation") == nation_id]
         if units:
             allowed = sorted(unit["region"].split("/")[0] for unit in units)
         else:
-            allowed = sorted(region for region, owner in setup.get("homes", {}).items()
-                             if owner == nation_id and setup.get("supply_centers", {}).get(region) == nation_id)
+            allowed = sorted(region for region in homes[nation_id] if setup.get("supply_centers", {}).get(region) == nation_id)
         settings[nation_id] = {"count": len(allowed), "allowed": allowed}
     return settings
 
@@ -359,6 +360,32 @@ def ruleset_info(rules):
                 "description": gettext('Et land kan gjøre et eid senter til ekstra byggesenter med coring i to bevegelsesfaser på rad. Hjemmesentrene beholdes.')}
     return {"key": "standard", "label": gettext('Vanlig Diplomacy'),
             "description": gettext('Offisielle regler: bygg bare i egne, ledige hjemmesentre. Et senter skifter eier når en enhet står der etter høsten.')}
+
+
+def shared_homes(party, rules):
+    """[(countries, centres)] for the rules page: the home centres that several countries have.
+
+    Empty when a country can build in every centre it owns.
+    """
+    setup, groups = party.setup_snapshot or {}, {}
+    if (rules.get("variants") or {}).get("build_anywhere") or not setup.get("shared_homes"):
+        return []
+    places = {region["id"]: region.get("name") or region["id"] for region in party.map_snapshot.get("regions", [])}
+    for region_id in setup["shared_homes"]:
+        sharing = home_nations(setup, region_id)
+        names = ", ".join(nation["name"] for nation in setup["nations"] if nation["id"] in sharing)
+        groups.setdefault(names, []).append(places.get(region_id, region_id))
+    return [(names, ", ".join(sorted(centres, key=str.casefold))) for names, centres in sorted(groups.items())]
+
+
+def shared_homes_text(party, rules, *, separator=" · ", room=400):
+    """The same as plain text, «Suez, Cairo (Red, Blue)». Discord has little room, so a long list ends with «…»."""
+    groups = [f"{centres} ({countries})" for countries, centres in shared_homes(party, rules)]
+    text = separator.join(groups)
+    while len(text) > room and len(groups) > 1:
+        groups.pop()
+        text = separator.join([*groups, "…"])
+    return text if len(text) <= room else text[:room - 1] + "…"
 
 
 FOG_LABELS = {

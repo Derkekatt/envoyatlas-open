@@ -1,8 +1,8 @@
 """Read-only completion checks, using the editor's existing movement graph.
 
-This module never imports a source image, rewrites geometry, changes terrain,
-or requires a starting setup. The caller decides whether to save the prepared
-graph and an immutable approved map version.
+This module never imports a source image, rewrites geometry, changes the
+author's terrain choices, or requires a starting setup. The caller decides
+whether to save the prepared graph and an immutable approved map version.
 """
 from django.utils.translation import gettext, gettext_lazy
 from copy import deepcopy
@@ -13,7 +13,7 @@ import math
 from shapely.errors import GEOSException
 from shapely.strtree import STRtree
 
-from .connections import _analysis as physical_graph, logical_coast_groups, recompute_connections
+from .connections import _analysis as physical_graph, logical_coast_groups, recompute_connections, shown_path
 from .geometry_repair import playable_shape, shape_to_polygons
 from .godip_export import ID_PATTERN, export_map
 from .image_import import polygons_to_svg_path
@@ -251,12 +251,15 @@ def validation_report(map_data, geometry_data, *, analysis=None):
         return {"valid": False, "errors": [_issue("invalid_map_data", (gettext('Kartdata kan ikke kontrolleres: %(error)s') % {'error': error}))], "warnings": [], "regions": []}
 
 
-def _referenced_coastal_regions(data):
-    """Existing authored/manual nodes may encode a user's coast intent."""
+def _referenced_coastal_regions(data, *, computed=True):
+    """Existing authored/manual nodes may encode a user's coast intent.
+
+    Without ``computed``, the connections the program made itself do not count.
+    """
     state = data.get("connection_state", {})
     result = set()
     for edge in [*data.get("connections", []), *state.get("authored_connections", []), *state.get("overrides", [])]:
-        if not isinstance(edge, dict):
+        if not isinstance(edge, dict) or not computed and edge.get("geometry_generated"):
             continue
         for key in ("from", "to"):
             value = edge.get(key)
@@ -291,44 +294,87 @@ def coast_preparation_signature(map_data, geometry_data):
         "overrides": state.get("overrides", []),
         "references": sorted(_referenced_coastal_regions(map_data)),
     }
+    from .inner_shores import region_properties, saved_water
+    water = saved_water((region.get("id") for region in value["regions"]), region_properties(geometry_data, None))
+    if water:
+        # Only then, so every other map stays as prepared as it was before 29 December 2026.
+        value["water"] = water
     return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def _follow_named_coast(state, region_id, code):
+    """A plain fleet coast got a code: the author's corrections of its fleet connections go along."""
+    for override in state.get("overrides", []):
+        if isinstance(override, dict) and override.get("mode") == "fleet":
+            for end in ("from", "to"):
+                if override.get(end) == region_id:
+                    override[end] = region_id + "/" + code
 
 
 def prepare_coasts(map_data, geometry_data, *, analysis=None):
     """Prepare safe coast definitions on a copy, without full map validation.
 
-Physical island shores share a game coast when their direct fleet destinations
-are already available at exactly one main coast. Genuine mainland splits stay
-distinct. Ambiguous island membership requires an author decision. Existing
-coast IDs and assignments are never guessed away or renamed. A coast whose
-shore part got a new ID after a border or terrain change is re-attached to
-that part when the answer is clear (home/coast_repair.py).
-"""
-    result, proposals = deepcopy(map_data), []
+    Physical island shores share a game coast when their direct fleet destinations
+    are already available at exactly one main coast. Genuine mainland splits stay
+    distinct. Ambiguous island membership requires an author decision. Existing
+    coast IDs and assignments are never guessed away or renamed. A coast whose
+    shore part got a new ID after a border or terrain change is re-attached to
+    that part when the answer is clear (home/coast_repair.py).
+
+    The water inside an amphibious region counts as sea here, also on maps made
+    before 29 December 2026 (home/inner_shores.py). Land that meets it is coast,
+    and two coasts that step 4 made itself are one when the water joins them.
+
+    ``coast_proposals`` describes the coasts for step 6. ``changes`` is what the
+    author should be told: something in the map as it was is now different.
+    """
+    result, proposals, changes = deepcopy(map_data), [], []
     analysis = analysis if analysis is not None else geometry_analysis(geometry_data)
-    physical = physical_graph(result, geometry_data, analysis)
+    from .inner_shores import region_properties
+    from .terrain import refresh_water_coasts
+    for region in refresh_water_coasts(result, geometry_data, analysis=analysis):
+        changes.append({"region_id": region["id"], "message": gettext('%(name)s: regionen møter vannet i en amfibisk region og er nå kyst.') % {"name": region.get("name") or region["id"]}})
+    physical, properties = physical_graph(result, geometry_data, analysis), region_properties(geometry_data, analysis)
     referenced = _referenced_coastal_regions(result)
     state = result.setdefault("connection_state", {})
     assignments = state.setdefault("coast_assignments", {})
-    from .coast_repair import repair_stale_coasts
-    for repair in repair_stale_coasts(result, geometry_data, analysis=analysis):
-        components = sorted(physical["components"].get(repair["region_id"], ()), key=lambda component: component["id"])
-        proposals.append({"region_id": repair["region_id"], "region_ids": [repair["region_id"]], "name": repair["name"],
-                          "coasts": repair["coasts"], "assignments": repair["assignments"], "message": repair["message"],
-                          "components": [{"id": item["id"], "path": item["path"], "sea_ids": list(item["sea_ids"]),
-                                          "coast": repair["assignments"].get(item["id"])} for item in components]})
+
+    def propose(region, message, *, changed=False):
+        region_id, mapping = region["id"], assignments.get(region["id"]) or {}
+        if changed:
+            changes.append({"region_id": region_id, "message": message})
+        components = sorted(physical["components"].get(region_id, ()), key=lambda component: component["id"])
+        proposals.append({"region_id": region_id, "region_ids": [region_id], "name": region.get("name") or region_id,
+                          "coasts": list(region.get("coasts", [])), "assignments": dict(mapping), "message": message,
+                          "components": [{"id": item["id"], "path": shown_path(item), "sea_ids": list(item["sea_ids"]),
+                                          "water_ids": list(item.get("water_ids", ())), "coast": mapping.get(item["id"])}
+                                         for item in components]})
+
+    from .coast_repair import add_inner_coasts, join_coasts_by_water, repair_stale_coasts
+    repaired = {repair["region_id"]: repair["message"] for repair in repair_stale_coasts(result, geometry_data, analysis=analysis)}
+    chosen = _referenced_coastal_regions(result, computed=False)
     for region in result.get("regions", []):
         region_id = region["id"]
+        if region_id in repaired:
+            propose(region, repaired[region_id], changed=True)
         # A manually combined, unnamed coast must not be split again on the
         # next visit to step four. Drift is reported by the connection check.
         if "" in state.get("coast_groups", {}).get(region_id, {}):
             continue
-        components = sorted(physical["components"].get(region_id, ()), key=lambda component: component["id"])
-        coasts = region.get("coasts", [])
-        existing = assignments.get(region_id, {})
-        logical = logical_coast_groups(physical, region_id)
-        if region.get("terrain") != "coast" or existing:
+        components = physical["components"].get(region_id, ())
+        name, coasts = region.get("name") or region_id, region.get("coasts", [])
+        if region.get("terrain") != "coast":
             continue
+        if assignments.get(region_id):
+            placed = properties.get(region_id) or {}
+            own_choice = (region_id in chosen or region.get("coast_names") or placed.get("coast_positions")
+                          or placed.get("coast_label_styles"))
+            if region_id in physical["joined"] and not own_choice and join_coasts_by_water(region, state, physical):
+                propose(region, gettext('%(name)s: vannet inne i regionen binder sammen kyster til én flåtekyst.') % {"name": name}, changed=True)
+            if any(not item["sea_ids"] for item in components) and add_inner_coasts(region, state, physical, used=coasts):
+                propose(region, gettext('%(value1)s: %(value2)s spillmessige flåtekyster med entydig geometritilordning.') % {'value1': name, 'value2': len(region["coasts"])}, changed=True)
+            continue
+        logical = logical_coast_groups(physical, region_id)
         if logical["ambiguous"]:
             continue
         if len(logical["groups"]) > 1 and not coasts and region_id not in referenced:
@@ -336,6 +382,10 @@ that part when the answer is clear (home/coast_repair.py).
             mapping = {component_id: code for ids, code in zip(logical["groups"], coasts) for component_id in ids}
             region["coasts"] = coasts
             assignments[region_id] = mapping
+            against_sea = {mapping[item["id"]] for item in components if item["sea_ids"]}
+            if len(against_sea) == 1:
+                # Until now this was the region's only coast, and it had no code.
+                _follow_named_coast(state, region_id, *against_sea)
         elif len(logical["groups"]) == 1 and isinstance(coasts, list) and len(coasts) == 1:
             mapping = {component["id"]: coasts[0] for component in components}
             assignments[region_id] = mapping
@@ -343,12 +393,14 @@ that part when the answer is clear (home/coast_repair.py).
             mapping = {}
         else:
             continue
-        proposals.append({"region_id": region_id, "region_ids": [region_id], "name": region.get("name") or region_id,
-                          "coasts": list(coasts), "assignments": dict(mapping),
-                          "components": [{"id": item["id"], "path": item["path"], "sea_ids": list(item["sea_ids"]), "coast": mapping.get(item["id"])} for item in components],
-                          "message": ((gettext('%(value1)s: øydelene deler én flåtekyst uten ekstra kystvalg; ingen nye direkte flåtemål opprettes.') % {'value1': region.get('name') or region_id})
-                                      if not coasts else (gettext('%(value1)s: %(value2)s spillmessige flåtekyster med entydig geometritilordning.') % {'value1': region.get('name') or region_id, 'value2': len(coasts)}))})
-    return {"map_data": result, "coast_proposals": proposals}
+        if coasts:
+            propose(region, gettext('%(value1)s: %(value2)s spillmessige flåtekyster med entydig geometritilordning.') % {'value1': name, 'value2': len(coasts)},
+                    changed=len(coasts) > 1 and any(not item["sea_ids"] for item in components))
+        elif region_id in physical["joined"]:
+            propose(region, gettext('%(name)s: vannet inne i regionen binder sammen kyster til én flåtekyst.') % {"name": name})
+        else:
+            propose(region, gettext('%(value1)s: øydelene deler én flåtekyst uten ekstra kystvalg; ingen nye direkte flåtemål opprettes.') % {'value1': name})
+    return {"map_data": result, "coast_proposals": proposals, "changes": changes}
 
 
 def prepare_completion(map_data, geometry_data, *, analysis=None):

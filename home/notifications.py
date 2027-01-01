@@ -20,6 +20,7 @@ from django.urls import reverse
 from django.utils import timezone, translation
 from django.utils.translation import gettext, gettext_lazy
 
+from .local_time import instant, norwegian_with_offset
 from .notification_models import Notification, NotificationMarker, NotificationSettings, PushSubscription
 
 logger = logging.getLogger(__name__)
@@ -220,13 +221,6 @@ def _absolute(path):
     return settings.ACCOUNT_SITE_URL.rstrip("/") + path
 
 
-def _deadline(party):
-    if not party.phase_deadline:
-        return ""
-    local = timezone.localtime(party.phase_deadline)
-    return gettext('%(time)s (norsk tid)') % {"time": local.strftime("%d.%m.%Y %H:%M")}
-
-
 def _sender(user_id, party=None):
     from django.contrib.auth import get_user_model
     from .profiles import public_profile
@@ -234,24 +228,27 @@ def _sender(user_id, party=None):
     return public_profile(user, party=party)["display_name"] if user else gettext('En spiller')
 
 
-def render(notification):
-    """Title, text and address, in the language of the person who gets it."""
+def render(notification, written=norwegian_with_offset):
+    """Title, text and address, in the language of the person who gets it.
+
+    ``written`` says how the deadline is written: Discord has its own way."""
     from .play_screen import phase_label
     party = notification.party
     name = party.name if party else ""
     phase = phase_label((party.position_data or {}).get("phase")) if party else ""
+    deadline = written(party.phase_deadline) if party and party.phase_deadline else ""
     kind = notification.kind
     if kind == "game_start":
         return (gettext('«%(name)s» har startet') % {"name": name},
-                gettext('Første fase: %(phase)s. Frist: %(deadline)s.') % {"phase": phase, "deadline": _deadline(party)},
+                gettext('Første fase: %(phase)s. Frist: %(deadline)s.') % {"phase": phase, "deadline": deadline},
                 reverse("party_play", args=[party.pk]))
     if kind == "new_phase":
         return (gettext('Ny fase i «%(name)s»') % {"name": name},
-                gettext('%(phase)s. Frist: %(deadline)s.') % {"phase": phase, "deadline": _deadline(party)},
+                gettext('%(phase)s. Frist: %(deadline)s.') % {"phase": phase, "deadline": deadline},
                 reverse("party_play", args=[party.pk]))
     if kind == "deadline":
         return (gettext('Fristen nærmer seg i «%(name)s»') % {"name": name},
-                gettext('Du har ikke levert alle ordre for %(phase)s. Frist: %(deadline)s.') % {"phase": phase, "deadline": _deadline(party)},
+                gettext('Du har ikke levert alle ordre for %(phase)s. Frist: %(deadline)s.') % {"phase": phase, "deadline": deadline},
                 reverse("party_play", args=[party.pk]))
     if kind == "battles":
         return (gettext('Slagene i «%(name)s» venter på deg') % {"name": name},
@@ -272,6 +269,15 @@ def render(notification):
         return (gettext('Ny venneforespørsel'), gettext('%(sender)s vil bli venn med deg.') % {"sender": sender}, reverse("friends"))
     return (gettext('Varsler fra EnvoyAtlas virker'), gettext('Dette er en prøve. Du får varsler på denne enheten.'),
             reverse("account_notifications"))
+
+
+def _own_time(notification, text, language):
+    """What a device needs to show the deadline in its own time (service_worker.js)."""
+    party = notification.party
+    written = norwegian_with_offset(party.phase_deadline) if party and party.phase_deadline else ""
+    if not written or written not in text:
+        return {}
+    return {"language": language, "deadline": {"text": written, "at": instant(party.phase_deadline), "label": gettext('(din tid)')}}
 
 
 # Sending ---------------------------------------------------------------------
@@ -384,8 +390,10 @@ def deliver(now, *, limit=25, budget_seconds=20):
             continue
         wanted = choices_for(user).get(notification.kind, {"email": False, "push": True, "discord": False})
         row = NotificationSettings.objects.filter(user=user).first()
-        with translation.override(row.language if row else "nb"):
+        language = row.language if row else "nb"
+        with translation.override(language):
             title, text, path = render(notification)
+            own_time = _own_time(notification, text, language)
             footer = gettext('Endre varslene dine: %(url)s') % {"url": _absolute(reverse("account_notifications"))}
             email_status = (send_email(user, title, f"{text}\n\n{_absolute(path)}\n\n{footer}\n")
                             if wanted["email"] and _email_allowed(user) else "off")
@@ -401,7 +409,7 @@ def deliver(now, *, limit=25, budget_seconds=20):
         if waited:
             Notification.objects.filter(pk=notification.pk).update(email_status=email_status, **later)
             continue
-        push_status = (send_push(user, {"title": title, "body": text, "url": path, "tag": notification.kind}, now=now)
+        push_status = (send_push(user, {"title": title, "body": text, "url": path, "tag": notification.kind, **own_time}, now=now)
                        if wanted["push"] or notification.kind == "test" else "off")
         discord_status = "off"
         if notification.kind != "test":

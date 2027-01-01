@@ -63,7 +63,7 @@ html[data-theme="dark"] #play-map .play-fog-region { fill: #141a22; fill-opacity
 #play-map .play-selection { stroke: #8a2152; stroke-width: 3; fill: #d75d9a; fill-opacity: .12; pointer-events: none; vector-effect: non-scaling-stroke; }
 #play-map .play-target-mark { stroke: #067853; stroke-width: 2.5; fill: #78e5aa; fill-opacity: .2; pointer-events: none; stroke-dasharray: 6 3; vector-effect: non-scaling-stroke; }
 #play-map .play-unit { cursor: pointer; outline: none; }
-#play-map .play-unit:focus-visible .play-unit-outline { stroke: #d32988; stroke-width: 3; }
+#play-map .play-unit:focus-visible .map-unit-body { stroke: #d32988; stroke-width: 3; }
 #play-map .play-unit.is-selected .play-unit-halo { stroke: #be2b74; stroke-width: 3; }
 #play-map .play-unit.is-dislodged .play-unit-halo { stroke: #b12c29; stroke-width: 2.5; stroke-dasharray: 3 2; }
 #play-map .play-unit-halo { fill: transparent; stroke: transparent; stroke-width: 2; }
@@ -71,8 +71,7 @@ html[data-theme="dark"] #play-map .play-fog-region { fill: #141a22; fill-opacity
 #play-map .play-unit.is-supported .play-unit-halo { stroke: #245d9b; stroke-width: 2.8; stroke-dasharray: none; }
 #play-map .play-target-mark.is-hold-option { stroke: #245d9b; fill: #8fc1f2; fill-opacity: .24; }
 #play-map .play-unit.play-origin-ghost { opacity: .3; }
-#play-map .play-unit.play-origin-ghost .play-unit-outline { stroke-dasharray: 2 2; }
-#play-map .play-unit-symbol { stroke: #172d2b; stroke-width: 1.1; stroke-linejoin: round; }
+#play-map .play-unit.play-origin-ghost .map-unit-body { stroke-dasharray: 2 2; }
 #play-map .play-unit-caption { font: 700 8px system-ui, sans-serif; fill: #122721; stroke: #fff; paint-order: stroke; stroke-width: 2; text-anchor: middle; pointer-events: none; }
 #play-map .play-region-name { font-family: system-ui, sans-serif; font-weight: 550; text-anchor: middle; fill: #203b34; stroke: #fff; stroke-opacity: .88; stroke-width: .2em; paint-order: stroke; pointer-events: none; }
 #play-map .play-order { pointer-events: none; }
@@ -127,6 +126,7 @@ html[data-theme="dark"] #play-map .play-fog-region { fill: #141a22; fill-opacity
 .play-map-hint-actions button { font: inherit; font-size: .82rem; font-weight: 600; padding: .32rem .7rem; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface-2); color: var(--ink); cursor: pointer; }
 .play-map-hint-actions button.is-primary { background: var(--accent-strong); border-color: var(--accent-strong); color: #ffffff; }
 .play-map-hint-actions button:hover { border-color: var(--ink); }
+.play-legend-unit { width: 18px; height: 18px; margin-right: .2rem; vertical-align: -5px; }
 .play-legend-sc { width: 12px; height: 12px; margin-right: .2rem; vertical-align: -1px; overflow: visible; }
 .play-guide-controls { display: flex; gap: .4rem; flex-wrap: wrap; }
 .play-result-review { padding: .9rem 1rem; margin-bottom: 1rem; background: var(--notice-soft); border: 1px solid var(--notice-line); border-radius: 10px; }

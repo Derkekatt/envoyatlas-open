@@ -4,8 +4,9 @@ The tests of home/export_diplomacygm.py read the files with a small reading of
 our own. If the bot changes its format, that reading is out of date and the
 tests still pass. This script lets the bot's own code do the work: it reads the
 maps, compares them with the ones here, judges every possible order, plays whole
-years with typed orders and draws the maps. Nothing goes to Discord, and no
-token is needed.
+years with typed orders and draws the maps. Every winter all the players try to
+build in all the centres, before and after the game master has written the lines
+for shared home centres. Nothing goes to Discord, and no token is needed.
 
 The bot belongs in a temporary folder of its own, never in the project. Its
 licence is the GPL, so none of its code may be copied into ours.
@@ -19,10 +20,13 @@ It takes the boards of the tests, the example map, some random maps and the map
 packages you name after that. With --pictures it also makes the pictures people
 see on Discord, if Inkscape is installed. They are written to <folder>/bot/try.
 """
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
+from copy import deepcopy
 from pathlib import Path
 import argparse
 import asyncio
+import itertools
 import json
 import logging
 import os
@@ -54,8 +58,14 @@ def sources(packages, count):
     from unittest import SkipTest
     from home import test_export_diplomacygm_20261228 as tests
     from home.map_package import read_package
+    from home.setup_service import set_homes
     try:
-        yield "Europe", tests.EUROPE["map_snapshot"], tests.EUROPE["setup_snapshot"], tests.EUROPE["geometry_snapshot"]
+        rules, setup, geometry = (tests.EUROPE[f"{part}_snapshot"] for part in ("map", "setup", "geometry"))
+        yield "Europe", rules, setup, geometry
+        # Up to three home countries for every centre, whoever has it at the start.
+        dice, shared, countries = random.Random(4), deepcopy(setup), [nation["id"] for nation in setup["nations"]]
+        set_homes(shared, {region["id"]: dice.sample(countries, dice.randint(0, 3)) for region in rules["regions"] if region.get("supply_center")})
+        yield "Europe with shared homes", rules, shared, geometry
     except SkipTest:
         print("The Europe board is not in this copy.")
     for title, make in tests.SPECIAL.items():
@@ -97,7 +107,7 @@ def export(bot, name, rules, setup, geometry):
         "regions": {row["name"]: {"code": row["code"], "sea": row["sea"], "centre": row["centre"], "coasts": sorted(row["coasts"].values()),
                                   "owner": nations.get(row["owner"]), "home": nations.get(row["home"])} for row in board.regions},
         "units": [[rows[unit["region"]]["name"], unit["coast"], nations[unit["nation"]], unit["type"]] for unit in board.units],
-        "commands": board.commands, "victory": board.victory, "nations": list(nations.values())}, ensure_ascii=False), encoding="utf-8")
+        "commands": board.commands, "shared": board.shared, "victory": board.victory, "nations": list(nations.values())}, ensure_ascii=False), encoding="utf-8")
     return board.folder
 
 
@@ -107,7 +117,7 @@ class Trial:
     """One map in the hands of the bot's own code."""
 
     def __init__(self, bot, folder):
-        self.folder, self.problems = folder, []
+        self.folder, self.problems, self.count = folder, [], Counter()
         self.want = json.loads((bot / "variants" / folder / "expected.json").read_text(encoding="utf-8"))
         self.regions = self.want["regions"]
         os.chdir(bot)
@@ -249,6 +259,35 @@ class Trial:
                 lines += [f"disband {typed(unit.province)}" for unit in sorted(power.units, key=lambda unit: unit.province.name)[:max(0, -spare)]]
         return lines
 
+    def builders(self, board):
+        """{(country, centre)}: the builds the bot accepts from the players themselves."""
+        from DiploGM.parse_order import parse_order
+        found, asked = set(), deepcopy(board)
+        for power, (name, region) in itertools.product(asked.players, self.regions.items()):
+            if region["centre"]:
+                if "Unable to validate" not in "".join(parse_order(f".order\nbuild A {name}", power, asked)["messages"]):
+                    found.add((power.name, name))
+                power.build_orders.clear()
+                self.count["builds tried"] += 1
+        return found
+
+    def winter(self, board):
+        """The game master writes the line for every shared home centre with a new owner, as the READ ME says."""
+        from DiploGM.parse_edit_state import _parse_command
+        owned = {(province.owner.name, province.name) for province in board.provinces if province.has_supply_center and province.owner}
+        if wrong := self.builders(board) - owned:
+            self.problems.append(f"{board.turn}: before the line of the game master, these can build in a centre they do not own: {sorted(wrong)}")
+        for centre, lines in self.want["shared"].items():
+            province = board.get_province(centre)
+            sharing = province.owner is not None and province.owner.name in lines
+            if sharing:
+                self.count["new owners in shared centres"] += province.core_data.core is not province.owner
+                _parse_command(lines[province.owner.name], board)
+            self.count[f"shared centres {'where the owner can build' if sharing and not province.unit else 'that are occupied' if sharing else 'nobody can use'}"] += 1
+        homes = {name: self.want["shared"].get(name, [region["home"]]) for name, region in self.regions.items()}
+        self.same(f"{board.turn}, builds", self.builders(board), {
+            (power, name) for power, name in owned if power in homes[name] and board.get_province(name).unit is None})
+
     def play(self, years, seed):
         """Whole years: typed orders, the bot's own map of them, and its own decisions."""
         from DiploGM.adjudicator.make_adjudicator import make_adjudicator
@@ -256,6 +295,8 @@ class Trial:
         from DiploGM.parse_order import parse_order
         board, dice, written, pictures = self.board(), random.Random(seed), 0, {"start": Mapper(self.board()).draw_current_map()[0]}
         for _ in range(years * 5):
+            if not (board.turn.is_moves() or board.turn.is_retreats()):
+                self.winter(board)
             lines = self.orders(board, dice)
             if lines:
                 text = "\n".join(parse_order(".order\n" + "\n".join(lines), None, board)["messages"])
@@ -283,7 +324,11 @@ def read(bot, folder, years, pictures):
     written, drawn = trial.play(years, seed=1)
     if pictures:
         trial.draw(drawn)
-    print(f"{'DIFFERENT' if trial.problems else 'the same '}  {folder}: {len(trial.regions)} regions, {judged} moves judged, {written} orders in {years} years")
+    # More games where countries share home centres, so the centres change hands in many ways. A small map is quick to play on.
+    more = 0 if not trial.want["shared"] else 24 if len(trial.regions) < 20 else 3
+    written += sum(trial.play(years, 2 + game)[0] for game in range(more))
+    print(f"{'DIFFERENT' if trial.problems else 'the same '}  {folder}: {len(trial.regions)} regions, {judged} moves judged, {written} orders, "
+          + ", ".join(f"{number} {what}" for what, number in sorted(trial.count.items())))
     for problem in trial.problems[:12]:
         print(f"    {problem}")
     return bool(trial.problems)

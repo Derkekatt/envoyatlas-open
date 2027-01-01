@@ -44,9 +44,9 @@ class TestGameDisplayTests(TestCase):
             with self.subTest(region=region_id):
                 self.assertEqual(regions[region_id]["fill"], color)
                 self.assertEqual(regions[region_id]["sc_color"], color)
-                self.assertEqual(regions[region_id]["unit_label"], "H")
+                self.assertEqual(regions[region_id]["unit_type"], "Army")
                 self.assertEqual(regions[region_id]["unit_color"], color)
-        self.assertEqual(regions["r2"]["unit_label"], "")
+        self.assertEqual(regions["r2"]["unit_type"], "")
         self.assertEqual(regions["r2"]["sc_color"], "#fff")
         self.party.refresh_from_db()
         self.assertFalse(self.party.position_data)
@@ -65,7 +65,7 @@ class TestGameDisplayTests(TestCase):
                 response = self.client.get(self.url)
                 self.assertEqual(response.status_code, 200)
                 for region in response.context["preview"]["regions"]:
-                    self.assertEqual(region["unit_label"], "")
+                    self.assertEqual(region["unit_type"], "")
                     self.assertEqual(region["sc_color"], "#fff")
                     self.assertEqual(region["fill"], TERRAIN_FILLS["land"])
         self.assertTrue(self.party.setup_snapshot["units"])
@@ -83,8 +83,8 @@ class TestGameDisplayTests(TestCase):
         regions = {region["id"]: region for region in response.context["preview"]["regions"]}
         self.assertEqual(regions["r0"]["fill"], "#276db8")
         self.assertEqual(regions["r0"]["sc_color"], "#276db8")
-        self.assertEqual(regions["r0"]["unit_label"], "")
-        self.assertEqual(regions["r1"]["unit_label"], "")
-        self.assertEqual(regions["r2"]["unit_label"], "H")
+        self.assertEqual(regions["r0"]["unit_type"], "")
+        self.assertEqual(regions["r1"]["unit_type"], "")
+        self.assertEqual(regions["r2"]["unit_type"], "Army")
         self.assertEqual(regions["r2"]["unit_color"], "#276db8")
         self.assert_sources_unchanged()

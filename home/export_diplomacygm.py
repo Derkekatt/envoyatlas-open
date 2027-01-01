@@ -24,6 +24,11 @@ How our maps are made to fit what the bot does with them:
 - A starting unit belongs to the owner of its region. A unit at sea, or in a
   region that someone else owns, therefore cannot be in the files.
   ``commands`` holds the lines a game master writes to add it.
+- A supply centre has one home country at a time, and only that country can
+  build there while it also owns the centre. When a home centre is shared,
+  ``shared`` holds the line that gives it to each of the countries. The game
+  master writes the line of the new owner. If that is forgotten, nobody can
+  build there, so a country never builds in a centre that another one holds.
 """
 from dataclasses import dataclass, field
 import itertools
@@ -42,6 +47,7 @@ from django.utils.translation import gettext
 
 from .export_shared import (DIRECTIONS, centre_point, coast_letters, inner_water, map_links, one_line, plain_letters, polygons, region_codes,
                             region_shapes, short_number, shown_names, start_units, zip_bytes)
+from .setup_service import home_nations
 
 BOT_URL = "https://github.com/Imperial-Diplomacy/DiplomacyGM"
 UNIT = 30               # the width of a unit in the picture, when the size of the map allows it
@@ -75,6 +81,7 @@ class BotMap:
     fleet: set          # frozenset({(region id, coast), (region id, coast)}), where the coast is "nc" … or None
     units: list         # {"region", "coast", "nation", "type"}
     commands: list      # what a game master writes to add the other units
+    shared: dict        # {name of a shared home centre: {country: what a game master writes when that country owns it}}
     victory: int
     notes: list = field(default_factory=list)   # what differs from the map here, in the reader's language
 
@@ -89,6 +96,11 @@ def typed_name(text):
     text = re.sub(r" ([neswc]+c)$", r"-\1", text, flags=re.IGNORECASE)
     text = re.sub(r"^([af]) (?=.)", r"\1-", re.sub(r" ([af])(?= |$)", r"-\1", text, flags=re.IGNORECASE), flags=re.IGNORECASE)
     return f"Region-{text}" if text.lower() in ("a", "f") else text
+
+
+def _one_word(name):
+    """A name in the bot's commands, where a space begins the next word."""
+    return name.replace(" ", "_")
 
 
 def region_key(name):
@@ -182,18 +194,23 @@ def bot_map(name, rules, setup, layout):
         region_id, _, coast = end.partition("/")
         return region_id, coasts.get(region_id, {}).get(coast)
 
-    centres, homes = setup.get("supply_centers", {}), setup.get("homes", {})
+    centres = setup.get("supply_centers", {})
     territories = setup.get("territories", {})
-    rows, open_centres = {}, []
+    rows, open_centres, shared = {}, [], {}
     for region_id, region in regions.items():
         centre, sea = bool(region.get("supply_center")), region["terrain"] == "sea"
         ground = territories.get(region_id) or territories.get(areas.get(region_id))
         owner = centres.get(region_id) if centre else None if sea else ground
         if centre and ground in nations and owner not in nations and not sea:
             open_centres.append(region_id)
+        # The bot has one home country for each centre: the owner, if the centre is shared.
+        homes = [nation for nation in home_nations(setup, region_id) if centre and nation in nations]
+        home = owner if owner in homes else homes[0] if homes else None
+        if len(homes) > 1:
+            shared[region_id] = [nation for nation in nations if nation in homes]
         rows[region_id] = {"id": region_id, "label": labels[region_id], "name": names[region_id], "code": codes[region_id],
                            "sea": sea, "centre": centre, "owner": owner if owner in nations else None,
-                           "home": homes.get(region_id) if centre and homes.get(region_id) in nations else None,
+                           "home": home,
                            "coasts": coasts.get(region_id, {})}
 
     units, commands, waiting = [], [], []
@@ -208,13 +225,15 @@ def bot_map(name, rules, setup, layout):
             units.append({"region": region_id, "coast": coast, "nation": unit["nation"], "type": unit["type"]})
         else:
             waiting.append(region_id)
-            commands.append(f'create_unit {"F" if fleet else "A"} {nations[unit["nation"]].replace(" ", "_")} '
-                            f'{names[region_id].replace(" ", "_")}{f" {coast}" if coast else ""}')
+            commands.append(f'create_unit {"F" if fleet else "A"} {_one_word(nations[unit["nation"]])} '
+                            f'{_one_word(names[region_id])}{f" {coast}" if coast else ""}')
 
     colours = _colours(setup["nations"])
     board = BotMap(
         name=one_line(name), folder=folder_name(name), regions=list(rows.values()), army=army,
         fleet={frozenset(map(place, ends)) for ends in sailing}, units=units, commands=commands,
+        shared={names[region_id]: {nations[nation]: f"set_core {_one_word(names[region_id])} {_one_word(nations[nation])}" for nation in homes}
+                for region_id, homes in shared.items()},
         victory=sum(row["centre"] for row in rows.values()) // 2 + 1,
         nations=[{"id": nation["id"], "label": one_line(nation["name"]), "name": nations[nation["id"]], "color": colours[nation["id"]],
                   "centres": sum(row["centre"] and row["owner"] == nation["id"] for row in rows.values())} for nation in setup["nations"]])
@@ -225,6 +244,8 @@ def bot_map(name, rules, setup, layout):
              [labels[region_id] for region_id in waiting]),
             (gettext("Disse områdene er nøytrale på kartet i boten, fordi den som eier et område der, også eier forsyningssenteret: %(names)s."),
              [labels[region_id] for region_id in open_centres]),
+            (gettext("Disse hjemmesentrene deles av flere land, men boten har bare plass til ett hjemland om gangen for hvert senter: %(names)s. Den som leder partiet, bytter hjemland med en kommando når senteret får ny eier. Blir det glemt, kan ingen bygge der."),
+             [f'{centre} ({", ".join(lines)})' for centre, lines in board.shared.items()]),
             (gettext("Spillerne skriver navnene på områdene selv, og boten godtar ikke alle tegn. Disse navnene er derfor endret: %(names)s."),
              [f'{row["label"] or "–"} → {row["name"]}' for row in [*rows.values(), *board.nations] if row["label"] != row["name"]])):
         if found:
@@ -696,6 +717,8 @@ def steps(board):
     if board.commands:
         result.append(gettext("Skriv .edit i «admin-chat», og lim inn linjene under ENHETER SOM MÅ SETTES UT i LES MEG.txt i samme melding. Gjør det før det første trekket."))
     result.append(gettext("Skriv .assign_powers @spiller @land i «admin-chat», én linje for hver spiller. Da får spillerne rollen til landet sitt og kanalen der de skriver ordrene."))
+    if board.shared:
+        result.append(gettext("Hver gang en vinter begynner: Har et delt hjemmesenter fått ny eier, skriver du .edit i «admin-chat» og limer inn linjen for den nye eieren i samme melding. Linjene står under DELTE HJEMMESENTRE i LES MEG.txt. Gjør det før spillerne skriver byggeordrene."))
     return result
 
 
@@ -714,6 +737,10 @@ def _read_me(board, creator):
     lines += ["", gettext("SLIK GJØR DU"), ""] + [f"{index}. {step}" for index, step in enumerate(steps(board), 1)] + ["", BOT_URL, ""]
     if board.commands:
         lines += [gettext("ENHETER SOM MÅ SETTES UT"), "", ".edit", *board.commands, ""]
+    if board.shared:
+        lines += [gettext("DELTE HJEMMESENTRE"), "", gettext("Bruk bare linjen for landet som eier senteret nå."), ""]
+        for centre in board.shared.values():
+            lines += [*centre.values(), ""]
     lines += [gettext("GODT Å VITE"), ""] + [f"- {note}" for note in board.notes + general_notes()]
     lines.append("- " + gettext("Boten husker naboene i filen assets/%(folder)s_adjacencies.txt. Legger du inn kartet på nytt, må du slette den filen først.") % {
         "folder": board.folder})

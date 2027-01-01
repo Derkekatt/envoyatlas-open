@@ -56,14 +56,14 @@ def old_map_preview(board, geometry, setup_data=None, *, game_view=False):
         anchor = anchors.get(unit["region"] if unit else region["id"], {})
         region["unit_x"] = anchor.get("fleet_x", anchor.get("x")) if unit and unit["type"] == "Fleet" and "/" not in unit["region"] else anchor.get("x")
         region["unit_y"] = anchor.get("fleet_y", anchor.get("y")) if unit and unit["type"] == "Fleet" and "/" not in unit["region"] else anchor.get("y")
-        region["unit_label"] = "H" if unit and unit["type"] == "Army" else "F" if unit else ""
+        region["unit_type"] = unit["type"] if unit else ""
         region["unit_color"] = colors.get(unit["nation"], "#333") if unit else "#333"
         region["sc_color"] = colors.get(data.get("supply_centers", {}).get(region["id"]), "#fff")
         if not game_view:
             region["nation"] = (territories.get(region["id"]) or homes.get(region["id"])
                                 or (unit["nation"] if unit else "") or "")
     return {"regions": regions, "width": geometry["width"], "height": geometry["height"],
-            "border_path": unique_border_path(geometry, analysis=analysis), "symbol_sizes": sizes}
+            "border_path": unique_border_path(geometry, analysis=analysis), "symbol_sizes": sizes, "has_units": bool(units)}
 
 
 def as_json(value):

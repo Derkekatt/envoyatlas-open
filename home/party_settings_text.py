@@ -14,7 +14,7 @@ from django.utils.translation import gettext, ngettext
 
 def settings_text(party, rules=None, *, show_map=True):
     from .party_rules import (START_LABELS, START_TRIGGERS, chat_info, fog_info, party_rules, press_info,
-                              ruleset_info, start_triggers, victory_short)
+                              ruleset_info, shared_homes_text, start_triggers, victory_short)
     from .party_timing import duration_labels
     from .substitutes import substitutes_info
     rules = rules or party_rules(party)
@@ -43,6 +43,9 @@ def settings_text(party, rules=None, *, show_map=True):
             "access": gettext('passordbeskyttet') if party.access == "password" else gettext('åpent'),
             "assignment": gettext('land fordeles tilfeldig') if party.assignment == "random" else gettext('du velger land')},
     ]
+    shared = shared_homes_text(party, rules) if show_map else ""
+    if shared:
+        lines.append(gettext('Delte hjemmesentre: %(homes)s') % {"homes": shared})
     from .computer_seats import computer_info
     computer = computer_info(party, show_names=show_map)
     if computer["key"] == "on":

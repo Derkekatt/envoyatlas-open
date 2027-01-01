@@ -300,7 +300,8 @@ LEGAL_TERMS_VERSION = '2026-11-16'
 # the commitment score 20 Nov). The terms did not change, so
 # LEGAL_TERMS_VERSION and stored acceptances stay as they are.
 # 12 Dec 2026: «Støtt oss» (payment at Buy Me a Coffee, what we see from it).
-LEGAL_PRIVACY_UPDATED = '2026-12-12'
+# 1 Jan 2027: the list of cosmetics also names troops and supply centre markers.
+LEGAL_PRIVACY_UPDATED = '2027-01-01'
 ACCOUNT_MINIMUM_AGE = 13
 # Where the About page sends people who want to read the code (28 December
 # 2026). Whoever runs a changed copy of the site must link to their own code

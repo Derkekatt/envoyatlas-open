@@ -19,7 +19,7 @@ from .stored_layout import current_language, static_layout
 # They are cached per map content; colours and units are computed per request.
 STATIC_REGION_FIELDS = ("id", "name", "terrain", "supply_center", "path", "sc_x", "sc_y", "label_x", "label_y",
                         "label_font_size", "label_rotation", "label_manual", "label_size_manual", "label_areas", "canals", "water", "open_sea_slot", "open_area_kind", "slot_index")
-DYNAMIC_REGION_FIELDS = ("fill", "fill_nation", "sc_color", "sc_owner_name", "occupier", "occupier_name", "occupier_color")
+DYNAMIC_REGION_FIELDS = ("fill", "fill_nation", "sc_color", "sc_nation", "sc_owner_name", "occupier", "occupier_name", "occupier_color")
 _STATIC = OrderedDict()
 _STATIC_LOCK = threading.Lock()
 _STATIC_LIMIT = 8
@@ -130,7 +130,7 @@ def spectator_data(party, *, record=None, stage="after"):
             result = record.after.get("resolutions", {}).get(order.get("from"), "OK")
             outcomes.append({"order": order, "text": order_text(order, board, geometry, original),
                              "succeeded": result in {None, "", "OK"}, "explanation": outcome_text(result)})
-    skins, unit_skins = nation_cosmetics(party)
+    skins, unit_skins, sc_skins = nation_cosmetics(party)
     return {"party": {"id": str(party.pk), "name": party.name, "status": party.status},
             "phase": _phase(party, position.get("phase", {})), "nations": nations,
             "map": {"width": static["width"], "height": static["height"], "border_path": static["border_path"], "regions": regions,
@@ -138,5 +138,5 @@ def spectator_data(party, *, record=None, stage="after"):
             "units": units, "leaderboard": leaderboard_data(party, record=record, stage=stage),
             "history": history, "history_view": {"id": record.pk, "stage": stage,
                 "label": _phase(party, record.before.get("phase", {}))["label"]} if record else None,
-            "outcomes": outcomes, "skins": skins, "unit_skins": unit_skins, "fog": fogged,
+            "outcomes": outcomes, "skins": skins, "unit_skins": unit_skins, "sc_skins": sc_skins, "fog": fogged,
             "result": {"winners": [value for value in party.result.get("winners", []) if value in colors]} if party.status == "finished" else {}}

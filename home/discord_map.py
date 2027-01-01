@@ -16,6 +16,8 @@ from pathlib import Path
 
 from django.utils.translation import gettext
 
+from .unit_symbols import is_light, polygons
+
 FONTS = Path(__file__).resolve().parent / "fonts"
 LONG_SIDE = 1600
 SUPERSAMPLE = 2
@@ -23,8 +25,6 @@ HEADER = 54
 FOOTER = 46
 INK = (27, 42, 48)
 FAILED = (200, 40, 40)
-# The site's symbols (play-screen.js), 18 units across.
-FLEET = [[(-9, 3), (9, 3), (5, 8), (-5, 8)], [(0, -9), (0, 2), (-8, 1)], [(2, -7), (8, 1), (2, 1)]]
 DISLODGED_OFFSET = (15, 11)
 _NUMBER = re.compile(r"[-+]?\d*\.?\d+(?:[eE][-+]?\d+)?")
 
@@ -89,17 +89,6 @@ def _segments(path):
         points = [tuple(map(float, pair)) for pair in zip(*[iter(_NUMBER.findall(ring))] * 2)]
         segments.extend(zip(points, points[1:]))
     return segments
-
-
-def _army(size):
-    """The shield, with its curved bottom as short straight pieces."""
-    points = [(-7, -8), (7, -8), (7, 1)]
-    for start, control, end in (((7, 1), (6, 6), (0, 9)), ((0, 9), (-6, 6), (-7, 1))):
-        for step in range(1, 7):
-            t = step / 6
-            points.append(((1 - t) ** 2 * start[0] + 2 * (1 - t) * t * control[0] + t * t * end[0],
-                           (1 - t) ** 2 * start[1] + 2 * (1 - t) * t * control[1] + t * t * end[1]))
-    return [[(x * size, y * size) for x, y in points]]
 
 
 def _area(ring):
@@ -183,8 +172,7 @@ class _Canvas:
         x, y = centre
         if dislodged:
             x, y = x + DISLODGED_OFFSET[0] * self.unit, y + DISLODGED_OFFSET[1] * self.unit
-        shapes = _army(self.unit) if kind == "Army" else [[(px * self.unit, py * self.unit) for px, py in ring] for ring in FLEET]
-        rings = [[(x + px, y + py) for px, py in ring] for ring in shapes]
+        rings = [[(x + px * self.unit, y + py * self.unit) for px, py in ring] for ring in polygons(kind)]
         # A white rim first, so a unit shows on its own country's colour.
         for ring in rings:
             self.draw.line(ring + ring[:1], fill=(255, 255, 255), width=max(2, round(self.unit * 3.6)), joint="curve")
@@ -194,7 +182,7 @@ class _Canvas:
         if kind == "Army":
             for a, b in (((-3, -3), (3, 3)), ((3, -3), (-3, 3))):
                 self.draw.line([(x + a[0] * self.unit, y + a[1] * self.unit), (x + b[0] * self.unit, y + b[1] * self.unit)],
-                               fill=(255, 255, 255), width=max(1, round(self.unit * 1.6)))
+                               fill=INK if is_light("#%02x%02x%02x" % tuple(colour)) else (255, 255, 255), width=max(1, round(self.unit * 1.6)))
         if dislodged:
             radius = self.unit * 12
             for index in range(12):

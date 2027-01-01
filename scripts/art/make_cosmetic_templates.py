@@ -2,9 +2,10 @@
 
 One template per kind of art. The sizes, zones and layer names here are the
 contract with the website: an uploaded file must have the same canvas size and
-a layer or group with the given name ("ramme", "merke", "mønster", "landfarge"
-and "faste farger"). Every other layer (the guide, the sample picture and the
-background) is ignored on upload. See docs/cosmetic_art_templates.md.
+a layer or group with the given name ("ramme", "merke", "mønster", and
+"landfarge" with "faste farger" for units and supply centre markers). Every
+other layer (the guide, the sample picture and the background) is ignored on
+upload. See docs/cosmetic_art_templates.md.
 
     python scripts/art/make_cosmetic_templates.py <output folder>
 
@@ -16,12 +17,16 @@ with layers, groups, names, opacity and visibility.
 import argparse
 import io
 import math
+import sys
 import zipfile
 from dataclasses import dataclass, field
 from pathlib import Path
 from xml.sax.saxutils import quoteattr
 
 from PIL import Image, ImageDraw, ImageFont
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from home.unit_symbols import polygons  # noqa: E402 - the symbols on the map, in map units
 
 # Shared with the website (home/cosmetic_art.py will use the same numbers).
 FRAME_SIZE = 512            # the frame canvas; the profile picture is the circle below
@@ -34,15 +39,16 @@ PATTERN_SIZE = 256          # one seamless tile
 UNIT_SIZE = 256             # one unit: the army left, the fleet right
 UNIT_DRAW_RADIUS = 114      # the unit itself: today's symbols reach this far
 UNIT_LIMIT_RADIUS = 123     # the selection ring around the unit (halo 11.5 map units)
+CENTRE_SIZE = 256           # a supply centre marker; the square is 32 map units
+CENTRE_RING_RADIUS = 96     # today's ring (12 map units)
+CENTRE_DOT_RADIUS = 74      # today's dot in the owner's colour (9.2 map units)
+CENTRE_LIMIT_RADIUS = 123   # ornaments may reach this far
 
 LIGHT, DARK = (255, 255, 255, 255), (4, 32, 47, 255)          # --surface in light and dark mode
 LAND, SEA = (236, 224, 189, 255), (167, 213, 234, 255)        # the map's land and sea
 SAMPLE_COUNTRY = (63, 124, 196, 255)                          # a sample country colour
 RED, GREEN, ORANGE, GREY = (220, 38, 38, 255), (22, 163, 74, 255), (234, 88, 12, 255), (100, 116, 139, 255)
 
-# Today's unit symbols on the map (home/static/home/play-screen.js, GLYPHS), in map units.
-ARMY = [(-7, -8), (7, -8), (7, 1), ("q", 6, 6, 0, 9), ("q", -6, 6, -7, 1)]
-FLEET = [[(-9, 3), (9, 3), (5, 8), (-5, 8)], [(0, -9), (0, 2), (-8, 1)], [(2, -7), (8, 1), (2, 1)]]
 UNIT_SCALE = UNIT_SIZE / 24  # the 256 px square is 24 map units (the halo is 11.5 units)
 
 
@@ -195,25 +201,6 @@ def pattern_template():
     ]
 
 
-def _glyph(points, centre):
-    """Today's unit symbol as a polygon around ``centre`` (quadratic curves sampled)."""
-    cx, cy = centre
-    result, last = [], None
-    for point in points:
-        if point[0] == "q":
-            _, qx, qy, x, y = point
-            for step in range(1, 9):
-                t = step / 8
-                px = (1 - t) ** 2 * last[0] + 2 * (1 - t) * t * qx + t * t * x
-                py = (1 - t) ** 2 * last[1] + 2 * (1 - t) * t * qy + t * t * y
-                result.append((cx + px * UNIT_SCALE, cy + py * UNIT_SCALE))
-            last = (x, y)
-        else:
-            result.append((cx + point[0] * UNIT_SCALE, cy + point[1] * UNIT_SCALE))
-            last = point
-    return result
-
-
 def unit_template():
     width, height = UNIT_SIZE * 2, UNIT_SIZE
     background = blank(width, height)
@@ -222,10 +209,10 @@ def unit_template():
     guide = blank(width, height)
     draw = ImageDraw.Draw(guide)
     draw.line((UNIT_SIZE, 0, UNIT_SIZE, height), fill=GREY, width=2)
-    for index, (title, shapes) in enumerate((("HÆR", [ARMY]), ("FLÅTE", FLEET))):
+    for index, (title, kind) in enumerate((("HÆR", "Army"), ("FLÅTE", "Fleet"))):
         centre = (UNIT_SIZE * index + UNIT_SIZE // 2, UNIT_SIZE // 2)
-        for shape in shapes:
-            outline = _glyph(shape, centre)
+        for shape in polygons(kind, steps=8):
+            outline = [(centre[0] + x * UNIT_SCALE, centre[1] + y * UNIT_SCALE) for x, y in shape]
             draw.line(outline + outline[:1], fill=(100, 116, 139, 170), width=2, joint="curve")
         circle(draw, centre, UNIT_DRAW_RADIUS, GREEN, 3)
         circle(draw, centre, UNIT_LIMIT_RADIUS, ORANGE, 2, dash=10)
@@ -239,11 +226,35 @@ def unit_template():
     ]
 
 
+def centre_template():
+    size, centre = CENTRE_SIZE, (CENTRE_SIZE // 2, CENTRE_SIZE // 2)
+    background = Image.new("RGBA", (size, size), SAMPLE_COUNTRY)
+    example = blank(size, size)
+    today = ImageDraw.Draw(example)
+    for radius, colour in ((CENTRE_RING_RADIUS, (96, 104, 101, 255)), (CENTRE_RING_RADIUS - 3, LIGHT), (CENTRE_DOT_RADIUS, SAMPLE_COUNTRY)):
+        today.ellipse((centre[0] - radius, centre[1] - radius, centre[0] + radius, centre[1] + radius), fill=colour)
+    guide = blank(size, size)
+    draw = ImageDraw.Draw(guide)
+    circle(draw, centre, CENTRE_DOT_RADIUS, (255, 255, 255, 255), 2, dash=8)
+    circle(draw, centre, CENTRE_RING_RADIUS, GREEN, 3)
+    circle(draw, centre, CENTRE_LIMIT_RADIUS, ORANGE, 2, dash=10)
+    cross(draw, centre, 8, RED)
+    label(draw, (8, 14), "SC", 18, anchor="lm")
+    return (size, size), [
+        Layer("VEILEDNING – lastes ikke opp", guide, locked=True),
+        drawing_group("faste farger", (size, size)),
+        drawing_group("landfarge", (size, size)),
+        Layer("eksempel: dagens SC-punkt (skjult) – lastes ikke opp", example, visible=False, locked=True),
+        Layer("bakgrunn: landets farge – lastes ikke opp", background, locked=True),
+    ]
+
+
 TEMPLATES = {
     "profilramme.ora": frame_template,
     "merke-ikon.ora": tag_template,
     "landmonster.ora": pattern_template,
     "enheter.ora": unit_template,
+    "sc-punkt.ora": centre_template,
 }
 
 

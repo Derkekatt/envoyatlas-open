@@ -21,7 +21,7 @@ from .compression import compressed_page
 from . import party_service
 from .party_results import game_map_data, result_context
 from .party_rules import start_triggers
-from .setup_service import setup_issues, suggested_start_units_mode
+from .setup_service import home_nations, homes_by_nation, setup_issues, suggested_start_units_mode
 
 
 # Keep stored step IDs so existing drafts and editor return links still work.
@@ -85,6 +85,9 @@ def region_colours(regions, setup_data=None, *, game_view=False):
             if territories.get(region["id"]) in colors:
                 entry["fill_nation"] = territories[region["id"]]
         entry["sc_color"] = colors.get(owners.get(region["id"]), "#fff")
+        if owners.get(region["id"]) in colors:
+            # Whose centre this is: that player's supply centre marker goes here (map-skins.js).
+            entry["sc_nation"] = owners[region["id"]]
         result[region["id"]] = entry
     return result
 
@@ -110,7 +113,7 @@ def map_preview(board, geometry, setup_data=None, *, game_view=False, layout=Non
     data = setup_data or {}
     colors = {nation["id"]: nation["color"] for nation in data.get("nations", [])}
     units = {unit["region"].split("/")[0]: unit for unit in data.get("units", [])}
-    territories, homes = data.get("territories", {}), data.get("homes", {})
+    territories, homes, shared = data.get("territories", {}), data.get("homes", {}), data.get("shared_homes", {})
     colours = region_colours(board.get("regions", []), data, game_view=game_view)
     anchors = layout["anchors"]
     regions = []
@@ -121,7 +124,7 @@ def map_preview(board, geometry, setup_data=None, *, game_view=False, layout=Non
         anchor = anchors.get(unit["region"] if unit else region["id"], {})
         region["unit_x"] = anchor.get("fleet_x", anchor.get("x")) if unit and unit["type"] == "Fleet" and "/" not in unit["region"] else anchor.get("x")
         region["unit_y"] = anchor.get("fleet_y", anchor.get("y")) if unit and unit["type"] == "Fleet" and "/" not in unit["region"] else anchor.get("y")
-        region["unit_label"] = "H" if unit and unit["type"] == "Army" else "F" if unit else ""
+        region["unit_type"] = unit["type"] if unit else ""
         region["unit_color"] = colors.get(unit["nation"], "#333") if unit else "#333"
         region["sc_color"] = colors.get(data.get("supply_centers", {}).get(region["id"]), "#fff")
         # The country a region starts with, so a country can be highlighted
@@ -129,9 +132,12 @@ def map_preview(board, geometry, setup_data=None, *, game_view=False, layout=Non
         if not game_view:
             region["nation"] = (territories.get(region["id"]) or homes.get(region["id"])
                                 or (unit["nation"] if unit else "") or "")
+            if region["id"] in shared and region["id"] not in territories:
+                # Nobody's land, but the home centre of several countries.
+                region["shared_nations"] = " ".join(home_nations(data, region["id"]))
         regions.append(region)
     return {"regions": regions, "width": layout["width"], "height": layout["height"],
-            "border_path": layout["border_path"], "symbol_sizes": layout["symbol_sizes"]}
+            "border_path": layout["border_path"], "symbol_sizes": layout["symbol_sizes"], "has_units": bool(units)}
 
 
 def map_preview_or_pending(request, board, geometry, setup_data=None, *, game_view=False):
@@ -511,10 +517,11 @@ def _lobby_context(request, party, *, join_form=None, settings_form=None):
     problem = party_service.organizer_start_problem(party) or party_service.start_problem(party, participants, neutralize_unfilled=True)
     removed_nations = []
     if party.assignment == "choose":
+        homes = homes_by_nation(party.setup_snapshot)
         for nation in free:
             nation_id = nation["id"]
             removed_nations.append({"id": nation_id, "name": nation["name"],
-                "homes": sum(owner == nation_id for owner in party.setup_snapshot.get("homes", {}).values()),
+                "homes": len(homes[nation_id]),
                 "units": sum(unit["nation"] == nation_id for unit in party.setup_snapshot.get("units", [])),
                 "supply_centres": sum(owner == nation_id for owner in party.setup_snapshot.get("supply_centers", {}).values())})
     from .display_time import display_phase
@@ -594,7 +601,7 @@ def _public_rules_context(party, rules=None, *, show_map=True):
     given, so the copied settings leave it out then (show_map=False).
     """
     from .party_rules import (chat_info, commitment_label, fog_info, inactivity_label, party_rules, press_info,
-                              ruleset_info, start_labels, victory_description)
+                              ruleset_info, shared_homes, start_labels, victory_description)
     from .party_timing import duration_labels
     from .battles import battles_info
     from .computer_seats import computer_info
@@ -607,7 +614,7 @@ def _public_rules_context(party, rules=None, *, show_map=True):
             "organizer_can_start": "manual" in triggers, "press_rule": press_info(rules),
             "settings_text": settings_text(party, rules, show_map=show_map),
             "phase_durations": duration_labels(party), "coring_enabled": rules.get("variants", {}).get("coring", False),
-            "ruleset": ruleset_info(rules), "fog_rule": fog_info(rules), "chat_rule": chat_info(rules), "early_finish": bool(rules.get("phase", {}).get("early_finish")),
+            "ruleset": ruleset_info(rules), "shared_homes": shared_homes(party, rules) if show_map else [], "fog_rule": fog_info(rules), "chat_rule": chat_info(rules), "early_finish": bool(rules.get("phase", {}).get("early_finish")),
             "inactivity_limit": rules.get("inactivity", {}).get("surrender_after"),
             "inactivity_label": inactivity_label(rules.get("inactivity", {}).get("surrender_after")),
             "game_master_enabled": bool(rules.get("game_master", {}).get("enabled")), "battles_rule": battles_info(rules),

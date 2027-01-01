@@ -16,7 +16,7 @@ from django.utils.crypto import constant_time_compare, salted_hmac
 from .access import check_new_content
 from .models import Party, PartyDraft, PartyParticipant, StartSetup
 from .party_forms import PartySettingsForm
-from .setup_service import export_setup, validate_setup
+from .setup_service import export_setup, home_nations, homes_by_nation, set_homes, validate_setup
 from .party_rules import (default_rules, party_rules, validate_rules, validate_start_selection,
                           evaluate_victory, log_event, resolve_start_units, start_triggers)
 from .party_timing import DEFAULT_SECONDS, duration_fields, phase_duration
@@ -283,8 +283,9 @@ def _validate_party_setup(data, board, *, player_units=False):
     if player_units:
         if len(normalized["nations"]) < 2:
             raise ValueError(gettext('Startoppsettet må ha minst to land.'))
+        homes = homes_by_nation(normalized)
         for nation in normalized["nations"]:
-            if not any(owner == nation["id"] for owner in normalized["supply_centers"].values()) or not any(owner == nation["id"] for owner in normalized["homes"].values()):
+            if not any(owner == nation["id"] for owner in normalized["supply_centers"].values()) or not homes[nation["id"]]:
                 raise ValueError((gettext('%(name)s må ha startsenter og hjemmesenter også ved valg av startenheter.') % {'name': nation['name']}))
     return normalized
 
@@ -539,8 +540,10 @@ def _neutralized_setup(party, occupied):
     data = deepcopy(party.setup_snapshot)
     removed = [n["id"] for n in data["nations"] if n["id"] not in occupied]
     data["nations"] = [n for n in data["nations"] if n["id"] in occupied]
-    for field in ("territories", "supply_centers", "homes"):
+    for field in ("territories", "supply_centers"):
         data[field] = {region: nation for region, nation in data[field].items() if nation in occupied}
+    # A shared home centre stays with the countries that are left.
+    set_homes(data, {region: [nation for nation in home_nations(data, region) if nation in occupied] for region in data["homes"]})
     data["units"] = [unit for unit in data["units"] if unit["nation"] in occupied]
     return data, removed
 

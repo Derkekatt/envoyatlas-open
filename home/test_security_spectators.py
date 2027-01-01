@@ -51,10 +51,10 @@ class SpectatorSecurityTests(TestCase):
         self.assertEqual(response.status_code, 200)
         data, raw = response.json(), response.content.decode()
         self.assertEqual(set(data), {"party", "phase", "nations", "map", "units", "leaderboard", "history", "history_view", "outcomes", "result",
-                                     "skins", "unit_skins", "fog"})
-        # Country patterns and troop art (cosmetics) could hint at who plays: none in an anonymous party.
-        self.assertEqual(data["skins"], {})
-        self.assertEqual(data["unit_skins"], {})
+                                     "skins", "unit_skins", "sc_skins", "fog"})
+        # Country patterns, troop art and supply centre markers (cosmetics) could hint at who plays: none in an anonymous party.
+        for kind in ("skins", "unit_skins", "sc_skins"):
+            self.assertEqual(data[kind], {})
         self.assertEqual(data["phase"]["year"], 2026)
         self.assertEqual(data["outcomes"], [])
         self.assertEqual(len(data["units"]), 2)

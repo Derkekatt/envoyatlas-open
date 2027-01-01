@@ -14,8 +14,6 @@
     $("play-loading").hidden = false;
     const NS = "http://www.w3.org/2000/svg";
     const names = {hold: gettext("Hold"), move: gettext("Flytt"), move_via_convoy: gettext("Flytt med konvoi"), support: gettext("Støtt"), support_hold: gettext("Støtt hold"), support_move: gettext("Støtt flytting"), convoy: gettext("Konvoier hær"), retreat: gettext("Retrett"), build: gettext("Bygg enhet"), disband: gettext("Fjern enhet"), core: gettext("Coring")};
-    // Unit glyphs (glyph units, about 23 across), shared by the map and the order ring.
-    const GLYPHS = {Fleet: "M -9 3 L 9 3 L 5 8 L -5 8 Z M 0 -9 L 0 2 L -8 1 Z M 2 -7 L 8 1 L 2 1 Z", Army: "M -7 -8 L 7 -8 L 7 1 Q 6 6 0 9 Q -6 6 -7 1 Z", ArmyMark: "M -3 -3 L 3 3 M 3 -3 L -3 3"};
     const state = {data: null, selected: "", guide: null, options: null, optionRevision: 0, dataRevision: 0, refreshQueued: false, refreshFailed: false, view: null, busy: false, loading: false, startValues: {}, startDirty: false, selectedStart: "", drag: null, wasDragged: false, history: "", historyStage: "before", saveState: ""};
     const historyDisabled = new Map();
     Object.assign(state, {static: null, staticLocations: new Map(), etag: "", etagKey: ""});
@@ -154,12 +152,7 @@
         const fleet = unitType === "Fleet" && !String(id).includes("/");
         return point ? {x: Number((fleet ? point.fleet_x : point.x) ?? point.x ?? point.sc_x ?? point.label_x ?? 0), y: Number((fleet ? point.fleet_y : point.y) ?? point.y ?? point.sc_y ?? point.label_y ?? 0)} : null;
     };
-    function dateText(value) {
-        if (!value) return gettext("Ingen frist");
-        const date = new Date(value);
-        if (!Number.isFinite(date.getTime())) return gettext("Ingen frist");
-        return new Intl.DateTimeFormat(document.documentElement.lang === "nb" ? "nb-NO" : "en-GB", {timeZone: "Europe/Oslo", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit"}).format(date);
-    }
+    const dateText = value => window.EnvoyTime.text(value) || gettext("Ingen frist");
     function countdown() {
         const phase = state.data?.current_phase || state.data?.phase;
         if (!phase?.deadline) { $("play-countdown").textContent = state.history ? gettext("Resultatkart – skrivebeskyttet") : ""; return; }
@@ -257,16 +250,8 @@
         const coreHint = unit.core_progress === 1 ? gettext("Coring: 1 av 2.") : unit.core_progress === 2 ? gettext("Coring fullført: byggesenter for dette landet.") : "";
         g.append(shape("title", {}, [interpolate(gettext("%(value1)s i %(value2)s%(value3)s"), {value1: (unit.type === "Fleet" ? gettext("Flåte") : gettext("Hær")), value2: (locationName(unit.location)), value3: (unit.dislodged ? gettext(" (fordrevet)") : "")}, true), coreHint].filter(Boolean).join(". ")));
         g.append(shape("circle", {class: "play-unit-halo", r: 11.5, fill: "transparent"}));
-        // The player's drawn troops (home/cosmetics.py, map-skins.js), else the usual symbol.
-        const art = window.mapSkins?.unit?.(state.mapDefs, state.data.unit_skins?.[unit.nation], unit.type, unit.color, "play");
-        if (art) {
-            g.append(art);
-        } else if (unit.type === "Fleet") {
-            g.append(shape("path", {class: "play-unit-symbol play-unit-outline", fill: unit.color || "#698d78", d: GLYPHS.Fleet}));
-        } else {
-            g.append(shape("path", {class: "play-unit-symbol play-unit-outline", fill: unit.color || "#698d78", d: GLYPHS.Army}));
-            g.append(shape("path", {d: GLYPHS.ArmyMark, fill: "none", stroke: "#fff", "stroke-width": 1.5, "pointer-events": "none"}));
-        }
+        // The player's drawn troops (home/cosmetics.py, map-skins.js), else the usual symbol (map-labels.js).
+        g.append(window.mapSkins?.unit?.(state.mapDefs, state.data.unit_skins?.[unit.nation], unit.type, unit.color, "play") || window.mapSymbols.unit(unit.type, unit.color));
         g.addEventListener("click", event => { event.stopPropagation(); handleMapChoice(unit.location, unit, ghost); });
         g.addEventListener("keydown", event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); handleMapChoice(unit.location, unit, ghost, {keyboard: true}); } });
         return g;
@@ -458,7 +443,9 @@
                 const x = Number(item.sc_x ?? item.x), y = Number(item.sc_y ?? item.y);
                 // Hovering the mark shows "SC", the province and its owner (map-labels.js).
                 const marker = shape("g", {class: "party-sc", "data-supply-for": item.id, "data-sc-tip": window.mapSymbols?.supplyTip?.(item) || "", transform: `translate(${x} ${y})`, style: `--sc-fill: ${item.sc_color || "#fff"}`});
-                marker.append(shape("circle", {class: "sc-star-halo", r: 12}), shape("circle", {class: "sc-star", r: 9.2}));
+                // The owner's drawn marker (map-skins.js), else the usual ring and dot.
+                const art = window.mapSkins?.centre?.(defs, data.sc_skins?.[item.sc_nation], item.sc_color, "play");
+                marker.append(...(art ? [art] : [shape("circle", {class: "sc-star-halo", r: 12}), shape("circle", {class: "sc-star", r: 9.2})]));
                 labels.append(marker);
             }
         }
@@ -630,10 +617,9 @@
     function ringIcon(kind) {
         const holder = shape("svg", {class: "play-ring-icon", viewBox: "-10 -10 20 20", width: 20, height: 20, "aria-hidden": "true", focusable: "false"});
         if (kind === "Army" || kind === "Fleet") {
-            const glyph = shape("g", {transform: "scale(.82)"});
-            glyph.append(shape("path", {d: GLYPHS[kind], fill: state.data?.nation?.color || "#698d78", stroke: "#172d2b", "stroke-width": 1.1, "stroke-linejoin": "round"}));
-            if (kind === "Army") glyph.append(shape("path", {d: GLYPHS.ArmyMark, fill: "none", stroke: "#fff", "stroke-width": 1.5}));
-            holder.append(glyph);
+            const symbol = window.mapSymbols.unit(kind, state.data?.nation?.color);
+            symbol.setAttribute("transform", "scale(.86)");
+            holder.append(symbol);
             return holder;
         }
         for (const [tag, attrs] of RING_ICONS[kind] || RING_ICONS.hold) holder.append(shape(tag, {fill: "none", stroke: "currentColor", "stroke-linecap": "round", "stroke-linejoin": "round", ...attrs}));

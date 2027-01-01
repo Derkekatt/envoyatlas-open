@@ -1,4 +1,4 @@
-"""Cosmetics ("kosmetikk"): profile frames, tags and country patterns.
+"""Cosmetics ("kosmetikk"): profile frames, tags, country patterns, troops and supply centre markers.
 
 This is the base system. The items are defined here in code. An
 administrator gives them to users (moderation tools), and each user chooses
@@ -15,6 +15,8 @@ item's key.
   pattern needs no new code.
 - Unit ("tropper"): drawn art for the army and the fleet on the game map,
   in the player's country colour.
+- Supply centre marker ("SC-punkt"): a drawing in place of the ring on the
+  supply centres the player owns on the game map, in the country's colour.
 
 Items can also be drawn in a Krita template and uploaded by an administrator
 (home/cosmetic_art.py, CosmeticArt). A published upload is an item like the
@@ -34,10 +36,11 @@ from django.utils.translation import gettext, gettext_lazy
 
 logger = logging.getLogger(__name__)
 
-FRAME, TAG, PATTERN, UNIT = "frame", "tag", "pattern", "unit"
-KINDS = (FRAME, TAG, PATTERN, UNIT)
+# Each kind is also the name of its field on Profile.
+FRAME, TAG, PATTERN, UNIT, CENTRE = "frame", "tag", "pattern", "unit", "sc"
+KINDS = (FRAME, TAG, PATTERN, UNIT, CENTRE)
 KIND_LABELS = {FRAME: gettext_lazy('Profilramme'), TAG: gettext_lazy('Merke'), PATTERN: gettext_lazy('Landmønster'),
-               UNIT: gettext_lazy('Tropper (hær og flåte)')}
+               UNIT: gettext_lazy('Tropper (hær og flåte)'), CENTRE: gettext_lazy('SC-punkt (forsyningssenter)')}
 # Colours an uploaded tag can have; each has a light and a dark variant in cosmetics.css.
 TAG_STYLES = {"blue": gettext_lazy('Blå'), "green": gettext_lazy('Grønn'), "purple": gettext_lazy('Lilla'),
               "gold": gettext_lazy('Gull'), "red": gettext_lazy('Rød'), "grey": gettext_lazy('Grå')}
@@ -279,31 +282,38 @@ def unit_payload(key, entry=None):
     return {"key": entry.key, **payload} if all(payload[side]["tone"] and payload[side]["fixed"] for side in payload) else None
 
 
-def nation_cosmetics(party):
-    """({nation id: pattern}, {nation id: unit pictures}) for the game views, from the players' choices.
+def centre_payload(key, entry=None):
+    """The pictures the map draws on one country's supply centres, or None. ``entry`` instead of ``key`` for a draft."""
+    entry = entry or item(key, CENTRE)
+    if entry is None or entry.kind != CENTRE or not (entry.url("tone") and entry.url("fixed")):
+        return None
+    return {"key": entry.key, "tone": entry.url("tone"), "fixed": entry.url("fixed")}
 
-    Both are empty in anonymous parties. One query per call.
+
+def nation_cosmetics(party):
+    """What the game views draw, from the players' choices: three {nation id: ...} with the
+    patterns, the unit pictures and the supply centre markers.
+
+    All are empty in anonymous parties. One query per call.
     """
     from django.db.models import Q
     from .models import PartyParticipant
     from .profiles import party_is_anonymous
+    patterns, units, centres = {}, {}, {}
     if party_is_anonymous(party):
-        return {}, {}
+        return patterns, units, centres
     colors = {row["id"]: row.get("color", "") for row in (party.setup_snapshot or {}).get("nations", []) if row.get("id")}
     if not colors:
-        return {}, {}
+        return patterns, units, centres
     rows = (PartyParticipant.objects.filter(party=party, nation__in=list(colors), user__is_active=True)
-            .filter(Q(user__public_profile__pattern__gt="") | Q(user__public_profile__unit__gt=""))
-            .values_list("nation", "user__public_profile__pattern", "user__public_profile__unit"))
-    patterns, units = {}, {}
-    for nation, pattern, unit in rows:
-        payload = pattern_payload(pattern, colors.get(nation)) if pattern else None
-        if payload:
-            patterns[nation] = payload
-        pictures = unit_payload(unit) if unit else None
-        if pictures:
-            units[nation] = pictures
-    return patterns, units
+            .filter(Q(user__public_profile__pattern__gt="") | Q(user__public_profile__unit__gt="") | Q(user__public_profile__sc__gt=""))
+            .values_list("nation", "user__public_profile__pattern", "user__public_profile__unit", "user__public_profile__sc"))
+    for nation, pattern, unit, centre in rows:
+        for chosen, payload in ((patterns, pattern and pattern_payload(pattern, colors.get(nation))),
+                                (units, unit and unit_payload(unit)), (centres, centre and centre_payload(centre))):
+            if payload:
+                chosen[nation] = payload
+    return patterns, units, centres
 
 
 def nation_skins(party):
@@ -338,4 +348,13 @@ def preview_units(key, color="#3f7cc4", entry=None, px=72):
     if not payload:
         return None
     return {**payload, "color": color, "matrix": unit_tint(color), "px": px, "px_half": px // 2,
+            "id": f"{payload['key']}-{color.lstrip('#').lower()}-{px}"}
+
+
+def preview_centre(key, color="#3f7cc4", entry=None, px=24):
+    """A supply centre marker on its country's colour, as on the map, for the account and administrator pages."""
+    payload = centre_payload(key, entry)
+    if not payload:
+        return None
+    return {**payload, "color": color, "matrix": unit_tint(color), "px": px, "place": (40 - px) // 2,
             "id": f"{payload['key']}-{color.lstrip('#').lower()}-{px}"}

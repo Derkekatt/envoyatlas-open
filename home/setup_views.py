@@ -54,11 +54,13 @@ def _setup_map_context(setup, geometry):
     for region in svg_regions:
         region.update(symbols.get(region["id"], {}))
     coasts = coast_display_context(setup.map_rules, geometry)
+    from .map_display_layout import symbol_sizes
     from .map_layout import unit_anchor_context
     for region in svg_regions:
         region["coast_labels"] = [{"code": code, **item} for code, item in coasts.get(region["id"], {}).items()]
     return {"svg_regions": svg_regions, "coast_display": coasts, "unit_anchors": unit_anchor_context(setup.map_rules, geometry, analysis=analysis, coast_display=coasts), "geometry_width": geometry["width"],
-            "geometry_height": geometry["height"], "border_path": unique_border_path(geometry, analysis=analysis)}
+            "geometry_height": geometry["height"], "border_path": unique_border_path(geometry, analysis=analysis),
+            "symbol_sizes": symbol_sizes(analysis, regions)}
 
 
 @never_cache
@@ -87,7 +89,8 @@ def setup_map_preflight(request, board):
     for proposal in prepared["coast_proposals"]:
         proposal["region_name"] = names.get(proposal["region_id"], proposal["region_id"])
         for component in proposal["components"]:
-            component["sea_names"] = [names.get(region_id, region_id) for region_id in component["sea_ids"]]
+            component["sea_names"] = [names.get(region_id, region_id) for region_id in component["sea_ids"]] + [
+                gettext('vannet i %(name)s') % {"name": names.get(region_id, region_id)} for region_id in component["water_ids"]]
     data = prepared["map_data"]
     return {"map_id": str(board.id), "name": board.name, "revision": board.map_data.get("version", 1),
             "fingerprint": map_fingerprint(board.map_data, geometry, board.name),

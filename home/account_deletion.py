@@ -81,6 +81,7 @@ def delete_account(user):
     from .catalog_models import CatalogReaction
     from .chat_models import ChatInvitation, ChatMembership, ChatSendQuota
     from .commitment_models import CommitmentRecord
+    from .cosmetics import KINDS
     from .cosmetics_models import UserCosmetic
     from .discord_models import DiscordAccount, DiscordLinkCode
     from .email_factor_models import EmailSecondFactor, EmailSecondFactorChallenge, SecondFactorEmailChange
@@ -105,7 +106,8 @@ def delete_account(user):
                 transaction.on_commit(lambda: storage.delete(name))
             profile.display_name, profile.avatar, profile.show_presence = "", "", False
             profile.last_active, profile.dark_mode = None, False
-            profile.frame, profile.tag, profile.pattern = "", "", ""
+            for kind in KINDS:
+                setattr(profile, kind, "")
             profile.save()
         AccountSecurity.objects.update_or_create(user=current, defaults={
             "requires_email_verification": False, "email_verified_at": None, "pending_email": "",
